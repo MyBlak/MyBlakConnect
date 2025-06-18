@@ -1,0 +1,111 @@
+# MyBlak Platform - Replit.md
+
+## Overview
+
+MyBlak is a comprehensive Pan-African cultural platform built as a full-stack web application. The system serves as a digital ecosystem celebrating African heritage, offering multiple integrated platforms including streaming content, marketplace functionality, language learning, research resources, and correspondent networks. The application features a modern React frontend with a Node.js/Express backend, utilizing PostgreSQL for data persistence and Drizzle ORM for database operations.
+
+## System Architecture
+
+### Frontend Architecture
+- **Framework**: React 18 with TypeScript
+- **Build Tool**: Vite for fast development and optimized production builds
+- **UI Framework**: Shadcn/ui components built on Radix UI primitives
+- **Styling**: Tailwind CSS with custom MyBlak brand colors and theming
+- **Routing**: Wouter for lightweight client-side routing
+- **State Management**: TanStack Query (React Query) for server state management
+- **Animations**: Framer Motion for smooth user interactions
+
+### Backend Architecture
+- **Runtime**: Node.js with Express.js server framework
+- **Language**: TypeScript with ES modules
+- **API Pattern**: RESTful API design with JSON responses
+- **Middleware**: Custom logging, JSON parsing, and error handling
+- **Development**: Hot reload with Vite middleware integration
+
+### Database Architecture
+- **Database**: PostgreSQL 16
+- **ORM**: Drizzle ORM with TypeScript-first approach
+- **Schema Management**: Drizzle Kit for migrations and schema evolution
+- **Connection**: Neon Database serverless PostgreSQL with connection pooling
+
+## Key Components
+
+### Data Models
+- **Newsletter Subscriptions**: Email collection with timestamp tracking
+- **Platform Catalog**: TV, marketplace, language hub, research center, correspondents
+- **Content Management**: Stories, locations, testimonials with rich metadata
+- **Geographic Data**: Location-based content with coordinate mapping
+
+### Frontend Components
+- **Hero Section**: Landing page with animated call-to-action
+- **Platform Grid**: Interactive showcase of MyBlak ecosystem platforms
+- **Stories Carousel**: Featured content with navigation controls
+- **Interactive Map**: Geographic exploration of African locations
+- **Community Highlights**: User testimonials and ratings display
+- **Newsletter Signup**: Email subscription with validation and feedback
+
+### API Endpoints
+- `POST /api/newsletter/subscribe`: Email subscription management
+- `GET /api/platforms`: Platform catalog retrieval
+- `GET /api/stories`: Featured content delivery
+- `GET /api/locations`: Geographic location data
+- `GET /api/testimonials`: Community feedback collection
+
+## Data Flow
+
+### Client-Server Communication
+1. Frontend makes API requests using TanStack Query for caching and state management
+2. Express server processes requests with custom middleware for logging and validation
+3. Drizzle ORM handles database operations with type-safe queries
+4. JSON responses returned with appropriate error handling and status codes
+
+### Content Management
+1. Static content data stored in memory storage implementation
+2. Newsletter subscriptions persisted to PostgreSQL database
+3. Real-time validation using Zod schemas for data integrity
+4. Error boundaries and loading states for robust user experience
+
+## External Dependencies
+
+### Core Libraries
+- **UI Components**: Radix UI primitives for accessibility-compliant interfaces
+- **Database**: Neon Database serverless PostgreSQL for scalable data storage
+- **Validation**: Zod for runtime type checking and schema validation
+- **Icons**: Lucide React for consistent iconography
+- **Animations**: Framer Motion for performant animations
+
+### Development Tools
+- **TypeScript**: Static type checking across frontend and backend
+- **ESLint/Prettier**: Code quality and formatting enforcement
+- **Vite Plugins**: Runtime error overlay and development tooling
+- **Drizzle Kit**: Database schema management and migration tools
+
+## Deployment Strategy
+
+### Replit Configuration
+- **Environment**: Node.js 20 with PostgreSQL 16 module
+- **Build Process**: Vite production build with Express server bundling
+- **Port Configuration**: Server runs on port 5000 with external port 80 mapping
+- **Development**: Parallel workflow execution with hot reload support
+
+### Production Deployment
+- **Hosting**: Replit autoscale deployment target
+- **Build Command**: `npm run build` - Vite client build + esbuild server bundle
+- **Start Command**: `npm run start` - Production server execution
+- **Environment Variables**: DATABASE_URL for PostgreSQL connection
+
+### Database Management
+- **Schema Evolution**: Drizzle migrations in `/migrations` directory
+- **Push Command**: `npm run db:push` for schema synchronization
+- **Connection**: Environment-based DATABASE_URL configuration
+
+## Changelog
+```
+Changelog:
+- June 18, 2025. Initial setup
+```
+
+## User Preferences
+```
+Preferred communication style: Simple, everyday language.
+```

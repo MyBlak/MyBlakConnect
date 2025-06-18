@@ -1,0 +1,132 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --background: hsl(0, 0%, 100%);
+  --foreground: hsl(20, 14.3%, 4.1%);
+  --muted: hsl(60, 4.8%, 95.9%);
+  --muted-foreground: hsl(25, 5.3%, 44.7%);
+  --popover: hsl(0, 0%, 100%);
+  --popover-foreground: hsl(20, 14.3%, 4.1%);
+  --card: hsl(0, 0%, 100%);
+  --card-foreground: hsl(20, 14.3%, 4.1%);
+  --border: hsl(20, 5.9%, 90%);
+  --input: hsl(20, 5.9%, 90%);
+  --primary: hsl(207, 90%, 54%);
+  --primary-foreground: hsl(211, 100%, 99%);
+  --secondary: hsl(60, 4.8%, 95.9%);
+  --secondary-foreground: hsl(24, 9.8%, 10%);
+  --accent: hsl(60, 4.8%, 95.9%);
+  --accent-foreground: hsl(24, 9.8%, 10%);
+  --destructive: hsl(0, 84.2%, 60.2%);
+  --destructive-foreground: hsl(60, 9.1%, 97.8%);
+  --ring: hsl(20, 14.3%, 4.1%);
+  --radius: 0.5rem;
+  
+  /* MyBlak Custom Colors */
+  --burnt-orange: hsl(20, 75%, 47%);
+  --saddle-brown: hsl(26, 53%, 31%);
+  --firebrick: hsl(348, 68%, 42%);
+  --goldenrod: hsl(43, 74%, 49%);
+  --tomato: hsl(9, 100%, 64%);
+  --sandy-brown: hsl(28, 87%, 67%);
+  --dark-brown: hsl(26, 43%, 13%);
+}
+
+.dark {
+  --background: hsl(240, 10%, 3.9%);
+  --foreground: hsl(0, 0%, 98%);
+  --muted: hsl(240, 3.7%, 15.9%);
+  --muted-foreground: hsl(240, 5%, 64.9%);
+  --popover: hsl(240, 10%, 3.9%);
+  --popover-foreground: hsl(0, 0%, 98%);
+  --card: hsl(240, 10%, 3.9%);
+  --card-foreground: hsl(0, 0%, 98%);
+  --border: hsl(240, 3.7%, 15.9%);
+  --input: hsl(240, 3.7%, 15.9%);
+  --primary: hsl(207, 90%, 54%);
+  --primary-foreground: hsl(211, 100%, 99%);
+  --secondary: hsl(240, 3.7%, 15.9%);
+  --secondary-foreground: hsl(0, 0%, 98%);
+  --accent: hsl(240, 3.7%, 15.9%);
+  --accent-foreground: hsl(0, 0%, 98%);
+  --destructive: hsl(0, 62.8%, 30.6%);
+  --destructive-foreground: hsl(0, 0%, 98%);
+  --ring: hsl(240, 4.9%, 83.9%);
+  --radius: 0.5rem;
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply font-sans antialiased bg-background text-foreground;
+  }
+}
+
+@layer utilities {
+  .text-burnt-orange {
+    color: hsl(var(--burnt-orange));
+  }
+  
+  .bg-burnt-orange {
+    background-color: hsl(var(--burnt-orange));
+  }
+  
+  .text-dark-brown {
+    color: hsl(var(--dark-brown));
+  }
+  
+  .bg-dark-brown {
+    background-color: hsl(var(--dark-brown));
+  }
+  
+  .text-goldenrod {
+    color: hsl(var(--goldenrod));
+  }
+  
+  .bg-goldenrod {
+    background-color: hsl(var(--goldenrod));
+  }
+  
+  .text-firebrick {
+    color: hsl(var(--firebrick));
+  }
+  
+  .bg-firebrick {
+    background-color: hsl(var(--firebrick));
+  }
+  
+  .text-sandy-brown {
+    color: hsl(var(--sandy-brown));
+  }
+  
+  .bg-sandy-brown {
+    background-color: hsl(var(--sandy-brown));
+  }
+  
+  .hover\:bg-goldenrod:hover {
+    background-color: hsl(var(--goldenrod));
+  }
+  
+  .hover\:text-burnt-orange:hover {
+    color: hsl(var(--burnt-orange));
+  }
+  
+  .hover\:text-firebrick:hover {
+    color: hsl(var(--firebrick));
+  }
+}
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@400;600;700&display=swap');
+
+.font-display {
+  font-family: 'Playfair Display', serif;
+}
+
+.font-body {
+  font-family: 'Inter', sans-serif;
+}
