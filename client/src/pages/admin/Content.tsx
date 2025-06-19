@@ -311,12 +311,22 @@ function AdminContent() {
                     <ContentItem 
                       key={content.id} 
                       content={content}
-                      onEdit={setEditingContent}
+                      onEdit={(content) => {
+                        setEditingContent(content);
+                        setIsEditDialogOpen(true);
+                      }}
                       onDelete={(id: string) => {
                         setContents(prev => prev.filter(c => c.id !== id));
                         toast({
                           title: "Content deleted",
                           description: "Published content has been removed"
+                        });
+                      }}
+                      onPublish={(updatedContent) => {
+                        setContents(prev => prev.map(c => c.id === updatedContent.id ? updatedContent : c));
+                        toast({
+                          title: "Content updated",
+                          description: "Published content has been updated"
                         });
                       }}
                     />
@@ -345,12 +355,22 @@ function AdminContent() {
                     <ContentItem 
                       key={content.id} 
                       content={content}
-                      onEdit={setEditingContent}
+                      onEdit={(content) => {
+                        setEditingContent(content);
+                        setIsEditDialogOpen(true);
+                      }}
                       onDelete={(id: string) => {
                         setContents(prev => prev.filter(c => c.id !== id));
                         toast({
                           title: "Draft deleted",
                           description: "Draft content has been removed"
+                        });
+                      }}
+                      onPublish={(updatedContent) => {
+                        setContents(prev => prev.map(c => c.id === updatedContent.id ? updatedContent : c));
+                        toast({
+                          title: "Content published",
+                          description: "Draft content is now live and visible to users"
                         });
                       }}
                     />
@@ -379,12 +399,22 @@ function AdminContent() {
                     <ContentItem 
                       key={content.id} 
                       content={content}
-                      onEdit={setEditingContent}
+                      onEdit={(content) => {
+                        setEditingContent(content);
+                        setIsEditDialogOpen(true);
+                      }}
                       onDelete={(id: string) => {
                         setContents(prev => prev.filter(c => c.id !== id));
                         toast({
                           title: "Content deleted",
                           description: "Content under review has been removed"
+                        });
+                      }}
+                      onPublish={(updatedContent) => {
+                        setContents(prev => prev.map(c => c.id === updatedContent.id ? updatedContent : c));
+                        toast({
+                          title: "Content published",
+                          description: "Review content is now live and visible to users"
                         });
                       }}
                     />
