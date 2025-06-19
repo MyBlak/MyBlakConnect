@@ -313,6 +313,82 @@ export const adminLogs = pgTable("admin_logs", {
   createdAt: timestamp("created_at").defaultNow(),
 });
 
+// Cultural regions table for interactive map
+export const culturalRegions = pgTable("cultural_regions", {
+  id: varchar("id").primaryKey().$defaultFn(() => nanoid()),
+  name: varchar("name").notNull(),
+  slug: varchar("slug").notNull().unique(),
+  description: text("description"),
+  countries: jsonb("countries").$type<string[]>().default([]),
+  position: jsonb("position").$type<{ x: number; y: number }>().notNull(),
+  color: varchar("color").notNull(),
+  majorTribes: jsonb("major_tribes").$type<string[]>().default([]),
+  languages: jsonb("languages").$type<string[]>().default([]),
+  livelihoods: jsonb("livelihoods").$type<string[]>().default([]),
+  culturalPractices: jsonb("cultural_practices").$type<string[]>().default([]),
+  population: varchar("population"),
+  climate: varchar("climate"),
+  famousFor: jsonb("famous_for").$type<string[]>().default([]),
+  isActive: boolean("is_active").default(true),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow()
+});
+
+// Social community posts
+export const posts = pgTable("posts", {
+  id: varchar("id").primaryKey().$defaultFn(() => nanoid()),
+  authorId: varchar("author_id").notNull().references(() => users.id),
+  content: text("content").notNull(),
+  imageUrl: varchar("image_url"),
+  videoUrl: varchar("video_url"),
+  tags: jsonb("tags").$type<string[]>().default([]),
+  culturalContext: varchar("cultural_context"),
+  location: varchar("location"),
+  isHighlight: boolean("is_highlight").default(false),
+  likesCount: integer("likes_count").default(0),
+  commentsCount: integer("comments_count").default(0),
+  isActive: boolean("is_active").default(true),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow()
+});
+
+// Post comments
+export const postComments = pgTable("post_comments", {
+  id: varchar("id").primaryKey().$defaultFn(() => nanoid()),
+  postId: varchar("post_id").notNull().references(() => posts.id),
+  authorId: varchar("author_id").notNull().references(() => users.id),
+  content: text("content").notNull(),
+  parentId: varchar("parent_id").references((): any => postComments.id),
+  likesCount: integer("likes_count").default(0),
+  isActive: boolean("is_active").default(true),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow()
+});
+
+// Post likes
+export const postLikes = pgTable("post_likes", {
+  id: varchar("id").primaryKey().$defaultFn(() => nanoid()),
+  postId: varchar("post_id").notNull().references(() => posts.id),
+  userId: varchar("user_id").notNull().references(() => users.id),
+  createdAt: timestamp("created_at").defaultNow()
+});
+
+// Comment likes
+export const commentLikes = pgTable("comment_likes", {
+  id: varchar("id").primaryKey().$defaultFn(() => nanoid()),
+  commentId: varchar("comment_id").notNull().references(() => postComments.id),
+  userId: varchar("user_id").notNull().references(() => users.id),
+  createdAt: timestamp("created_at").defaultNow()
+});
+
+// User follows for social features
+export const userFollows = pgTable("user_follows", {
+  id: varchar("id").primaryKey().$defaultFn(() => nanoid()),
+  followerId: varchar("follower_id").notNull().references(() => users.id),
+  followingId: varchar("following_id").notNull().references(() => users.id),
+  createdAt: timestamp("created_at").defaultNow()
+});
+
 // Type exports
 export type User = typeof users.$inferSelect;
 export type InsertUser = typeof users.$inferInsert;
