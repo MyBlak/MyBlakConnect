@@ -148,7 +148,7 @@ export function registerTvAdminRoutes(app: Express) {
   );
 
   // Update TV content
-  app.put("/api/admin/tv/content/:id", authenticateToken, async (req: AuthenticatedRequest, res) => {
+  app.put("/api/admin/tv/content/:id", authenticateToken, requireAdmin(), async (req: AuthenticatedRequest, res) => {
     try {
       const { id } = req.params;
       const updates = req.body;
@@ -173,6 +173,9 @@ export function registerTvAdminRoutes(app: Express) {
       }
 
       const updatedContent = await storage.updateTvContent(id, updates);
+      if (!updatedContent) {
+        return res.status(404).json({ message: "Content not found" });
+      }
       
       // Log admin action
       await storage.logAdminAction({
@@ -180,10 +183,11 @@ export function registerTvAdminRoutes(app: Express) {
         action: 'UPDATE_TV_CONTENT',
         targetType: 'tv_content',
         targetId: id,
-        details: updates,
+        details: { updates, isPublished: updatedContent.isPublished },
         ipAddress: req.ip
       });
 
+      console.log(`TV Content updated: ${updatedContent.title} (${updatedContent.isPublished ? 'Published' : 'Draft'})`);
       res.json(updatedContent);
     } catch (error) {
       console.error("Error updating TV content:", error);

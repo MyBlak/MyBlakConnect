@@ -115,7 +115,7 @@ export default function TV() {
 
   // Log content for debugging
   useEffect(() => {
-    if (tvContent && tvContent.length > 0) {
+    if (Array.isArray(tvContent) && tvContent.length > 0) {
       console.log(`TV Platform loaded ${tvContent.length} published content items:`, tvContent.map((c: any) => ({ id: c.id, title: c.title, category: c.category })));
     } else {
       console.log('No TV content loaded or empty array');
