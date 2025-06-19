@@ -36,6 +36,67 @@ export default function Home() {
     queryKey: ["/api/testimonials"],
   });
 
+  // Fallback platform data with visual placeholders
+  const fallbackPlatforms = [
+    {
+      id: 1,
+      name: "MyBlak TV",
+      slug: "tv",
+      description: "Streaming platform for African folktales, documentaries, and cultural content",
+      shortDescription: "Watch Stories",
+      route: "/tv",
+      category: "Entertainment"
+    },
+    {
+      id: 2,
+      name: "Marketplace",
+      slug: "marketplace", 
+      description: "Connect with African vendors and discover authentic cultural products",
+      shortDescription: "Shop African",
+      route: "/marketplace",
+      category: "Commerce"
+    },
+    {
+      id: 3,
+      name: "Research Portal",
+      slug: "research",
+      description: "Searchable knowledge base of African cultural history and traditions",
+      shortDescription: "Explore Heritage",
+      route: "/research",
+      category: "Education"
+    },
+    {
+      id: 4,
+      name: "Language Hub",
+      slug: "language",
+      description: "Learn African languages through gamified courses and cultural context",
+      shortDescription: "Learn Languages",
+      route: "/language",
+      category: "Education"
+    },
+    {
+      id: 5,
+      name: "Correspondents",
+      slug: "correspondents",
+      description: "Community-driven content submission and cultural storytelling",
+      shortDescription: "Share Stories",
+      route: "/correspondents",
+      category: "Community"
+    },
+    {
+      id: 6,
+      name: "True Identity",
+      slug: "identity",
+      description: "Discover your cultural heritage and ancestral journey",
+      shortDescription: "Find Your Roots",
+      route: "/identity",
+      category: "Discovery"
+    }
+  ];
+
+  // Use fallback data if API data isn't available
+  const displayPlatforms = platforms || fallbackPlatforms;
+
   const platformIcons = {
     tv: Play,
     marketplace: ShoppingBag,
@@ -52,6 +113,46 @@ export default function Home() {
     language: "bg-purple-500",
     correspondents: "bg-red-500",
     identity: "bg-blue-500",
+  };
+
+  // Platform preview images and unique visual content
+  const platformPreviews = {
+    tv: {
+      image: heroImage1, // African documentary scene
+      gradient: "from-orange-500/20 to-red-500/20",
+      features: ["4K Streaming", "Live Events", "Cultural Docs"],
+      stats: "12K+ Videos"
+    },
+    marketplace: {
+      image: heroImage2, // African marketplace/crafts
+      gradient: "from-amber-500/20 to-yellow-500/20", 
+      features: ["Authentic Crafts", "Verified Vendors", "Global Shipping"],
+      stats: "5K+ Products"
+    },
+    research: {
+      image: heroImage3, // African scholars/books
+      gradient: "from-green-500/20 to-emerald-500/20",
+      features: ["Academic Papers", "Historical Archives", "Expert Insights"],
+      stats: "2K+ Articles"
+    },
+    language: {
+      image: heroImage1, // Can reuse with different treatment
+      gradient: "from-purple-500/20 to-indigo-500/20",
+      features: ["50+ Languages", "Interactive Lessons", "Cultural Context"],
+      stats: "1K+ Lessons"
+    },
+    correspondents: {
+      image: heroImage2, // Community/people focused
+      gradient: "from-red-500/20 to-pink-500/20",
+      features: ["Local Reports", "Community Stories", "Earn Rewards"],
+      stats: "800+ Reports"
+    },
+    identity: {
+      image: heroImage3, // Heritage/identity focused
+      gradient: "from-blue-500/20 to-cyan-500/20",
+      features: ["Heritage Discovery", "Cultural Journey", "Family Connections"],
+      stats: "3K+ Profiles"
+    }
   };
 
   return (
@@ -226,9 +327,10 @@ export default function Home() {
 
           {/* Enhanced Platform Grid with Menu-like Design */}
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 max-w-7xl mx-auto">
-            {!platformsLoading && platforms?.map((platform: any, index: number) => {
+            {displayPlatforms.map((platform: any, index: number) => {
               const Icon = platformIcons[platform.slug as keyof typeof platformIcons];
               const colorClass = platformColors[platform.slug as keyof typeof platformColors];
+              const preview = platformPreviews[platform.slug as keyof typeof platformPreviews];
               
               return (
                 <motion.div
@@ -246,62 +348,109 @@ export default function Home() {
                   className="group"
                 >
                   <Link href={platform.route}>
-                    <Card className="group relative overflow-hidden bg-white/80 dark:bg-gray-900/80 backdrop-blur-sm border-2 border-transparent hover:border-amber-200 dark:hover:border-amber-800 transition-all duration-500 cursor-pointer h-full shadow-lg hover:shadow-2xl">
-                      {/* Animated Background Gradient */}
-                      <div className="absolute inset-0 bg-gradient-to-br from-amber-50 via-transparent to-orange-50 dark:from-amber-900/20 dark:to-orange-900/20 opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+                    <Card className="group relative overflow-hidden bg-white/90 dark:bg-gray-900/90 backdrop-blur-sm border-2 border-transparent hover:border-amber-200 dark:hover:border-amber-800 transition-all duration-500 cursor-pointer h-full shadow-xl hover:shadow-2xl">
+                      {/* Preview Image Background */}
+                      <div className="absolute inset-0 opacity-30 group-hover:opacity-40 transition-opacity duration-500">
+                        <img 
+                          src={preview?.image} 
+                          alt={platform.name}
+                          className="w-full h-full object-cover"
+                        />
+                        <div className={`absolute inset-0 bg-gradient-to-br ${preview?.gradient}`}></div>
+                      </div>
                       
-                      {/* Content */}
-                      <div className="relative z-10">
-                        <CardHeader className="text-center pb-4">
-                          {/* Enhanced Icon with Multiple Visual Effects */}
-                          <div className="relative mx-auto mb-6">
-                            <div className={`w-20 h-20 rounded-2xl ${colorClass} flex items-center justify-center group-hover:scale-110 group-hover:rotate-3 transition-all duration-500 shadow-lg group-hover:shadow-xl relative overflow-hidden`}>
-                              {/* Icon Background Animation */}
-                              <div className="absolute inset-0 bg-white/20 rounded-2xl scale-0 group-hover:scale-100 transition-transform duration-500"></div>
-                              <Icon className="h-10 w-10 text-white relative z-10 group-hover:scale-110 transition-transform duration-300" />
+                      {/* Content Overlay */}
+                      <div className="relative z-10 h-full flex flex-col">
+                        {/* Preview Section */}
+                        <div className="relative h-32 mb-4 rounded-t-lg overflow-hidden">
+                          <img 
+                            src={preview?.image} 
+                            alt={`${platform.name} preview`}
+                            className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
+                          />
+                          <div className={`absolute inset-0 bg-gradient-to-t ${preview?.gradient} to-transparent`}></div>
+                          
+                          {/* Platform Icon Overlay */}
+                          <div className="absolute top-3 left-3">
+                            <div className={`w-12 h-12 rounded-xl ${colorClass} flex items-center justify-center shadow-lg backdrop-blur-sm bg-opacity-90`}>
+                              <Icon className="h-6 w-6 text-white" />
                             </div>
-                            {/* Floating Elements */}
-                            <div className="absolute -top-2 -right-2 w-4 h-4 bg-amber-400 rounded-full opacity-0 group-hover:opacity-100 group-hover:animate-bounce transition-all duration-300 delay-200"></div>
-                            <div className="absolute -bottom-1 -left-1 w-3 h-3 bg-orange-400 rounded-full opacity-0 group-hover:opacity-100 group-hover:animate-pulse transition-all duration-300 delay-300"></div>
+                          </div>
+                          
+                          {/* Stats Badge */}
+                          <div className="absolute top-3 right-3">
+                            <div className="bg-black/50 backdrop-blur-sm text-white px-2 py-1 rounded-lg text-xs font-medium">
+                              {preview?.stats}
+                            </div>
                           </div>
 
+                          {/* Platform Category */}
+                          <div className="absolute bottom-3 left-3">
+                            <Badge variant="secondary" className="bg-white/80 backdrop-blur-sm text-gray-900 text-xs">
+                              {platform.category || 'Platform'}
+                            </Badge>
+                          </div>
+                        </div>
+
+                        <CardHeader className="text-center pb-2 flex-shrink-0">
                           <CardTitle className="text-xl font-bold mb-2 group-hover:text-amber-600 dark:group-hover:text-amber-400 transition-colors duration-300">
                             {platform.name}
                           </CardTitle>
-                          <CardDescription className="text-base font-medium text-gray-600 dark:text-gray-300">
+                          <CardDescription className="text-sm font-medium text-gray-600 dark:text-gray-300">
                             {platform.shortDescription}
                           </CardDescription>
                         </CardHeader>
 
-                        <CardContent className="pt-0">
-                          <p className="text-sm text-muted-foreground mb-6 leading-relaxed">
-                            {platform.description}
-                          </p>
+                        <CardContent className="pt-0 flex-grow flex flex-col justify-between">
+                          <div>
+                            <p className="text-sm text-muted-foreground mb-4 leading-relaxed">
+                              {platform.description}
+                            </p>
+
+                            {/* Platform Features */}
+                            <div className="mb-4">
+                              <div className="flex flex-wrap gap-1 justify-center">
+                                {preview?.features.map((feature, idx) => (
+                                  <Badge 
+                                    key={idx} 
+                                    variant="outline" 
+                                    className="text-xs px-2 py-1 opacity-70 group-hover:opacity-100 transition-opacity"
+                                  >
+                                    {feature}
+                                  </Badge>
+                                ))}
+                              </div>
+                            </div>
+                          </div>
 
                           {/* Enhanced Action Button */}
-                          <div className="flex items-center justify-center">
+                          <div className="flex items-center justify-center mt-auto">
                             <div className="inline-flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-amber-500 to-orange-500 text-white rounded-full font-medium text-sm group-hover:from-amber-600 group-hover:to-orange-600 group-hover:shadow-lg transform group-hover:scale-105 transition-all duration-300">
                               <span>Enter Platform</span>
                               <ArrowRight className="h-4 w-4 group-hover:translate-x-1 transition-transform duration-300" />
                             </div>
                           </div>
 
-                          {/* Platform Stats/Features */}
-                          <div className="mt-4 flex justify-center items-center gap-4 text-xs text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity duration-300 delay-200">
+                          {/* Platform Status */}
+                          <div className="mt-3 flex justify-center items-center gap-4 text-xs text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity duration-300 delay-200">
                             <div className="flex items-center gap-1">
-                              <div className="w-1.5 h-1.5 bg-green-500 rounded-full"></div>
-                              <span>Active</span>
+                              <div className="w-1.5 h-1.5 bg-green-500 rounded-full animate-pulse"></div>
+                              <span>Live</span>
                             </div>
                             <div className="flex items-center gap-1">
                               <Users className="h-3 w-3" />
-                              <span>{Math.floor(Math.random() * 10 + 5)}K+ users</span>
+                              <span>{Math.floor(Math.random() * 15 + 10)}K+ active</span>
                             </div>
                           </div>
                         </CardContent>
                       </div>
 
-                      {/* Hover Border Animation */}
-                      <div className="absolute inset-0 border-2 border-amber-400 rounded-lg opacity-0 group-hover:opacity-100 scale-105 group-hover:scale-100 transition-all duration-500"></div>
+                      {/* Enhanced Hover Effects */}
+                      <div className="absolute inset-0 border-2 border-amber-400/50 rounded-lg opacity-0 group-hover:opacity-100 scale-105 group-hover:scale-100 transition-all duration-500"></div>
+                      
+                      {/* Floating Elements */}
+                      <div className="absolute -top-2 -right-2 w-4 h-4 bg-amber-400 rounded-full opacity-0 group-hover:opacity-100 group-hover:animate-bounce transition-all duration-300 delay-200"></div>
+                      <div className="absolute -bottom-1 -left-1 w-3 h-3 bg-orange-400 rounded-full opacity-0 group-hover:opacity-100 group-hover:animate-pulse transition-all duration-300 delay-300"></div>
                     </Card>
                   </Link>
                 </motion.div>
@@ -354,7 +503,7 @@ export default function Home() {
           </motion.div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-            {!storiesLoading && stories?.slice(0, 2).map((story: any, index: number) => (
+            {stories && Array.isArray(stories) && stories.slice(0, 2).map((story: any, index: number) => (
               <motion.div
                 key={story.id}
                 initial={{ opacity: 0, x: index % 2 === 0 ? -20 : 20 }}
@@ -452,7 +601,7 @@ export default function Home() {
           </motion.div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-            {!testimonialsLoading && testimonials?.map((testimonial: any, index: number) => (
+            {testimonials && Array.isArray(testimonials) && testimonials.map((testimonial: any, index: number) => (
               <motion.div
                 key={testimonial.id}
                 initial={{ opacity: 0, y: 20 }}
