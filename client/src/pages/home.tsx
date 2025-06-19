@@ -12,12 +12,15 @@ import {
   Star,
   ArrowRight,
   Heart,
-  Users
+  Users,
+  Share2
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { useAuth } from "@/hooks/useAuth";
+import { MediaGallery } from "@/components/MediaGallery";
+import { InteractiveMap } from "@/components/InteractiveMap";
 
 interface Platform {
   id: string;
@@ -150,6 +153,111 @@ const testimonials: Testimonial[] = [
     content: "Learning Wolof through MyBlak has reconnected me with my roots. The native speaker interactions are invaluable.",
     location: "Paris, France",
     rating: 5
+  }
+];
+
+// Sample media gallery data
+const sampleMediaItems = [
+  {
+    id: "1",
+    type: "video" as const,
+    title: "Kente Weaving Traditions",
+    description: "Master artisans demonstrate traditional Kente cloth weaving techniques",
+    thumbnail: "/placeholder-video.jpg",
+    duration: "4:32",
+    category: "Traditional Crafts",
+    culturalOrigin: "Ashanti, Ghana",
+    likes: 1247,
+    views: 8532
+  },
+  {
+    id: "2",
+    type: "audio" as const,
+    title: "Griot Songs of Mali",
+    description: "Traditional storytelling songs from Mali griots",
+    thumbnail: "/placeholder-audio.jpg",
+    duration: "6:18",
+    category: "Music & Folklore",
+    culturalOrigin: "Mandinka, Mali",
+    likes: 892,
+    views: 3421
+  },
+  {
+    id: "3",
+    type: "image" as const,
+    title: "Maasai Cultural Ceremony",
+    description: "Vibrant photos from traditional Maasai coming-of-age ceremonies",
+    thumbnail: "/placeholder-image.jpg",
+    category: "Cultural Events",
+    culturalOrigin: "Maasai, Kenya",
+    likes: 2156,
+    views: 12847
+  }
+];
+
+// Sample map locations
+const mapLocations = [
+  {
+    id: "lagos",
+    name: "Lagos",
+    country: "Nigeria",
+    region: "West Africa",
+    coordinates: { x: 45, y: 55 },
+    stories: 23,
+    population: "15.4M",
+    languages: ["Yoruba", "English", "Igbo"],
+    culturalHighlights: ["Afrobeats Music", "Nollywood", "Street Art"],
+    mediaCount: { photos: 342, videos: 89, articles: 156 },
+    featured: true
+  },
+  {
+    id: "cape-town",
+    name: "Cape Town",
+    country: "South Africa", 
+    region: "Southern Africa",
+    coordinates: { x: 52, y: 85 },
+    stories: 18,
+    population: "4.7M",
+    languages: ["Afrikaans", "English", "Xhosa"],
+    culturalHighlights: ["Wine Culture", "Township Art", "Jazz Heritage"],
+    mediaCount: { photos: 267, videos: 54, articles: 98 }
+  },
+  {
+    id: "nairobi",
+    name: "Nairobi",
+    country: "Kenya",
+    region: "East Africa", 
+    coordinates: { x: 65, y: 65 },
+    stories: 31,
+    population: "4.9M",
+    languages: ["Swahili", "English", "Kikuyu"],
+    culturalHighlights: ["Maasai Culture", "Safari Heritage", "Tech Innovation"],
+    mediaCount: { photos: 428, videos: 76, articles: 203 },
+    featured: true
+  },
+  {
+    id: "marrakech",
+    name: "Marrakech",
+    country: "Morocco",
+    region: "North Africa",
+    coordinates: { x: 48, y: 25 },
+    stories: 15,
+    population: "1.0M", 
+    languages: ["Arabic", "Berber", "French"],
+    culturalHighlights: ["Islamic Architecture", "Traditional Crafts", "Storytelling"],
+    mediaCount: { photos: 312, videos: 41, articles: 87 }
+  },
+  {
+    id: "addis-ababa",
+    name: "Addis Ababa",
+    country: "Ethiopia",
+    region: "East Africa",
+    coordinates: { x: 62, y: 45 },
+    stories: 12,
+    population: "5.2M",
+    languages: ["Amharic", "Oromo", "English"],
+    culturalHighlights: ["Coffee Culture", "Orthodox Christianity", "Ancient History"],
+    mediaCount: { photos: 198, videos: 33, articles: 74 }
   }
 ];
 
