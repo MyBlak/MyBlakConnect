@@ -325,8 +325,8 @@ export default function TV() {
                   </div>
                 </div>
               ))
-            ) : filteredContent.length > 0 ? (
-              filteredContent.map((content: any, index: number) => (
+            ) : tvContent.length > 0 ? (
+              tvContent.map((content: any, index: number) => (
                 <motion.div
                   key={content.id}
                   initial={{ opacity: 0, y: 20 }}
