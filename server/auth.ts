@@ -168,11 +168,6 @@ export const requireAdmin = (adminTypes?: string[]) => {
     }
   };
 };
-    }
-
-    next();
-  };
-};
 
 // Helper function to check feature access based on tier
 export function hasFeatureAccess(userTier: string, feature: string): boolean {
