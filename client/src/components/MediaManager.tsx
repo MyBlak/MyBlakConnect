@@ -1,202 +1,201 @@
-import { useState, useEffect } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { useState } from "react";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Badge } from "@/components/ui/badge";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { 
   Search, 
   Filter, 
-  Grid, 
+  Grid3X3, 
   List, 
-  Trash2, 
-  Edit3, 
-  Download, 
-  Share2, 
-  Eye,
-  MoreVertical,
-  Image,
-  Video,
-  Music,
+  Image, 
+  Video, 
+  Music, 
   FileText,
+  Download,
+  Share2,
+  Edit,
+  Trash2,
+  Eye,
+  Heart,
+  MessageSquare,
+  Play,
   Calendar,
   User,
   Tag,
-  X
+  MoreHorizontal,
+  SortAsc,
+  SortDesc
 } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Card, CardContent } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
-import { MediaUpload } from "./MediaUpload";
 
 interface MediaItem {
   id: string;
-  name: string;
+  title: string;
   type: 'image' | 'video' | 'audio' | 'document';
-  size: number;
   url: string;
-  thumbnail?: string;
-  uploadDate: Date;
-  uploader: string;
-  category: string;
-  description?: string;
-  culturalOrigin?: string;
+  thumbnail: string;
+  size: number;
+  duration?: number;
+  uploadedBy: {
+    name: string;
+    avatar: string;
+  };
+  uploadedAt: Date;
   tags: string[];
+  category: string;
+  platform: string;
   views: number;
+  likes: number;
   downloads: number;
+  status: 'published' | 'draft' | 'archived';
+  culturalOrigin?: string;
 }
 
 interface MediaManagerProps {
-  showUpload?: boolean;
-  onMediaSelect?: (media: MediaItem) => void;
-  selectedMediaIds?: string[];
+  onSelect?: (items: MediaItem[]) => void;
   multiSelect?: boolean;
+  filterByType?: string[];
 }
 
-export function MediaManager({ 
-  showUpload = true, 
-  onMediaSelect,
-  selectedMediaIds = [],
-  multiSelect = false 
-}: MediaManagerProps) {
-  const [mediaItems, setMediaItems] = useState<MediaItem[]>([]);
-  const [filteredItems, setFilteredItems] = useState<MediaItem[]>([]);
+export default function MediaManager({ onSelect, multiSelect = false, filterByType }: MediaManagerProps) {
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
+  const [selectedItems, setSelectedItems] = useState<string[]>([]);
   const [searchQuery, setSearchQuery] = useState('');
-  const [filterType, setFilterType] = useState<string>('all');
-  const [filterCategory, setFilterCategory] = useState<string>('all');
-  const [sortBy, setSortBy] = useState<string>('newest');
-  const [showUploadModal, setShowUploadModal] = useState(false);
+  const [sortBy, setSortBy] = useState('uploadedAt');
+  const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>('desc');
+  const [filterType, setFilterType] = useState('all');
+  const [filterStatus, setFilterStatus] = useState('all');
 
-  // Sample media data - in real app this would come from API
-  useEffect(() => {
-    const sampleMedia: MediaItem[] = [
-      {
-        id: '1',
-        name: 'Kente Weaving Process.mp4',
-        type: 'video',
-        size: 25600000,
-        url: '/media/kente-weaving.mp4',
-        thumbnail: '/thumbnails/kente-weaving.jpg',
-        uploadDate: new Date('2024-12-15'),
-        uploader: 'Kwame Asante',
-        category: 'Traditional Crafts',
-        description: 'Traditional Kente cloth weaving demonstration',
-        culturalOrigin: 'Ashanti, Ghana',
-        tags: ['kente', 'weaving', 'traditional', 'ghana', 'ashanti'],
-        views: 1247,
-        downloads: 89
-      },
-      {
-        id: '2',
-        name: 'Griot Songs Collection.mp3',
-        type: 'audio',
-        size: 8400000,
-        url: '/media/griot-songs.mp3',
-        uploadDate: new Date('2024-12-10'),
-        uploader: 'Fatima Diallo',
-        category: 'Music & Folklore',
-        description: 'Traditional Mandinka griot songs and stories',
-        culturalOrigin: 'Mandinka, Mali',
-        tags: ['griot', 'music', 'storytelling', 'mali', 'mandinka'],
-        views: 892,
-        downloads: 156
-      },
-      {
-        id: '3',
-        name: 'Maasai Ceremony Photos.zip',
-        type: 'image',
-        size: 45200000,
-        url: '/media/maasai-ceremony.zip',
-        thumbnail: '/thumbnails/maasai-ceremony.jpg',
-        uploadDate: new Date('2024-12-08'),
-        uploader: 'John Kiplagat',
-        category: 'Cultural Events',
-        description: 'Photos from traditional Maasai coming-of-age ceremony',
-        culturalOrigin: 'Maasai, Kenya',
-        tags: ['maasai', 'ceremony', 'tradition', 'kenya', 'photos'],
-        views: 2156,
-        downloads: 234
-      },
-      {
-        id: '4',
-        name: 'Yoruba Proverbs Collection.pdf',
-        type: 'document',
-        size: 3200000,
-        url: '/media/yoruba-proverbs.pdf',
-        uploadDate: new Date('2024-12-05'),
-        uploader: 'Adunni Ogundimu',
-        category: 'Literature',
-        description: 'Collection of traditional Yoruba proverbs with translations',
-        culturalOrigin: 'Yoruba, Nigeria',
-        tags: ['yoruba', 'proverbs', 'wisdom', 'nigeria', 'literature'],
-        views: 743,
-        downloads: 167
-      },
-      {
-        id: '5',
-        name: 'Ethiopian Coffee Ceremony.mp4',
-        type: 'video',
-        size: 32100000,
-        url: '/media/coffee-ceremony.mp4',
-        thumbnail: '/thumbnails/coffee-ceremony.jpg',
-        uploadDate: new Date('2024-12-03'),
-        uploader: 'Almaz Tekle',
-        category: 'Cultural Practices',
-        description: 'Traditional Ethiopian coffee ceremony demonstration',
-        culturalOrigin: 'Ethiopian',
-        tags: ['coffee', 'ceremony', 'ethiopia', 'tradition', 'culture'],
-        views: 1654,
-        downloads: 123
-      }
-    ];
-    setMediaItems(sampleMedia);
-    setFilteredItems(sampleMedia);
-  }, []);
-
-  // Filter and search logic
-  useEffect(() => {
-    let filtered = mediaItems;
-
-    // Apply search filter
-    if (searchQuery) {
-      filtered = filtered.filter(item => 
-        item.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        item.description?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        item.tags.some(tag => tag.toLowerCase().includes(searchQuery.toLowerCase())) ||
-        item.culturalOrigin?.toLowerCase().includes(searchQuery.toLowerCase())
-      );
+  // Mock data
+  const mediaItems: MediaItem[] = [
+    {
+      id: '1',
+      title: 'African Sunset Documentary',
+      type: 'video',
+      url: '/api/placeholder/800/450',
+      thumbnail: '/api/placeholder/300/200',
+      size: 45678912,
+      duration: 3600,
+      uploadedBy: { name: 'Amara Okonkwo', avatar: '/api/placeholder/32/32' },
+      uploadedAt: new Date('2024-06-19T10:30:00'),
+      tags: ['documentary', 'sunset', 'nature'],
+      category: 'Documentary',
+      platform: 'TV Platform',
+      views: 12540,
+      likes: 892,
+      downloads: 156,
+      status: 'published',
+      culturalOrigin: 'West Africa'
+    },
+    {
+      id: '2',
+      title: 'Traditional Kente Patterns',
+      type: 'image',
+      url: '/api/placeholder/800/600',
+      thumbnail: '/api/placeholder/300/200',
+      size: 2456789,
+      uploadedBy: { name: 'Kwame Asante', avatar: '/api/placeholder/32/32' },
+      uploadedAt: new Date('2024-06-19T09:15:00'),
+      tags: ['kente', 'textile', 'traditional'],
+      category: 'Art & Crafts',
+      platform: 'Marketplace',
+      views: 8760,
+      likes: 654,
+      downloads: 203,
+      status: 'published',
+      culturalOrigin: 'Ghana'
+    },
+    {
+      id: '3',
+      title: 'Yoruba Language Lesson 1',
+      type: 'audio',
+      url: '/api/placeholder/300/300',
+      thumbnail: '/api/placeholder/300/200',
+      size: 8945678,
+      duration: 1800,
+      uploadedBy: { name: 'Olu Fadipe', avatar: '/api/placeholder/32/32' },
+      uploadedAt: new Date('2024-06-19T08:45:00'),
+      tags: ['yoruba', 'language', 'lesson'],
+      category: 'Education',
+      platform: 'Language Hub',
+      views: 5420,
+      likes: 432,
+      downloads: 78,
+      status: 'published',
+      culturalOrigin: 'Nigeria'
+    },
+    {
+      id: '4',
+      title: 'Ancient Mali Empire Research',
+      type: 'document',
+      url: '/api/placeholder/600/800',
+      thumbnail: '/api/placeholder/300/200',
+      size: 1234567,
+      uploadedBy: { name: 'Dr. Zara Mwangi', avatar: '/api/placeholder/32/32' },
+      uploadedAt: new Date('2024-06-19T07:20:00'),
+      tags: ['mali', 'history', 'empire'],
+      category: 'Research',
+      platform: 'Research Portal',
+      views: 3210,
+      likes: 234,
+      downloads: 89,
+      status: 'published',
+      culturalOrigin: 'Mali'
+    },
+    {
+      id: '5',
+      title: 'Ethiopian Coffee Ceremony',
+      type: 'video',
+      url: '/api/placeholder/800/450',
+      thumbnail: '/api/placeholder/300/200',
+      size: 67890123,
+      duration: 2700,
+      uploadedBy: { name: 'Meron Teshome', avatar: '/api/placeholder/32/32' },
+      uploadedAt: new Date('2024-06-18T16:30:00'),
+      tags: ['coffee', 'ceremony', 'tradition'],
+      category: 'Cultural',
+      platform: 'TV Platform',
+      views: 15670,
+      likes: 1203,
+      downloads: 289,
+      status: 'published',
+      culturalOrigin: 'Ethiopia'
+    },
+    {
+      id: '6',
+      title: 'Swahili Proverbs Collection',
+      type: 'audio',
+      url: '/api/placeholder/300/300',
+      thumbnail: '/api/placeholder/300/200',
+      size: 5678901,
+      duration: 900,
+      uploadedBy: { name: 'Nia Osei', avatar: '/api/placeholder/32/32' },
+      uploadedAt: new Date('2024-06-18T14:15:00'),
+      tags: ['swahili', 'proverbs', 'wisdom'],
+      category: 'Education',
+      platform: 'Language Hub',
+      views: 7890,
+      likes: 567,
+      downloads: 123,
+      status: 'draft',
+      culturalOrigin: 'East Africa'
     }
+  ];
 
-    // Apply type filter
-    if (filterType !== 'all') {
-      filtered = filtered.filter(item => item.type === filterType);
+  const getFileIcon = (type: string) => {
+    switch (type) {
+      case 'image': return Image;
+      case 'video': return Video;
+      case 'audio': return Music;
+      case 'document': return FileText;
+      default: return FileText;
     }
-
-    // Apply category filter
-    if (filterCategory !== 'all') {
-      filtered = filtered.filter(item => item.category === filterCategory);
-    }
-
-    // Apply sorting
-    filtered.sort((a, b) => {
-      switch (sortBy) {
-        case 'newest':
-          return b.uploadDate.getTime() - a.uploadDate.getTime();
-        case 'oldest':
-          return a.uploadDate.getTime() - b.uploadDate.getTime();
-        case 'name':
-          return a.name.localeCompare(b.name);
-        case 'size':
-          return b.size - a.size;
-        case 'popular':
-          return b.views - a.views;
-        default:
-          return 0;
-      }
-    });
-
-    setFilteredItems(filtered);
-  }, [mediaItems, searchQuery, filterType, filterCategory, sortBy]);
+  };
 
   const formatFileSize = (bytes: number) => {
     if (bytes === 0) return '0 Bytes';
@@ -206,383 +205,327 @@ export function MediaManager({
     return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
   };
 
-  const getFileIcon = (type: string) => {
-    switch (type) {
-      case 'image': return Image;
-      case 'video': return Video;
-      case 'audio': return Music;
-      default: return FileText;
+  const formatDuration = (seconds: number) => {
+    const hrs = Math.floor(seconds / 3600);
+    const mins = Math.floor((seconds % 3600) / 60);
+    const secs = seconds % 60;
+    if (hrs > 0) {
+      return `${hrs}:${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+    }
+    return `${mins}:${secs.toString().padStart(2, '0')}`;
+  };
+
+  const filteredItems = mediaItems.filter(item => {
+    const matchesSearch = item.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+                         item.tags.some(tag => tag.toLowerCase().includes(searchQuery.toLowerCase()));
+    const matchesType = filterType === 'all' || item.type === filterType;
+    const matchesStatus = filterStatus === 'all' || item.status === filterStatus;
+    const matchesFilterByType = !filterByType || filterByType.includes(item.type);
+    
+    return matchesSearch && matchesType && matchesStatus && matchesFilterByType;
+  });
+
+  const sortedItems = [...filteredItems].sort((a, b) => {
+    let aVal, bVal;
+    
+    switch (sortBy) {
+      case 'title':
+        aVal = a.title.toLowerCase();
+        bVal = b.title.toLowerCase();
+        break;
+      case 'size':
+        aVal = a.size;
+        bVal = b.size;
+        break;
+      case 'views':
+        aVal = a.views;
+        bVal = b.views;
+        break;
+      case 'uploadedAt':
+      default:
+        aVal = a.uploadedAt.getTime();
+        bVal = b.uploadedAt.getTime();
+        break;
+    }
+    
+    if (sortOrder === 'asc') {
+      return aVal > bVal ? 1 : -1;
+    } else {
+      return aVal < bVal ? 1 : -1;
+    }
+  });
+
+  const toggleSelection = (itemId: string) => {
+    if (multiSelect) {
+      setSelectedItems(prev => 
+        prev.includes(itemId) 
+          ? prev.filter(id => id !== itemId)
+          : [...prev, itemId]
+      );
+    } else {
+      setSelectedItems([itemId]);
     }
   };
 
-  const getFileTypeColor = (type: string) => {
-    switch (type) {
-      case 'image': return 'bg-blue-100 text-blue-800';
-      case 'video': return 'bg-purple-100 text-purple-800';
-      case 'audio': return 'bg-green-100 text-green-800';
-      default: return 'bg-gray-100 text-gray-800';
-    }
-  };
-
-  const handleMediaClick = (item: MediaItem) => {
-    onMediaSelect?.(item);
-  };
-
-  const handleUploadComplete = (newFiles: any[]) => {
-    // Convert uploaded files to MediaItem format
-    const newMediaItems: MediaItem[] = newFiles.map(file => ({
-      id: file.id,
-      name: file.name,
-      type: file.type,
-      size: file.size,
-      url: file.preview || '/placeholder-media.jpg',
-      thumbnail: file.preview,
-      uploadDate: new Date(),
-      uploader: 'Current User',
-      category: file.metadata?.category || 'Uncategorized',
-      description: file.metadata?.description,
-      culturalOrigin: file.metadata?.culturalOrigin,
-      tags: file.metadata?.tags || [],
-      views: 0,
-      downloads: 0
-    }));
-
-    setMediaItems(prev => [...newMediaItems, ...prev]);
-    setShowUploadModal(false);
-  };
-
-  const categories = Array.from(new Set(mediaItems.map(item => item.category)));
+  const selectedMediaItems = mediaItems.filter(item => selectedItems.includes(item.id));
 
   return (
     <div className="space-y-6">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+      {/* Header & Controls */}
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div>
-          <h2 className="text-2xl font-bold text-dark-brown">Media Library</h2>
-          <p className="text-gray-600">Manage your cultural media collection</p>
+          <h3 className="text-lg font-semibold">Media Library</h3>
+          <p className="text-sm text-muted-foreground">
+            {filteredItems.length} files • {selectedItems.length} selected
+          </p>
         </div>
-        {showUpload && (
-          <Button 
-            onClick={() => setShowUploadModal(true)}
-            className="bg-burnt-orange hover:bg-burnt-orange/90"
-          >
-            Upload Media
-          </Button>
-        )}
-      </div>
-
-      {/* Search and Filters */}
-      <Card>
-        <CardContent className="p-4">
-          <div className="flex flex-col lg:flex-row gap-4">
-            {/* Search */}
-            <div className="flex-1">
-              <div className="relative">
-                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400" />
-                <Input
-                  placeholder="Search media files..."
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  className="pl-10"
-                />
-              </div>
-            </div>
-
-            {/* Filters */}
-            <div className="flex gap-2">
-              <Select value={filterType} onValueChange={setFilterType}>
-                <SelectTrigger className="w-[120px]">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">All Types</SelectItem>
-                  <SelectItem value="image">Images</SelectItem>
-                  <SelectItem value="video">Videos</SelectItem>
-                  <SelectItem value="audio">Audio</SelectItem>
-                  <SelectItem value="document">Documents</SelectItem>
-                </SelectContent>
-              </Select>
-
-              <Select value={filterCategory} onValueChange={setFilterCategory}>
-                <SelectTrigger className="w-[150px]">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">All Categories</SelectItem>
-                  {categories.map(category => (
-                    <SelectItem key={category} value={category}>
-                      {category}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-
-              <Select value={sortBy} onValueChange={setSortBy}>
-                <SelectTrigger className="w-[120px]">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="newest">Newest</SelectItem>
-                  <SelectItem value="oldest">Oldest</SelectItem>
-                  <SelectItem value="name">Name</SelectItem>
-                  <SelectItem value="size">Size</SelectItem>
-                  <SelectItem value="popular">Popular</SelectItem>
-                </SelectContent>
-              </Select>
-
-              <div className="flex border rounded-md">
-                <Button
-                  variant={viewMode === "grid" ? "default" : "ghost"}
-                  size="sm"
-                  onClick={() => setViewMode("grid")}
-                >
-                  <Grid className="h-4 w-4" />
-                </Button>
-                <Button
-                  variant={viewMode === "list" ? "default" : "ghost"}
-                  size="sm"
-                  onClick={() => setViewMode("list")}
-                >
-                  <List className="h-4 w-4" />
-                </Button>
-              </div>
-            </div>
+        
+        <div className="flex items-center space-x-2">
+          <div className="relative">
+            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+            <Input
+              placeholder="Search media..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="pl-10 w-64"
+            />
           </div>
-        </CardContent>
-      </Card>
+          
+          <Select value={filterType} onValueChange={setFilterType}>
+            <SelectTrigger className="w-32">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All Types</SelectItem>
+              <SelectItem value="image">Images</SelectItem>
+              <SelectItem value="video">Videos</SelectItem>
+              <SelectItem value="audio">Audio</SelectItem>
+              <SelectItem value="document">Documents</SelectItem>
+            </SelectContent>
+          </Select>
+          
+          <Select value={sortBy} onValueChange={setSortBy}>
+            <SelectTrigger className="w-32">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="uploadedAt">Date</SelectItem>
+              <SelectItem value="title">Title</SelectItem>
+              <SelectItem value="size">Size</SelectItem>
+              <SelectItem value="views">Views</SelectItem>
+            </SelectContent>
+          </Select>
+          
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => setSortOrder(sortOrder === 'asc' ? 'desc' : 'asc')}
+          >
+            {sortOrder === 'asc' ? <SortAsc className="h-4 w-4" /> : <SortDesc className="h-4 w-4" />}
+          </Button>
+          
+          <div className="flex rounded-md border">
+            <Button
+              variant={viewMode === 'grid' ? 'default' : 'ghost'}
+              size="sm"
+              onClick={() => setViewMode('grid')}
+              className="rounded-r-none"
+            >
+              <Grid3X3 className="h-4 w-4" />
+            </Button>
+            <Button
+              variant={viewMode === 'list' ? 'default' : 'ghost'}
+              size="sm"
+              onClick={() => setViewMode('list')}
+              className="rounded-l-none"
+            >
+              <List className="h-4 w-4" />
+            </Button>
+          </div>
+        </div>
+      </div>
 
       {/* Media Grid/List */}
-      <div className={`grid gap-4 ${
-        viewMode === 'grid' 
-          ? 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4' 
-          : 'grid-cols-1'
-      }`}>
-        <AnimatePresence>
-          {filteredItems.map((item, index) => {
+      {viewMode === 'grid' ? (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+          {sortedItems.map((item) => {
             const IconComponent = getFileIcon(item.type);
-            const isSelected = selectedMediaIds.includes(item.id);
+            const isSelected = selectedItems.includes(item.id);
             
             return (
-              <motion.div
-                key={item.id}
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -20 }}
-                transition={{ duration: 0.3, delay: index * 0.05 }}
+              <Card 
+                key={item.id} 
+                className={`group cursor-pointer transition-all ${
+                  isSelected ? 'ring-2 ring-amber-500 bg-amber-50' : 'hover:shadow-md'
+                }`}
+                onClick={() => toggleSelection(item.id)}
               >
-                <Card 
-                  className={`cursor-pointer transition-all duration-200 hover:shadow-lg ${
-                    isSelected ? 'ring-2 ring-burnt-orange' : ''
-                  } ${viewMode === 'list' ? 'hover:bg-gray-50' : ''}`}
-                  onClick={() => handleMediaClick(item)}
-                >
-                  <CardContent className={`${viewMode === 'grid' ? 'p-4' : 'p-4'}`}>
-                    {viewMode === 'grid' ? (
-                      // Grid View
-                      <div className="space-y-3">
-                        {/* Thumbnail */}
-                        <div className="aspect-video bg-gray-100 rounded-lg overflow-hidden relative group">
-                          {item.thumbnail ? (
-                            <img 
-                              src={item.thumbnail} 
-                              alt={item.name}
-                              className="w-full h-full object-cover"
-                            />
-                          ) : (
-                            <div className="w-full h-full flex items-center justify-center">
-                              <IconComponent className="w-12 h-12 text-gray-400" />
+                <div className="relative">
+                  {multiSelect && (
+                    <Checkbox
+                      checked={isSelected}
+                      className="absolute top-2 left-2 z-10 bg-white border-2"
+                      onClick={(e) => e.stopPropagation()}
+                    />
+                  )}
+                  
+                  <div className="aspect-video bg-gray-100 rounded-t-lg overflow-hidden relative">
+                    {item.type === 'image' || item.type === 'video' ? (
+                      <>
+                        <img 
+                          src={item.thumbnail} 
+                          alt={item.title}
+                          className="w-full h-full object-cover"
+                        />
+                        {item.type === 'video' && (
+                          <div className="absolute inset-0 flex items-center justify-center">
+                            <div className="bg-black/50 rounded-full p-2">
+                              <Play className="h-6 w-6 text-white fill-white" />
                             </div>
-                          )}
-                          
-                          {/* Overlay actions */}
-                          <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center space-x-2">
-                            <Button size="sm" variant="ghost" className="text-white hover:bg-white/20">
-                              <Eye className="w-4 h-4" />
-                            </Button>
-                            <Button size="sm" variant="ghost" className="text-white hover:bg-white/20">
-                              <Download className="w-4 h-4" />
-                            </Button>
-                            <Button size="sm" variant="ghost" className="text-white hover:bg-white/20">
-                              <Share2 className="w-4 h-4" />
-                            </Button>
                           </div>
-
-                          {/* Type badge */}
-                          <Badge className={`absolute top-2 left-2 ${getFileTypeColor(item.type)}`}>
-                            {item.type}
+                        )}
+                        {item.duration && (
+                          <Badge className="absolute bottom-2 right-2 bg-black/70 text-white">
+                            {formatDuration(item.duration)}
                           </Badge>
-                        </div>
-
-                        {/* File info */}
-                        <div className="space-y-2">
-                          <h3 className="font-medium text-dark-brown truncate" title={item.name}>
-                            {item.name}
-                          </h3>
-                          
-                          <div className="flex items-center justify-between text-sm text-gray-500">
-                            <span>{formatFileSize(item.size)}</span>
-                            <span>{item.views} views</span>
-                          </div>
-
-                          <div className="flex items-center justify-between">
-                            <Badge variant="outline" className="text-xs">
-                              {item.category}
-                            </Badge>
-                            <DropdownMenu>
-                              <DropdownMenuTrigger asChild>
-                                <Button variant="ghost" size="sm">
-                                  <MoreVertical className="w-4 h-4" />
-                                </Button>
-                              </DropdownMenuTrigger>
-                              <DropdownMenuContent align="end">
-                                <DropdownMenuItem>
-                                  <Edit3 className="w-4 h-4 mr-2" />
-                                  Edit
-                                </DropdownMenuItem>
-                                <DropdownMenuItem>
-                                  <Download className="w-4 h-4 mr-2" />
-                                  Download
-                                </DropdownMenuItem>
-                                <DropdownMenuItem className="text-red-600">
-                                  <Trash2 className="w-4 h-4 mr-2" />
-                                  Delete
-                                </DropdownMenuItem>
-                              </DropdownMenuContent>
-                            </DropdownMenu>
-                          </div>
-                        </div>
-                      </div>
+                        )}
+                      </>
                     ) : (
-                      // List View
-                      <div className="flex items-center space-x-4">
-                        {/* Thumbnail */}
-                        <div className="w-16 h-12 bg-gray-100 rounded overflow-hidden flex-shrink-0">
-                          {item.thumbnail ? (
-                            <img 
-                              src={item.thumbnail} 
-                              alt={item.name}
-                              className="w-full h-full object-cover"
-                            />
-                          ) : (
-                            <div className="w-full h-full flex items-center justify-center">
-                              <IconComponent className="w-6 h-6 text-gray-400" />
-                            </div>
-                          )}
-                        </div>
-
-                        {/* File details */}
-                        <div className="flex-1 min-w-0">
-                          <h3 className="font-medium text-dark-brown truncate">
-                            {item.name}
-                          </h3>
-                          <div className="flex items-center space-x-4 text-sm text-gray-500">
-                            <Badge className={`${getFileTypeColor(item.type)} text-xs`}>
-                              {item.type}
-                            </Badge>
-                            <span>{formatFileSize(item.size)}</span>
-                            <span className="flex items-center space-x-1">
-                              <User className="w-3 h-3" />
-                              <span>{item.uploader}</span>
-                            </span>
-                            <span className="flex items-center space-x-1">
-                              <Calendar className="w-3 h-3" />
-                              <span>{item.uploadDate.toLocaleDateString()}</span>
-                            </span>
-                          </div>
-                          {item.description && (
-                            <p className="text-sm text-gray-600 truncate mt-1">
-                              {item.description}
-                            </p>
-                          )}
-                        </div>
-
-                        {/* Actions */}
-                        <div className="flex items-center space-x-2">
-                          <div className="text-sm text-gray-500 text-right">
-                            <div>{item.views} views</div>
-                            <div>{item.downloads} downloads</div>
-                          </div>
-                          <DropdownMenu>
-                            <DropdownMenuTrigger asChild>
-                              <Button variant="ghost" size="sm">
-                                <MoreVertical className="w-4 h-4" />
-                              </Button>
-                            </DropdownMenuTrigger>
-                            <DropdownMenuContent align="end">
-                              <DropdownMenuItem>
-                                <Eye className="w-4 h-4 mr-2" />
-                                View
-                              </DropdownMenuItem>
-                              <DropdownMenuItem>
-                                <Edit3 className="w-4 h-4 mr-2" />
-                                Edit
-                              </DropdownMenuItem>
-                              <DropdownMenuItem>
-                                <Download className="w-4 h-4 mr-2" />
-                                Download
-                              </DropdownMenuItem>
-                              <DropdownMenuItem>
-                                <Share2 className="w-4 h-4 mr-2" />
-                                Share
-                              </DropdownMenuItem>
-                              <DropdownMenuItem className="text-red-600">
-                                <Trash2 className="w-4 h-4 mr-2" />
-                                Delete
-                              </DropdownMenuItem>
-                            </DropdownMenuContent>
-                          </DropdownMenu>
-                        </div>
+                      <div className="w-full h-full flex items-center justify-center">
+                        <IconComponent className="h-12 w-12 text-gray-400" />
                       </div>
                     )}
-                  </CardContent>
-                </Card>
-              </motion.div>
+                  </div>
+                </div>
+                
+                <CardContent className="p-3">
+                  <h4 className="font-medium text-sm truncate mb-1">{item.title}</h4>
+                  <div className="flex items-center justify-between text-xs text-muted-foreground mb-2">
+                    <span>{formatFileSize(item.size)}</span>
+                    <Badge variant="outline" className="text-xs">
+                      {item.status}
+                    </Badge>
+                  </div>
+                  
+                  <div className="flex items-center space-x-2 text-xs text-muted-foreground">
+                    <Eye className="h-3 w-3" />
+                    <span>{item.views.toLocaleString()}</span>
+                    <Heart className="h-3 w-3" />
+                    <span>{item.likes}</span>
+                    <Download className="h-3 w-3" />
+                    <span>{item.downloads}</span>
+                  </div>
+                  
+                  <div className="flex items-center space-x-2 mt-2">
+                    <Avatar className="h-5 w-5">
+                      <AvatarImage src={item.uploadedBy.avatar} />
+                      <AvatarFallback className="text-xs">
+                        {item.uploadedBy.name.split(' ').map(n => n[0]).join('')}
+                      </AvatarFallback>
+                    </Avatar>
+                    <span className="text-xs text-muted-foreground truncate">
+                      {item.uploadedBy.name}
+                    </span>
+                  </div>
+                </CardContent>
+              </Card>
             );
           })}
-        </AnimatePresence>
-      </div>
-
-      {/* Empty state */}
-      {filteredItems.length === 0 && (
-        <div className="text-center py-12">
-          <div className="w-24 h-24 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
-            <Image className="w-12 h-12 text-gray-400" />
-          </div>
-          <h3 className="text-xl font-semibold text-gray-600 mb-2">No media found</h3>
-          <p className="text-gray-500 mb-4">
-            {searchQuery || filterType !== 'all' || filterCategory !== 'all' 
-              ? 'Try adjusting your search or filters' 
-              : 'Upload your first media file to get started'}
-          </p>
-          {showUpload && (
-            <Button 
-              onClick={() => setShowUploadModal(true)}
-              className="bg-burnt-orange hover:bg-burnt-orange/90"
-            >
-              Upload Media
-            </Button>
-          )}
+        </div>
+      ) : (
+        <div className="space-y-2">
+          {sortedItems.map((item) => {
+            const IconComponent = getFileIcon(item.type);
+            const isSelected = selectedItems.includes(item.id);
+            
+            return (
+              <Card 
+                key={item.id}
+                className={`cursor-pointer transition-all ${
+                  isSelected ? 'ring-2 ring-amber-500 bg-amber-50' : 'hover:shadow-sm'
+                }`}
+                onClick={() => toggleSelection(item.id)}
+              >
+                <CardContent className="p-4">
+                  <div className="flex items-center space-x-4">
+                    {multiSelect && (
+                      <Checkbox
+                        checked={isSelected}
+                        onClick={(e) => e.stopPropagation()}
+                      />
+                    )}
+                    
+                    <div className="flex-shrink-0">
+                      {item.type === 'image' || item.type === 'video' ? (
+                        <div className="relative">
+                          <img 
+                            src={item.thumbnail} 
+                            alt={item.title}
+                            className="w-12 h-12 object-cover rounded"
+                          />
+                          {item.type === 'video' && (
+                            <Play className="absolute inset-0 m-auto h-4 w-4 text-white" />
+                          )}
+                        </div>
+                      ) : (
+                        <div className="w-12 h-12 bg-gray-100 rounded flex items-center justify-center">
+                          <IconComponent className="h-6 w-6 text-gray-400" />
+                        </div>
+                      )}
+                    </div>
+                    
+                    <div className="flex-1 min-w-0">
+                      <h4 className="font-medium truncate">{item.title}</h4>
+                      <div className="flex items-center space-x-4 text-sm text-muted-foreground">
+                        <span>{formatFileSize(item.size)}</span>
+                        <span>{item.uploadedBy.name}</span>
+                        <span>{item.uploadedAt.toLocaleDateString()}</span>
+                        <Badge variant="outline" className="text-xs">
+                          {item.platform}
+                        </Badge>
+                      </div>
+                    </div>
+                    
+                    <div className="flex items-center space-x-4 text-sm text-muted-foreground">
+                      <div className="flex items-center space-x-1">
+                        <Eye className="h-4 w-4" />
+                        <span>{item.views.toLocaleString()}</span>
+                      </div>
+                      <div className="flex items-center space-x-1">
+                        <Heart className="h-4 w-4" />
+                        <span>{item.likes}</span>
+                      </div>
+                      <div className="flex items-center space-x-1">
+                        <Download className="h-4 w-4" />
+                        <span>{item.downloads}</span>
+                      </div>
+                    </div>
+                    
+                    <Button variant="ghost" size="sm">
+                      <MoreHorizontal className="h-4 w-4" />
+                    </Button>
+                  </div>
+                </CardContent>
+              </Card>
+            );
+          })}
         </div>
       )}
 
-      {/* Upload Modal */}
-      {showUploadModal && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-lg w-full max-w-4xl max-h-[90vh] overflow-auto">
-            <div className="p-6 border-b border-gray-200">
-              <div className="flex items-center justify-between">
-                <h2 className="text-xl font-semibold text-dark-brown">Upload Media</h2>
-                <Button 
-                  variant="ghost" 
-                  size="sm"
-                  onClick={() => setShowUploadModal(false)}
-                >
-                  <X className="w-4 h-4" />
-                </Button>
-              </div>
-            </div>
-            <div className="p-6">
-              <MediaUpload onUploadComplete={handleUploadComplete} />
+      {/* Selection Actions */}
+      {selectedItems.length > 0 && onSelect && (
+        <div className="fixed bottom-6 left-1/2 transform -translate-x-1/2 bg-white border rounded-lg shadow-lg p-4">
+          <div className="flex items-center space-x-4">
+            <span className="text-sm font-medium">
+              {selectedItems.length} item{selectedItems.length !== 1 ? 's' : ''} selected
+            </span>
+            <div className="flex space-x-2">
+              <Button variant="outline" onClick={() => setSelectedItems([])}>
+                Clear
+              </Button>
+              <Button onClick={() => onSelect(selectedMediaItems)}>
+                Use Selected
+              </Button>
             </div>
           </div>
         </div>

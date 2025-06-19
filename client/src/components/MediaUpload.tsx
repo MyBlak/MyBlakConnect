@@ -1,64 +1,67 @@
-import { useState, useRef } from "react";
-import { motion } from "framer-motion";
-import { Upload, X, Play, Image, Video, Music, FileText, Check, AlertCircle } from "lucide-react";
+import { useState, useCallback } from "react";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
+import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { 
+  Upload, 
+  X, 
+  File, 
+  Image, 
+  Video, 
+  Music, 
+  FileText,
+  Check,
+  AlertCircle,
+  Eye,
+  Download
+} from "lucide-react";
 
 interface MediaFile {
   id: string;
-  file: File;
   name: string;
-  type: 'image' | 'video' | 'audio' | 'document';
   size: number;
-  preview?: string;
-  uploadProgress: number;
+  type: string;
+  progress: number;
   status: 'uploading' | 'completed' | 'error';
+  url?: string;
+  thumbnail?: string;
   metadata?: {
     title?: string;
     description?: string;
-    category?: string;
-    culturalOrigin?: string;
     tags?: string[];
+    category?: string;
+    platform?: string;
+    culturalOrigin?: string;
   };
 }
 
 interface MediaUploadProps {
   onUploadComplete?: (files: MediaFile[]) => void;
   acceptedTypes?: string[];
-  maxFileSize?: number;
   maxFiles?: number;
+  maxFileSize?: number;
 }
 
-export function MediaUpload({ 
+export default function MediaUpload({ 
   onUploadComplete, 
-  acceptedTypes = ['image/*', 'video/*', 'audio/*'],
-  maxFileSize = 50 * 1024 * 1024, // 50MB
-  maxFiles = 10 
+  acceptedTypes = ['image/*', 'video/*', 'audio/*', 'application/pdf'],
+  maxFiles = 10,
+  maxFileSize = 100 * 1024 * 1024 // 100MB
 }: MediaUploadProps) {
   const [files, setFiles] = useState<MediaFile[]>([]);
-  const [isDragging, setIsDragging] = useState(false);
-  const fileInputRef = useRef<HTMLInputElement>(null);
+  const [dragActive, setDragActive] = useState(false);
 
-  const getFileType = (file: File): MediaFile['type'] => {
-    if (file.type.startsWith('image/')) return 'image';
-    if (file.type.startsWith('video/')) return 'video';
-    if (file.type.startsWith('audio/')) return 'audio';
-    return 'document';
-  };
-
-  const getFileIcon = (type: MediaFile['type']) => {
-    switch (type) {
-      case 'image': return Image;
-      case 'video': return Video;
-      case 'audio': return Music;
-      default: return FileText;
-    }
+  const getFileIcon = (type: string) => {
+    if (type.startsWith('image/')) return Image;
+    if (type.startsWith('video/')) return Video;
+    if (type.startsWith('audio/')) return Music;
+    if (type.includes('pdf')) return FileText;
+    return File;
   };
 
   const formatFileSize = (bytes: number) => {
@@ -69,325 +72,262 @@ export function MediaUpload({
     return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
   };
 
-  const handleFileSelect = async (selectedFiles: FileList) => {
-    const newFiles: MediaFile[] = [];
+  const handleDrop = useCallback((e: React.DragEvent) => {
+    e.preventDefault();
+    setDragActive(false);
+    
+    const droppedFiles = Array.from(e.dataTransfer.files);
+    handleFiles(droppedFiles);
+  }, []);
 
-    for (let i = 0; i < selectedFiles.length && files.length + newFiles.length < maxFiles; i++) {
-      const file = selectedFiles[i];
-      
-      if (file.size > maxFileSize) {
-        console.warn(`File ${file.name} is too large`);
-        continue;
-      }
-
-      const mediaFile: MediaFile = {
-        id: `${Date.now()}-${Math.random()}`,
-        file,
-        name: file.name,
-        type: getFileType(file),
-        size: file.size,
-        uploadProgress: 0,
-        status: 'uploading'
-      };
-
-      // Create preview for images and videos
-      if (file.type.startsWith('image/') || file.type.startsWith('video/')) {
-        mediaFile.preview = URL.createObjectURL(file);
-      }
-
-      newFiles.push(mediaFile);
+  const handleFileInput = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (e.target.files) {
+      const selectedFiles = Array.from(e.target.files);
+      handleFiles(selectedFiles);
     }
+  };
 
-    setFiles(prev => [...prev, ...newFiles]);
+  const handleFiles = (selectedFiles: File[]) => {
+    const validFiles = selectedFiles
+      .filter(file => file.size <= maxFileSize)
+      .slice(0, maxFiles - files.length)
+      .map(file => ({
+        id: Math.random().toString(36).substr(2, 9),
+        name: file.name,
+        size: file.size,
+        type: file.type,
+        progress: 0,
+        status: 'uploading' as const,
+        metadata: {
+          title: file.name.replace(/\.[^/.]+$/, ""),
+          description: "",
+          tags: [],
+          category: "",
+          platform: "",
+          culturalOrigin: ""
+        }
+      }));
+
+    setFiles(prev => [...prev, ...validFiles]);
 
     // Simulate upload progress
-    newFiles.forEach(mediaFile => {
-      simulateUpload(mediaFile);
+    validFiles.forEach(file => {
+      simulateUpload(file.id);
     });
   };
 
-  const simulateUpload = (mediaFile: MediaFile) => {
+  const simulateUpload = (fileId: string) => {
     const interval = setInterval(() => {
-      setFiles(prev => prev.map(f => {
-        if (f.id === mediaFile.id) {
-          const newProgress = f.uploadProgress + Math.random() * 15;
-          if (newProgress >= 100) {
-            clearInterval(interval);
-            return { ...f, uploadProgress: 100, status: 'completed' };
-          }
-          return { ...f, uploadProgress: newProgress };
+      setFiles(prev => prev.map(file => {
+        if (file.id === fileId) {
+          const newProgress = Math.min(file.progress + Math.random() * 20, 100);
+          return {
+            ...file,
+            progress: newProgress,
+            status: newProgress === 100 ? 'completed' : 'uploading',
+            url: newProgress === 100 ? `/api/placeholder/400/300` : undefined,
+            thumbnail: newProgress === 100 ? `/api/placeholder/150/150` : undefined
+          };
         }
-        return f;
+        return file;
       }));
-    }, 300);
+    }, 500);
+
+    setTimeout(() => {
+      clearInterval(interval);
+      setFiles(prev => prev.map(file => 
+        file.id === fileId 
+          ? { ...file, progress: 100, status: 'completed', url: `/api/placeholder/400/300`, thumbnail: `/api/placeholder/150/150` }
+          : file
+      ));
+    }, 3000);
   };
 
-  const removeFile = (id: string) => {
-    setFiles(prev => {
-      const updated = prev.filter(f => f.id !== id);
-      const fileToRemove = prev.find(f => f.id === id);
-      if (fileToRemove?.preview) {
-        URL.revokeObjectURL(fileToRemove.preview);
-      }
-      return updated;
-    });
+  const removeFile = (fileId: string) => {
+    setFiles(prev => prev.filter(file => file.id !== fileId));
   };
 
-  const updateFileMetadata = (id: string, metadata: Partial<MediaFile['metadata']>) => {
-    setFiles(prev => prev.map(f => 
-      f.id === id ? { ...f, metadata: { ...f.metadata, ...metadata } } : f
+  const updateFileMetadata = (fileId: string, metadata: Partial<MediaFile['metadata']>) => {
+    setFiles(prev => prev.map(file => 
+      file.id === fileId 
+        ? { ...file, metadata: { ...file.metadata, ...metadata } }
+        : file
     ));
-  };
-
-  const handleDrop = (e: React.DragEvent) => {
-    e.preventDefault();
-    setIsDragging(false);
-    if (e.dataTransfer.files) {
-      handleFileSelect(e.dataTransfer.files);
-    }
-  };
-
-  const handleDragOver = (e: React.DragEvent) => {
-    e.preventDefault();
-    setIsDragging(true);
-  };
-
-  const handleDragLeave = (e: React.DragEvent) => {
-    e.preventDefault();
-    setIsDragging(false);
-  };
-
-  const handleUploadComplete = () => {
-    const completedFiles = files.filter(f => f.status === 'completed');
-    onUploadComplete?.(completedFiles);
   };
 
   return (
     <div className="space-y-6">
       {/* Upload Area */}
       <Card 
-        className={`border-2 border-dashed transition-all duration-300 ${
-          isDragging 
-            ? 'border-burnt-orange bg-burnt-orange/5' 
-            : 'border-gray-300 hover:border-burnt-orange'
+        className={`border-2 border-dashed transition-colors ${
+          dragActive ? 'border-amber-500 bg-amber-50' : 'border-gray-300 hover:border-gray-400'
         }`}
+        onDrop={handleDrop}
+        onDragOver={(e) => e.preventDefault()}
+        onDragEnter={() => setDragActive(true)}
+        onDragLeave={() => setDragActive(false)}
       >
-        <CardContent 
-          className="p-8 text-center cursor-pointer"
-          onDrop={handleDrop}
-          onDragOver={handleDragOver}
-          onDragLeave={handleDragLeave}
-          onClick={() => fileInputRef.current?.click()}
-        >
-          <motion.div
-            animate={isDragging ? { scale: 1.05 } : { scale: 1 }}
-            transition={{ duration: 0.2 }}
-          >
-            <Upload className="w-16 h-16 text-burnt-orange mx-auto mb-4" />
-            <h3 className="text-xl font-semibold text-dark-brown mb-2">
-              Upload Your Media
-            </h3>
-            <p className="text-gray-600 mb-4">
-              Drag and drop your files here, or click to browse
-            </p>
-            <div className="flex flex-wrap justify-center gap-4 text-sm text-gray-500">
-              <span>📸 Images (JPG, PNG, GIF)</span>
-              <span>🎥 Videos (MP4, MOV, AVI)</span>
-              <span>🎵 Audio (MP3, WAV, AAC)</span>
-            </div>
-            <p className="text-xs text-gray-400 mt-2">
-              Max {maxFiles} files, {formatFileSize(maxFileSize)} each
-            </p>
-          </motion.div>
+        <CardContent className="flex flex-col items-center justify-center py-12 text-center">
+          <Upload className="h-12 w-12 text-gray-400 mb-4" />
+          <h3 className="text-lg font-semibold mb-2">Upload Media Files</h3>
+          <p className="text-muted-foreground mb-4">
+            Drag and drop files here, or click to browse
+          </p>
+          <input
+            type="file"
+            multiple
+            accept={acceptedTypes.join(',')}
+            onChange={handleFileInput}
+            className="hidden"
+            id="file-upload"
+          />
+          <label htmlFor="file-upload">
+            <Button variant="outline" className="cursor-pointer">
+              Choose Files
+            </Button>
+          </label>
+          <p className="text-xs text-muted-foreground mt-2">
+            Max {maxFiles} files, up to {formatFileSize(maxFileSize)} each
+          </p>
         </CardContent>
       </Card>
-
-      <input
-        ref={fileInputRef}
-        type="file"
-        multiple
-        accept={acceptedTypes.join(',')}
-        onChange={(e) => e.target.files && handleFileSelect(e.target.files)}
-        className="hidden"
-      />
 
       {/* File List */}
       {files.length > 0 && (
         <div className="space-y-4">
-          <h3 className="text-lg font-semibold text-dark-brown">
-            Uploaded Files ({files.length})
-          </h3>
+          <h3 className="text-lg font-semibold">Uploaded Files ({files.length})</h3>
           
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {files.map((file) => {
-              const IconComponent = getFileIcon(file.type);
-              
-              return (
-                <Card key={file.id} className="overflow-hidden">
-                  <CardContent className="p-4">
-                    <div className="flex items-start space-x-4">
-                      {/* Preview/Icon */}
-                      <div className="flex-shrink-0">
-                        {file.preview ? (
-                          <div className="w-16 h-16 rounded-lg overflow-hidden bg-gray-100">
-                            {file.type === 'video' ? (
-                              <video 
-                                src={file.preview} 
-                                className="w-full h-full object-cover"
-                                muted
-                              />
-                            ) : (
-                              <img 
-                                src={file.preview} 
-                                alt={file.name}
-                                className="w-full h-full object-cover"
-                              />
-                            )}
-                          </div>
-                        ) : (
-                          <div className="w-16 h-16 rounded-lg bg-gray-100 flex items-center justify-center">
-                            <IconComponent className="w-8 h-8 text-gray-500" />
-                          </div>
-                        )}
-                      </div>
+          {files.map((file) => {
+            const IconComponent = getFileIcon(file.type);
+            
+            return (
+              <Card key={file.id} className="overflow-hidden">
+                <CardContent className="p-4">
+                  <div className="flex items-start space-x-4">
+                    {/* File Preview/Icon */}
+                    <div className="flex-shrink-0">
+                      {file.thumbnail ? (
+                        <img 
+                          src={file.thumbnail} 
+                          alt={file.name}
+                          className="w-16 h-16 object-cover rounded-lg"
+                        />
+                      ) : (
+                        <div className="w-16 h-16 bg-gray-100 rounded-lg flex items-center justify-center">
+                          <IconComponent className="h-8 w-8 text-gray-400" />
+                        </div>
+                      )}
+                    </div>
 
-                      {/* File Info */}
-                      <div className="flex-1 min-w-0">
-                        <div className="flex items-center justify-between mb-2">
-                          <h4 className="font-medium text-dark-brown truncate">
-                            {file.name}
-                          </h4>
-                          <Button
-                            variant="ghost"
+                    {/* File Info */}
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center justify-between mb-2">
+                        <h4 className="text-sm font-medium truncate">{file.name}</h4>
+                        <div className="flex items-center space-x-2">
+                          {file.status === 'completed' && (
+                            <>
+                              <Button variant="ghost" size="sm">
+                                <Eye className="h-4 w-4" />
+                              </Button>
+                              <Button variant="ghost" size="sm">
+                                <Download className="h-4 w-4" />
+                              </Button>
+                            </>
+                          )}
+                          <Button 
+                            variant="ghost" 
                             size="sm"
                             onClick={() => removeFile(file.id)}
-                            className="text-gray-400 hover:text-red-500"
                           >
-                            <X className="w-4 h-4" />
+                            <X className="h-4 w-4" />
                           </Button>
                         </div>
-                        
-                        <div className="space-y-2">
-                          <div className="flex items-center space-x-2 text-sm text-gray-500">
-                            <Badge variant="outline" className="text-xs">
-                              {file.type}
-                            </Badge>
-                            <span>{formatFileSize(file.size)}</span>
-                            {file.status === 'completed' && (
-                              <Check className="w-4 h-4 text-green-500" />
-                            )}
-                            {file.status === 'error' && (
-                              <AlertCircle className="w-4 h-4 text-red-500" />
-                            )}
-                          </div>
-
-                          {/* Upload Progress */}
-                          {file.status === 'uploading' && (
-                            <div className="space-y-1">
-                              <Progress value={file.uploadProgress} className="h-2" />
-                              <p className="text-xs text-gray-500">
-                                Uploading... {Math.round(file.uploadProgress)}%
-                              </p>
-                            </div>
-                          )}
-
-                          {/* Metadata Form */}
-                          {file.status === 'completed' && (
-                            <div className="space-y-2 mt-3 pt-3 border-t border-gray-100">
-                              <div className="grid grid-cols-2 gap-2">
-                                <div>
-                                  <Label htmlFor={`title-${file.id}`} className="text-xs">
-                                    Title
-                                  </Label>
-                                  <Input
-                                    id={`title-${file.id}`}
-                                    placeholder="Media title"
-                                    className="h-8 text-xs"
-                                    value={file.metadata?.title || ''}
-                                    onChange={(e) => updateFileMetadata(file.id, { title: e.target.value })}
-                                  />
-                                </div>
-                                <div>
-                                  <Label htmlFor={`category-${file.id}`} className="text-xs">
-                                    Category
-                                  </Label>
-                                  <Select 
-                                    value={file.metadata?.category || ''}
-                                    onValueChange={(value) => updateFileMetadata(file.id, { category: value })}
-                                  >
-                                    <SelectTrigger className="h-8 text-xs">
-                                      <SelectValue placeholder="Select" />
-                                    </SelectTrigger>
-                                    <SelectContent>
-                                      <SelectItem value="culture">Culture</SelectItem>
-                                      <SelectItem value="music">Music</SelectItem>
-                                      <SelectItem value="art">Art</SelectItem>
-                                      <SelectItem value="food">Food</SelectItem>
-                                      <SelectItem value="tradition">Tradition</SelectItem>
-                                      <SelectItem value="history">History</SelectItem>
-                                    </SelectContent>
-                                  </Select>
-                                </div>
-                              </div>
-                              
-                              <div>
-                                <Label htmlFor={`description-${file.id}`} className="text-xs">
-                                  Description
-                                </Label>
-                                <Textarea
-                                  id={`description-${file.id}`}
-                                  placeholder="Describe this media..."
-                                  className="h-16 text-xs resize-none"
-                                  value={file.metadata?.description || ''}
-                                  onChange={(e) => updateFileMetadata(file.id, { description: e.target.value })}
-                                />
-                              </div>
-
-                              <div>
-                                <Label htmlFor={`origin-${file.id}`} className="text-xs">
-                                  Cultural Origin
-                                </Label>
-                                <Input
-                                  id={`origin-${file.id}`}
-                                  placeholder="e.g., Yoruba, Nigeria"
-                                  className="h-8 text-xs"
-                                  value={file.metadata?.culturalOrigin || ''}
-                                  onChange={(e) => updateFileMetadata(file.id, { culturalOrigin: e.target.value })}
-                                />
-                              </div>
-                            </div>
-                          )}
-                        </div>
                       </div>
-                    </div>
-                  </CardContent>
-                </Card>
-              );
-            })}
-          </div>
 
-          {/* Action Buttons */}
-          <div className="flex justify-between items-center pt-4 border-t">
-            <div className="text-sm text-gray-500">
-              {files.filter(f => f.status === 'completed').length} of {files.length} files ready
-            </div>
-            <div className="space-x-2">
-              <Button 
-                variant="outline" 
-                onClick={() => setFiles([])}
-                disabled={files.some(f => f.status === 'uploading')}
-              >
-                Clear All
-              </Button>
-              <Button 
-                onClick={handleUploadComplete}
-                disabled={files.length === 0 || files.some(f => f.status !== 'completed')}
-                className="bg-burnt-orange hover:bg-burnt-orange/90"
-              >
-                Complete Upload
-              </Button>
-            </div>
-          </div>
+                      <div className="flex items-center space-x-4 text-xs text-muted-foreground mb-2">
+                        <span>{formatFileSize(file.size)}</span>
+                        <span>{file.type}</span>
+                        <Badge variant={
+                          file.status === 'completed' ? 'default' : 
+                          file.status === 'uploading' ? 'secondary' : 'destructive'
+                        }>
+                          {file.status === 'completed' && <Check className="h-3 w-3 mr-1" />}
+                          {file.status === 'error' && <AlertCircle className="h-3 w-3 mr-1" />}
+                          {file.status.charAt(0).toUpperCase() + file.status.slice(1)}
+                        </Badge>
+                      </div>
+
+                      {/* Progress Bar */}
+                      {file.status === 'uploading' && (
+                        <Progress value={file.progress} className="mb-3" />
+                      )}
+
+                      {/* Metadata Form */}
+                      {file.status === 'completed' && (
+                        <div className="grid grid-cols-2 gap-3 mt-3">
+                          <div>
+                            <Label htmlFor={`title-${file.id}`} className="text-xs">Title</Label>
+                            <Input
+                              id={`title-${file.id}`}
+                              value={file.metadata?.title || ''}
+                              onChange={(e) => updateFileMetadata(file.id, { title: e.target.value })}
+                              className="h-8 text-xs"
+                              placeholder="Enter title"
+                            />
+                          </div>
+                          <div>
+                            <Label htmlFor={`category-${file.id}`} className="text-xs">Category</Label>
+                            <Select 
+                              value={file.metadata?.category || ''} 
+                              onValueChange={(value) => updateFileMetadata(file.id, { category: value })}
+                            >
+                              <SelectTrigger className="h-8 text-xs">
+                                <SelectValue placeholder="Select category" />
+                              </SelectTrigger>
+                              <SelectContent>
+                                <SelectItem value="documentary">Documentary</SelectItem>
+                                <SelectItem value="music">Music</SelectItem>
+                                <SelectItem value="art">Art & Crafts</SelectItem>
+                                <SelectItem value="education">Education</SelectItem>
+                                <SelectItem value="culture">Cultural</SelectItem>
+                                <SelectItem value="news">News</SelectItem>
+                              </SelectContent>
+                            </Select>
+                          </div>
+                          <div className="col-span-2">
+                            <Label htmlFor={`description-${file.id}`} className="text-xs">Description</Label>
+                            <Textarea
+                              id={`description-${file.id}`}
+                              value={file.metadata?.description || ''}
+                              onChange={(e) => updateFileMetadata(file.id, { description: e.target.value })}
+                              className="text-xs resize-none"
+                              rows={2}
+                              placeholder="Enter description"
+                            />
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            );
+          })}
+        </div>
+      )}
+
+      {/* Action Buttons */}
+      {files.length > 0 && (
+        <div className="flex justify-end space-x-2">
+          <Button variant="outline" onClick={() => setFiles([])}>
+            Clear All
+          </Button>
+          <Button 
+            onClick={() => onUploadComplete?.(files.filter(f => f.status === 'completed'))}
+            disabled={files.every(f => f.status !== 'completed')}
+          >
+            Save Media ({files.filter(f => f.status === 'completed').length})
+          </Button>
         </div>
       )}
     </div>
