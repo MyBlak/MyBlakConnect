@@ -3,6 +3,8 @@ import express from "express";
 import { storage } from "./storage";
 import { authenticateToken, requireAdmin } from "./auth";
 import type { AuthenticatedRequest } from "./auth";
+import { db } from "./db";
+import { sql } from "drizzle-orm";
 import multer from "multer";
 import path from "path";
 import fs from "fs";
@@ -63,8 +65,21 @@ export function registerTvAdminRoutes(app: Express) {
       const limit = parseInt(req.query.limit as string) || 50;
       const offset = parseInt(req.query.offset as string) || 0;
       
-      const content = await storage.getTvContent(limit, offset);
-      res.json(content);
+      console.log("Fetching TV content for admin with limit:", limit, "offset:", offset);
+      
+      // Direct database query using raw SQL to match actual table structure
+      const result = await db.execute(sql`
+        SELECT id, title, description, category, "videoUrl", "thumbnailUrl", 
+               duration, views, likes, rating, "ratingCount", "isPublished", 
+               "isFeatured", "isPremium", "culturalOrigin", language, 
+               "educationalValue", "ageRating", "releaseYear", "createdAt", "updatedAt"
+        FROM tv_content 
+        ORDER BY "createdAt" DESC 
+        LIMIT ${limit} OFFSET ${offset}
+      `);
+      
+      console.log("TV content fetched successfully, count:", result.rows.length);
+      res.json(result.rows);
     } catch (error) {
       console.error("Error fetching TV content:", error);
       res.status(500).json({ message: "Failed to fetch TV content" });
@@ -202,14 +217,16 @@ export function registerTvAdminRoutes(app: Express) {
       console.log(`Attempting to delete TV content with ID: ${id}`);
       
       // Get content details before deletion for logging
-      const [content] = await db.select().from(tvContent).where(eq(tvContent.id, id));
-      if (!content) {
+      const contentResult = await db.execute(sql`SELECT title, category FROM tv_content WHERE id = ${id}`);
+      if (!contentResult.rows.length) {
         console.log(`Content not found for ID: ${id}`);
         return res.status(404).json({ message: "Content not found" });
       }
       
+      const content = contentResult.rows[0];
+      
       // Delete the content
-      await db.delete(tvContent).where(eq(tvContent.id, id));
+      await db.execute(sql`DELETE FROM tv_content WHERE id = ${id}`);
       
       // Log admin action
       await storage.logAdminAction({
