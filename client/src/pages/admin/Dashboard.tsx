@@ -1,6 +1,9 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Progress } from "@/components/ui/progress";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { 
   Users, 
   ShoppingBag, 
@@ -8,15 +11,110 @@ import {
   TrendingUp,
   Calendar,
   Settings,
-  Bell
+  Bell,
+  Video,
+  Image,
+  DollarSign,
+  Activity,
+  Eye,
+  BarChart3,
+  Globe,
+  MessageSquare,
+  Clock,
+  Shield
 } from "lucide-react";
+import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, BarChart, Bar, PieChart, Pie, Cell } from 'recharts';
 
 export default function AdminDashboard() {
   const stats = [
-    { title: "Total Users", value: "12,543", change: "+12%", icon: Users },
-    { title: "Total Orders", value: "1,205", change: "+8%", icon: ShoppingBag },
-    { title: "Content Items", value: "2,847", change: "+15%", icon: FileText },
-    { title: "Revenue", value: "$45,320", change: "+23%", icon: TrendingUp },
+    {
+      title: "Total Users",
+      value: "28,547",
+      change: "+18%",
+      icon: Users,
+      color: "text-blue-600",
+      description: "Active registered users"
+    },
+    {
+      title: "Content Items",
+      value: "4,923",
+      change: "+25%",
+      icon: FileText,
+      color: "text-green-600",
+      description: "Published content pieces"
+    },
+    {
+      title: "Media Files",
+      value: "12,847",
+      change: "+32%",
+      icon: Video,
+      color: "text-purple-600",
+      description: "Videos, images, audio"
+    },
+    {
+      title: "Platform Revenue",
+      value: "$387,492",
+      change: "+41%",
+      icon: DollarSign,
+      color: "text-amber-600",
+      description: "Total platform earnings"
+    }
+  ];
+
+  const userGrowthData = [
+    { month: 'Jan', users: 1200, content: 450 },
+    { month: 'Feb', users: 1800, content: 680 },
+    { month: 'Mar', users: 2400, content: 920 },
+    { month: 'Apr', users: 3200, content: 1240 },
+    { month: 'May', users: 4100, content: 1580 },
+    { month: 'Jun', users: 5200, content: 1920 }
+  ];
+
+  const platformData = [
+    { name: 'TV Platform', users: 8420, color: '#FF6B35' },
+    { name: 'Marketplace', users: 6890, color: '#F7931E' },
+    { name: 'Research', users: 4230, color: '#27AE60' },
+    { name: 'Language Hub', users: 3850, color: '#8E44AD' },
+    { name: 'Correspondents', users: 2940, color: '#E74C3C' },
+    { name: 'True Identity', users: 2217, color: '#3498DB' }
+  ];
+
+  const recentActivity = [
+    {
+      user: "Amara Okonkwo",
+      action: "Published new documentary",
+      time: "2 minutes ago",
+      platform: "TV Platform",
+      avatar: "/api/placeholder/32/32"
+    },
+    {
+      user: "Kwame Asante",
+      action: "Verified vendor account",
+      time: "15 minutes ago",
+      platform: "Marketplace",
+      avatar: "/api/placeholder/32/32"
+    },
+    {
+      user: "Zara Mwangi",
+      action: "Added research paper",
+      time: "1 hour ago",
+      platform: "Research Portal",
+      avatar: "/api/placeholder/32/32"
+    },
+    {
+      user: "Olu Fadipe",
+      action: "Created language course",
+      time: "2 hours ago",
+      platform: "Language Hub",
+      avatar: "/api/placeholder/32/32"
+    },
+    {
+      user: "Nia Osei",
+      action: "Submitted correspondent report",
+      time: "3 hours ago",
+      platform: "Correspondents",
+      avatar: "/api/placeholder/32/32"
+    }
   ];
 
   return (

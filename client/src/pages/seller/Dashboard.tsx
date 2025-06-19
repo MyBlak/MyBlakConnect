@@ -1,21 +1,151 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Progress } from "@/components/ui/progress";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { 
   ShoppingBag, 
   DollarSign, 
   Package, 
   TrendingUp,
   Plus,
-  Eye
+  Eye,
+  Star,
+  Users,
+  Heart,
+  MessageSquare,
+  BarChart3,
+  Calendar,
+  Globe,
+  Clock,
+  AlertCircle,
+  CheckCircle,
+  Settings
 } from "lucide-react";
+import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, BarChart, Bar } from 'recharts';
 
 export default function SellerDashboard() {
   const stats = [
-    { title: "Total Sales", value: "$2,340", change: "+15%", icon: DollarSign },
-    { title: "Orders", value: "23", change: "+8%", icon: ShoppingBag },
-    { title: "Products", value: "12", change: "+2", icon: Package },
-    { title: "Views", value: "1,205", change: "+23%", icon: Eye },
+    {
+      title: "Total Revenue",
+      value: "$24,847",
+      change: "+32%",
+      icon: DollarSign,
+      color: "text-green-600",
+      description: "This month's earnings"
+    },
+    {
+      title: "Active Orders",
+      value: "127",
+      change: "+18%",
+      icon: ShoppingBag,
+      color: "text-blue-600",
+      description: "Orders to fulfill"
+    },
+    {
+      title: "Products Listed",
+      value: "89",
+      change: "+12",
+      icon: Package,
+      color: "text-purple-600",
+      description: "Live products"
+    },
+    {
+      title: "Store Views",
+      value: "15.2K",
+      change: "+45%",
+      icon: Eye,
+      color: "text-amber-600",
+      description: "Monthly visitors"
+    }
+  ];
+
+  const salesData = [
+    { month: 'Jan', sales: 2400, orders: 45 },
+    { month: 'Feb', sales: 3200, orders: 62 },
+    { month: 'Mar', sales: 2800, orders: 54 },
+    { month: 'Apr', sales: 4100, orders: 78 },
+    { month: 'May', sales: 3900, orders: 71 },
+    { month: 'Jun', sales: 5200, orders: 89 }
+  ];
+
+  const topProducts = [
+    {
+      id: 1,
+      name: "Handwoven Kente Cloth",
+      sales: 45,
+      revenue: "$2,250",
+      image: "/api/placeholder/80/80",
+      rating: 4.9,
+      stock: 12
+    },
+    {
+      id: 2,
+      name: "Traditional Wooden Masks",
+      sales: 32,
+      revenue: "$1,920",
+      image: "/api/placeholder/80/80",
+      rating: 4.8,
+      stock: 8
+    },
+    {
+      id: 3,
+      name: "Beaded Jewelry Set",
+      sales: 28,
+      revenue: "$1,400",
+      image: "/api/placeholder/80/80",
+      rating: 4.7,
+      stock: 15
+    },
+    {
+      id: 4,
+      name: "African Pottery Collection",
+      sales: 24,
+      revenue: "$1,200",
+      image: "/api/placeholder/80/80",
+      rating: 4.6,
+      stock: 6
+    }
+  ];
+
+  const recentOrders = [
+    {
+      id: "#ORD-001",
+      customer: "Sarah Johnson",
+      product: "Kente Cloth Set",
+      amount: "$125.00",
+      status: "pending",
+      date: "2024-06-19",
+      avatar: "/api/placeholder/32/32"
+    },
+    {
+      id: "#ORD-002",
+      customer: "Michael Chen",
+      product: "Wooden Mask",
+      amount: "$85.00",
+      status: "confirmed",
+      date: "2024-06-19",
+      avatar: "/api/placeholder/32/32"
+    },
+    {
+      id: "#ORD-003",
+      customer: "Aisha Patel",
+      product: "Beaded Bracelet",
+      amount: "$45.00",
+      status: "shipped",
+      date: "2024-06-18",
+      avatar: "/api/placeholder/32/32"
+    },
+    {
+      id: "#ORD-004",
+      customer: "David Wilson",
+      product: "Pottery Set",
+      amount: "$95.00",
+      status: "delivered",
+      date: "2024-06-18",
+      avatar: "/api/placeholder/32/32"
+    }
   ];
 
   return (
