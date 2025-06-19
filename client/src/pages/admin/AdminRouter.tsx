@@ -11,10 +11,10 @@ import AdminContent from "./Content";
 import AdminAnalytics from "./Analytics";
 import AdminSettings from "./Settings";
 import TvContentCRM from "./TvContent";
-import MarketplaceCms from "./MarketplaceCms";
-import LanguageCms from "./LanguageCms";
-import ResearchCms from "./ResearchCms";
-import CorrespondentsCms from "./CorrespondentsCms";
+// import MarketplaceCms from "./MarketplaceCms";
+// import LanguageCms from "./LanguageCms"; 
+// import ResearchCms from "./ResearchCms";
+// import CorrespondentsCms from "./CorrespondentsCms";
 import CommunityManager from "./CommunityManager";
 import CulturalMapManager from "./CulturalMapManager";
 import RoleManager from "./RoleManager";
@@ -58,11 +58,10 @@ function AdminRouter() {
         
         {/* Platform CMS Routes */}
         <Route path="/admin/tv" component={TvContentCRM} />
-        <Route path="/admin/tv-cms" component={TvCms} />
-        <Route path="/admin/marketplace-cms" component={MarketplaceCms} />
+        {/* <Route path="/admin/marketplace-cms" component={MarketplaceCms} />
         <Route path="/admin/language-cms" component={LanguageCms} />
         <Route path="/admin/research-cms" component={ResearchCms} />
-        <Route path="/admin/correspondents-cms" component={CorrespondentsCms} />
+        <Route path="/admin/correspondents-cms" component={CorrespondentsCms} /> */}
         
         {/* Community & Cultural Management */}
         <Route path="/admin/community" component={CommunityManager} />
