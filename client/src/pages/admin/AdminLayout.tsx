@@ -42,8 +42,11 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
   const handleLogout = () => {
+    // Clear authentication token
     localStorage.removeItem("admin_token");
-    setLocation("/admin");
+    
+    // Force page reload to trigger authentication check and show login page
+    window.location.href = "/admin";
   };
 
   return (
