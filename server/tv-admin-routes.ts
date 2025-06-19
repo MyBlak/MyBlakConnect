@@ -148,7 +148,7 @@ export function registerTvAdminRoutes(app: Express) {
   );
 
   // Update TV content
-  app.put("/api/admin/tv/content/:id", authenticateToken, requireAdmin(), async (req: AuthenticatedRequest, res) => {
+  app.put("/api/admin/tv/content/:id", authenticateToken, requireAdmin(['TV Content Admin', 'Super Admin']), async (req: AuthenticatedRequest, res) => {
     try {
       const { id } = req.params;
       const updates = req.body;
@@ -196,13 +196,15 @@ export function registerTvAdminRoutes(app: Express) {
   });
 
   // Delete TV content
-  app.delete("/api/admin/tv/content/:id", authenticateToken, requireAdmin(), async (req: AuthenticatedRequest, res) => {
+  app.delete("/api/admin/tv/content/:id", authenticateToken, requireAdmin(['TV Content Admin', 'Super Admin']), async (req: AuthenticatedRequest, res) => {
     try {
       const { id } = req.params;
+      console.log(`Attempting to delete TV content with ID: ${id}`);
       
       // Get content details before deletion for logging
       const content = await storage.getTvContentById(id);
       if (!content) {
+        console.log(`Content not found for ID: ${id}`);
         return res.status(404).json({ message: "Content not found" });
       }
       
@@ -218,7 +220,7 @@ export function registerTvAdminRoutes(app: Express) {
         ipAddress: req.ip
       });
 
-      console.log(`TV Content deleted: ${content.title}`);
+      console.log(`TV Content deleted successfully: ${content.title}`);
       res.json({ message: "Content deleted successfully" });
     } catch (error) {
       console.error("Error deleting TV content:", error);
