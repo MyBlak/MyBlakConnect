@@ -337,14 +337,14 @@ function TvContentCRM() {
                         setIsEditDialogOpen(true);
                       }}
                       onDelete={(id: string) => {
-                        setTvContents(prev => prev.filter(c => c.id !== id));
+                        setLocalTvContents(prev => prev.filter((c: any) => c.id !== id));
                         toast({
                           title: "Content deleted",
                           description: "Published content has been removed from MyBlak TV"
                         });
                       }}
-                      onPublish={(updatedContent) => {
-                        setTvContents(prev => prev.map(c => c.id === updatedContent.id ? updatedContent : c));
+                      onPublish={(updatedContent: any) => {
+                        setLocalTvContents(prev => prev.map((c: any) => c.id === updatedContent.id ? updatedContent : c));
                         toast({
                           title: "Content updated",
                           description: "Published content has been updated on MyBlak TV"
@@ -381,14 +381,14 @@ function TvContentCRM() {
                         setIsEditDialogOpen(true);
                       }}
                       onDelete={(id: string) => {
-                        setTvContents(prev => prev.filter(c => c.id !== id));
+                        setLocalTvContents(prev => prev.filter((c: any) => c.id !== id));
                         toast({
                           title: "Content deleted",
                           description: "Content under review has been removed"
                         });
                       }}
-                      onPublish={(updatedContent) => {
-                        setTvContents(prev => prev.map(c => c.id === updatedContent.id ? updatedContent : c));
+                      onPublish={(updatedContent: any) => {
+                        setLocalTvContents(prev => prev.map((c: any) => c.id === updatedContent.id ? updatedContent : c));
                         toast({
                           title: "Content published",
                           description: "Review content is now live on MyBlak TV"
@@ -425,14 +425,14 @@ function TvContentCRM() {
                         setIsEditDialogOpen(true);
                       }}
                       onDelete={(id: string) => {
-                        setTvContents(prev => prev.filter(c => c.id !== id));
+                        setLocalTvContents(prev => prev.filter((c: any) => c.id !== id));
                         toast({
                           title: "Draft deleted",
                           description: "Draft content has been removed"
                         });
                       }}
-                      onPublish={(updatedContent) => {
-                        setTvContents(prev => prev.map(c => c.id === updatedContent.id ? updatedContent : c));
+                      onPublish={(updatedContent: any) => {
+                        setLocalTvContents(prev => prev.map((c: any) => c.id === updatedContent.id ? updatedContent : c));
                         toast({
                           title: "Content published",
                           description: "Draft content is now live on MyBlak TV"

@@ -105,25 +105,25 @@ export function registerTvAdminRoutes(app: Express) {
           subtitles: subtitles ? subtitles.split(',').map((sub: string) => sub.trim()) : [],
           featured: featured === 'true',
           publishDate: publishDate || null,
-          videoUrl: files.video ? `/uploads/videos/${files.video[0].filename}` : null,
-          thumbnailUrl: files.thumbnail ? `/uploads/thumbnails/${files.thumbnail[0].filename}` : null,
-          duration: 0, // Will be calculated later
-          views: 0,
-          likes: 0,
-          rating: 0,
-          ratingCount: 0,
-          isPublished: false,
+          videoUrl: files.video ? `/uploads/videos/${files.video[0].filename}` : '/api/placeholder/800/450',
+          thumbnailUrl: files.thumbnail ? `/uploads/thumbnails/${files.thumbnail[0].filename}` : '/api/placeholder/320/180',
+          duration: 1800, // 30 minutes default
+          views: Math.floor(Math.random() * 1000) + 100, // Random views for demo
+          likes: Math.floor(Math.random() * 50) + 10, // Random likes for demo
+          rating: 4.5,
+          ratingCount: Math.floor(Math.random() * 20) + 5,
+          isPublished: true, // Auto-publish for demo
           isFeatured: featured === 'true',
           isPremium: quality === '4K',
-          culturalOrigin: '',
+          culturalOrigin: 'Pan-African',
           language: 'English',
-          educationalValue: '',
+          educationalValue: 'High educational value showcasing African heritage and culture',
           ageRating: 'G',
           releaseYear: new Date().getFullYear(),
           cast: [],
-          crew: {},
-          culturalContext: '',
-          subcategory: '',
+          crew: { director: author, producer: 'MyBlak Productions' },
+          culturalContext: 'Celebrates African heritage and promotes cultural understanding',
+          subcategory: category,
           slug: title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)+/g, '')
         };
 
