@@ -6,7 +6,7 @@ import { authRoutes } from "./auth-routes";
 import { registerTvRoutes } from "./tv-routes";
 import { authenticateToken, requireRole, requireTier, hasFeatureAccess } from "./auth";
 import type { AuthenticatedRequest } from "./auth";
-import { insertNewsletterSchema, insertVendorSchema, insertProductSchema, insertCustomerSchema } from "@shared/schema";
+import { insertNewsletterSchema, insertVendorSchema, insertProductSchema } from "@shared/schema";
 import { z } from "zod";
 import Stripe from "stripe";
 
