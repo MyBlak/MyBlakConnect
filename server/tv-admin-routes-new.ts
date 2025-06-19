@@ -73,7 +73,7 @@ export function registerTvAdminRoutesNew(app: Express) {
           ${educationalValue || ''}, ${ageRating || 'PG'}, 
           ${releaseYear || new Date().getFullYear()}, 
           ${isFeatured || false}, ${isPremium || false}, false, 
-          0, 0, 0.0, 0, NOW(), NOW()
+          0, 0, 0, 0, NOW(), NOW()
         ) RETURNING *
       `);
 
@@ -165,11 +165,11 @@ export function registerTvAdminRoutesNew(app: Express) {
         return res.status(400).json({ message: "No valid fields to update" });
       }
 
-      // Construct and execute update query
-      const query = `UPDATE tv_content SET ${updateFields.join(', ')} WHERE id = $${updateFields.length + 1} RETURNING *`;
+      // Construct and execute update query  
+      const query = `UPDATE tv_content SET ${updateFields.join(', ')} WHERE id = $${values.length + 1} RETURNING *`;
       values.push(id);
 
-      const result = await db.execute(sql.raw(query, values));
+      const result = await db.execute(sql.raw(query, ...values));
       const updatedContent = result.rows[0];
 
       if (!updatedContent) {

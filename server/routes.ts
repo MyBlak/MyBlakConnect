@@ -5,6 +5,7 @@ import { storage } from "./storage";
 import { authRoutes } from "./auth-routes";
 import { registerTvRoutes } from "./tv-routes";
 import { registerTvAdminRoutes } from "./tv-admin-routes";
+import { registerTvAdminRoutesNew } from "./tv-admin-routes-new";
 import { authenticateToken, requireRole, requireTier, hasFeatureAccess } from "./auth";
 import type { AuthenticatedRequest } from "./auth";
 import { insertNewsletterSchema, insertVendorSchema, insertProductSchema } from "@shared/schema";
