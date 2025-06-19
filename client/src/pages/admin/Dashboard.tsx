@@ -1,210 +1,288 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Progress } from "@/components/ui/progress";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { 
-  Users, 
-  ShoppingBag, 
-  FileText, 
+import {
+  Users,
+  ShoppingBag,
+  Play,
+  BookOpen,
+  MessageSquare,
   TrendingUp,
-  Calendar,
-  Settings,
-  Bell,
-  Video,
-  Image,
-  DollarSign,
+  Globe,
+  Shield,
   Activity,
   Eye,
-  BarChart3,
-  Globe,
-  MessageSquare,
-  Clock,
-  Shield
+  DollarSign,
+  UserCheck,
 } from "lucide-react";
-import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, BarChart, Bar, PieChart, Pie, Cell } from 'recharts';
+import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, BarChart, Bar, PieChart, Pie, Cell } from "recharts";
 
-export default function AdminDashboard() {
-  const stats = [
-    {
-      title: "Total Users",
-      value: "28,547",
-      change: "+18%",
-      icon: Users,
-      color: "text-blue-600",
-      description: "Active registered users"
-    },
-    {
-      title: "Content Items",
-      value: "4,923",
-      change: "+25%",
-      icon: FileText,
-      color: "text-green-600",
-      description: "Published content pieces"
-    },
-    {
-      title: "Media Files",
-      value: "12,847",
-      change: "+32%",
-      icon: Video,
-      color: "text-purple-600",
-      description: "Videos, images, audio"
-    },
-    {
-      title: "Platform Revenue",
-      value: "$387,492",
-      change: "+41%",
-      icon: DollarSign,
-      color: "text-amber-600",
-      description: "Total platform earnings"
-    }
-  ];
+const platformStats = [
+  { name: "Marketplace", users: 12450, revenue: 45230, growth: "+12%" },
+  { name: "MyBlak TV", users: 8930, views: 125000, growth: "+8%" },
+  { name: "Language Hub", users: 6780, lessons: 2340, growth: "+15%" },
+  { name: "Research Portal", users: 3210, publications: 567, growth: "+6%" },
+  { name: "Correspondents", users: 2890, stories: 234, growth: "+18%" },
+  { name: "True Identity", users: 5670, journeys: 890, growth: "+10%" },
+];
 
-  const userGrowthData = [
-    { month: 'Jan', users: 1200, content: 450 },
-    { month: 'Feb', users: 1800, content: 680 },
-    { month: 'Mar', users: 2400, content: 920 },
-    { month: 'Apr', users: 3200, content: 1240 },
-    { month: 'May', users: 4100, content: 1580 },
-    { month: 'Jun', users: 5200, content: 1920 }
-  ];
+const userGrowthData = [
+  { month: "Jan", users: 45000, revenue: 32000 },
+  { month: "Feb", users: 48000, revenue: 38000 },
+  { month: "Mar", users: 52000, revenue: 42000 },
+  { month: "Apr", users: 55000, revenue: 48000 },
+  { month: "May", users: 58000, revenue: 52000 },
+  { month: "Jun", users: 62000, revenue: 58000 },
+];
 
-  const platformData = [
-    { name: 'TV Platform', users: 8420, color: '#FF6B35' },
-    { name: 'Marketplace', users: 6890, color: '#F7931E' },
-    { name: 'Research', users: 4230, color: '#27AE60' },
-    { name: 'Language Hub', users: 3850, color: '#8E44AD' },
-    { name: 'Correspondents', users: 2940, color: '#E74C3C' },
-    { name: 'True Identity', users: 2217, color: '#3498DB' }
-  ];
+const platformDistribution = [
+  { name: "Marketplace", value: 35, color: "#ff6b35" },
+  { name: "TV", value: 25, color: "#f7931e" },
+  { name: "Language", value: 20, color: "#ffd700" },
+  { name: "Research", value: 12, color: "#32cd32" },
+  { name: "Others", value: 8, color: "#4169e1" },
+];
 
-  const recentActivity = [
-    {
-      user: "Amara Okonkwo",
-      action: "Published new documentary",
-      time: "2 minutes ago",
-      platform: "TV Platform",
-      avatar: "/api/placeholder/32/32"
-    },
-    {
-      user: "Kwame Asante",
-      action: "Verified vendor account",
-      time: "15 minutes ago",
-      platform: "Marketplace",
-      avatar: "/api/placeholder/32/32"
-    },
-    {
-      user: "Zara Mwangi",
-      action: "Added research paper",
-      time: "1 hour ago",
-      platform: "Research Portal",
-      avatar: "/api/placeholder/32/32"
-    },
-    {
-      user: "Olu Fadipe",
-      action: "Created language course",
-      time: "2 hours ago",
-      platform: "Language Hub",
-      avatar: "/api/placeholder/32/32"
-    },
-    {
-      user: "Nia Osei",
-      action: "Submitted correspondent report",
-      time: "3 hours ago",
-      platform: "Correspondents",
-      avatar: "/api/placeholder/32/32"
-    }
-  ];
-
+function AdminDashboard() {
   return (
-    <div className="p-6 space-y-6">
-      <div className="flex justify-between items-center">
-        <h1 className="text-2xl font-bold">Admin Dashboard</h1>
-        <div className="flex gap-2">
-          <Button variant="outline" size="sm">
-            <Bell className="h-4 w-4 mr-2" />
-            Notifications
-          </Button>
-          <Button variant="outline" size="sm">
-            <Settings className="h-4 w-4 mr-2" />
-            Settings
-          </Button>
-        </div>
+    <div className="space-y-6">
+      <div>
+        <h1 className="text-3xl font-bold tracking-tight">Admin Dashboard</h1>
+        <p className="text-muted-foreground">
+          Welcome to the MyBlak Admin Portal. Monitor and manage all platform activities.
+        </p>
       </div>
 
-      {/* Stats Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-        {stats.map((stat) => {
-          const IconComponent = stat.icon;
-          return (
-            <Card key={stat.title}>
-              <CardContent className="p-6">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <p className="text-sm text-muted-foreground">{stat.title}</p>
-                    <h3 className="text-2xl font-bold">{stat.value}</h3>
-                    <Badge variant="secondary" className="mt-1">
-                      {stat.change}
-                    </Badge>
-                  </div>
-                  <IconComponent className="h-8 w-8 text-muted-foreground" />
-                </div>
-              </CardContent>
-            </Card>
-          );
-        })}
+      {/* Key Metrics */}
+      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Total Users</CardTitle>
+            <Users className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">62,435</div>
+            <p className="text-xs text-muted-foreground">
+              <span className="text-green-600">+12.5%</span> from last month
+            </p>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Revenue</CardTitle>
+            <DollarSign className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">$58,234</div>
+            <p className="text-xs text-muted-foreground">
+              <span className="text-green-600">+15.3%</span> from last month
+            </p>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Active Sessions</CardTitle>
+            <Activity className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">8,432</div>
+            <p className="text-xs text-muted-foreground">
+              <span className="text-green-600">+8.1%</span> from last hour
+            </p>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Content Views</CardTitle>
+            <Eye className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">125,432</div>
+            <p className="text-xs text-muted-foreground">
+              <span className="text-green-600">+9.2%</span> from yesterday
+            </p>
+          </CardContent>
+        </Card>
       </div>
 
-      {/* Recent Activity */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      {/* Charts Section */}
+      <div className="grid gap-6 md:grid-cols-2">
         <Card>
           <CardHeader>
-            <CardTitle>Recent Activity</CardTitle>
-            <CardDescription>Latest platform activity</CardDescription>
+            <CardTitle>User Growth & Revenue</CardTitle>
+            <CardDescription>Monthly trends across the platform</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <ResponsiveContainer width="100%" height={300}>
+              <LineChart data={userGrowthData}>
+                <CartesianGrid strokeDasharray="3 3" />
+                <XAxis dataKey="month" />
+                <YAxis />
+                <Tooltip />
+                <Line type="monotone" dataKey="users" stroke="#ff6b35" strokeWidth={2} />
+                <Line type="monotone" dataKey="revenue" stroke="#f7931e" strokeWidth={2} />
+              </LineChart>
+            </ResponsiveContainer>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle>Platform Distribution</CardTitle>
+            <CardDescription>User engagement across platforms</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <ResponsiveContainer width="100%" height={300}>
+              <PieChart>
+                <Pie
+                  data={platformDistribution}
+                  cx="50%"
+                  cy="50%"
+                  outerRadius={80}
+                  dataKey="value"
+                  label={({ name, value }) => `${name}: ${value}%`}
+                >
+                  {platformDistribution.map((entry, index) => (
+                    <Cell key={`cell-${index}`} fill={entry.color} />
+                  ))}
+                </Pie>
+                <Tooltip />
+              </PieChart>
+            </ResponsiveContainer>
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* Platform Statistics */}
+      <Card>
+        <CardHeader>
+          <CardTitle>Platform Overview</CardTitle>
+          <CardDescription>Detailed statistics for each MyBlak platform</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+            {platformStats.map((platform) => (
+              <div key={platform.name} className="p-4 border rounded-lg">
+                <div className="flex items-center justify-between mb-2">
+                  <h3 className="font-semibold">{platform.name}</h3>
+                  <Badge variant="outline" className="text-green-600">
+                    {platform.growth}
+                  </Badge>
+                </div>
+                <div className="space-y-1 text-sm text-muted-foreground">
+                  <div className="flex justify-between">
+                    <span>Users:</span>
+                    <span className="font-medium">{platform.users.toLocaleString()}</span>
+                  </div>
+                  {platform.revenue && (
+                    <div className="flex justify-between">
+                      <span>Revenue:</span>
+                      <span className="font-medium">${platform.revenue.toLocaleString()}</span>
+                    </div>
+                  )}
+                  {platform.views && (
+                    <div className="flex justify-between">
+                      <span>Views:</span>
+                      <span className="font-medium">{platform.views.toLocaleString()}</span>
+                    </div>
+                  )}
+                  {platform.lessons && (
+                    <div className="flex justify-between">
+                      <span>Lessons:</span>
+                      <span className="font-medium">{platform.lessons.toLocaleString()}</span>
+                    </div>
+                  )}
+                  {platform.publications && (
+                    <div className="flex justify-between">
+                      <span>Publications:</span>
+                      <span className="font-medium">{platform.publications}</span>
+                    </div>
+                  )}
+                  {platform.stories && (
+                    <div className="flex justify-between">
+                      <span>Stories:</span>
+                      <span className="font-medium">{platform.stories}</span>
+                    </div>
+                  )}
+                  {platform.journeys && (
+                    <div className="flex justify-between">
+                      <span>Journeys:</span>
+                      <span className="font-medium">{platform.journeys}</span>
+                    </div>
+                  )}
+                </div>
+              </div>
+            ))}
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Recent Activity */}
+      <div className="grid gap-6 md:grid-cols-2">
+        <Card>
+          <CardHeader>
+            <CardTitle>Recent Admin Actions</CardTitle>
+            <CardDescription>Latest administrative activities</CardDescription>
           </CardHeader>
           <CardContent>
             <div className="space-y-4">
-              <div className="flex items-center gap-3">
-                <div className="w-2 h-2 bg-blue-500 rounded-full" />
-                <span className="text-sm">New user registered: John Doe</span>
-                <span className="text-xs text-muted-foreground ml-auto">2m ago</span>
-              </div>
-              <div className="flex items-center gap-3">
-                <div className="w-2 h-2 bg-green-500 rounded-full" />
-                <span className="text-sm">Order completed: #1234</span>
-                <span className="text-xs text-muted-foreground ml-auto">5m ago</span>
-              </div>
-              <div className="flex items-center gap-3">
-                <div className="w-2 h-2 bg-orange-500 rounded-full" />
-                <span className="text-sm">Content published: Yoruba Stories</span>
-                <span className="text-xs text-muted-foreground ml-auto">10m ago</span>
-              </div>
+              {[
+                { action: "Content Moderated", user: "Sarah J.", time: "2 mins ago", type: "content" },
+                { action: "Vendor Approved", user: "Michael C.", time: "15 mins ago", type: "marketplace" },
+                { action: "User Verified", user: "Alex K.", time: "32 mins ago", type: "user" },
+                { action: "Video Published", user: "David L.", time: "1 hour ago", type: "tv" },
+                { action: "Research Reviewed", user: "Emma R.", time: "2 hours ago", type: "research" },
+              ].map((activity, index) => (
+                <div key={index} className="flex items-center space-x-3">
+                  <div className="w-2 h-2 bg-primary rounded-full"></div>
+                  <div className="flex-1">
+                    <div className="flex items-center justify-between">
+                      <span className="text-sm font-medium">{activity.action}</span>
+                      <span className="text-xs text-muted-foreground">{activity.time}</span>
+                    </div>
+                    <p className="text-xs text-muted-foreground">by {activity.user}</p>
+                  </div>
+                </div>
+              ))}
             </div>
           </CardContent>
         </Card>
 
         <Card>
           <CardHeader>
-            <CardTitle>Quick Actions</CardTitle>
-            <CardDescription>Common admin tasks</CardDescription>
+            <CardTitle>System Health</CardTitle>
+            <CardDescription>Platform performance indicators</CardDescription>
           </CardHeader>
-          <CardContent className="space-y-3">
-            <Button className="w-full justify-start" variant="outline">
-              <Users className="h-4 w-4 mr-2" />
-              Manage Users
-            </Button>
-            <Button className="w-full justify-start" variant="outline">
-              <FileText className="h-4 w-4 mr-2" />
-              Review Content
-            </Button>
-            <Button className="w-full justify-start" variant="outline">
-              <ShoppingBag className="h-4 w-4 mr-2" />
-              Process Orders
-            </Button>
+          <CardContent>
+            <div className="space-y-4">
+              <div className="flex items-center justify-between">
+                <span className="text-sm">Database Status</span>
+                <Badge variant="default" className="bg-green-100 text-green-800">Healthy</Badge>
+              </div>
+              <div className="flex items-center justify-between">
+                <span className="text-sm">API Response Time</span>
+                <Badge variant="outline">125ms</Badge>
+              </div>
+              <div className="flex items-center justify-between">
+                <span className="text-sm">Server Uptime</span>
+                <Badge variant="outline">99.9%</Badge>
+              </div>
+              <div className="flex items-center justify-between">
+                <span className="text-sm">Content Delivery</span>
+                <Badge variant="default" className="bg-green-100 text-green-800">Optimal</Badge>
+              </div>
+              <div className="flex items-center justify-between">
+                <span className="text-sm">Security Status</span>
+                <Badge variant="default" className="bg-green-100 text-green-800">Secure</Badge>
+              </div>
+            </div>
           </CardContent>
         </Card>
       </div>
     </div>
   );
 }
+
+export default AdminDashboard;

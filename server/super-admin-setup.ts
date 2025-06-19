@@ -50,7 +50,7 @@ export async function createSuperAdmin() {
       password: hashedPassword,
       role: 'super_admin',
       tier: 'premium',
-      isEmailVerified: true,
+      isVerified: true,
       isActive: true
     });
 

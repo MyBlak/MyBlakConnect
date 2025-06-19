@@ -1,539 +1,420 @@
 import { useState } from "react";
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { motion } from "framer-motion";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { 
-  Dialog, 
-  DialogContent, 
-  DialogDescription, 
-  DialogHeader, 
-  DialogTitle, 
-  DialogTrigger 
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
 } from "@/components/ui/dialog";
-import { useToast } from "@/hooks/use-toast";
-import { apiRequest } from "@/lib/queryClient";
-import { 
-  Globe, 
-  Plus, 
-  Edit3, 
-  Trash2, 
-  MapPin, 
-  Users, 
-  BookOpen,
-  Languages,
-  Home,
-  Save,
-  X
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { z } from "zod";
+import {
+  Map,
+  Globe,
+  Users,
+  Plus,
+  Edit,
+  Trash2,
+  Eye,
+  MapPin,
+  Heart,
+  Star,
 } from "lucide-react";
 
-interface CulturalRegion {
-  id: string;
-  name: string;
-  slug: string;
-  description: string;
-  countries: string[];
-  position: { x: number; y: number };
-  color: string;
-  majorTribes: string[];
-  languages: string[];
-  livelihoods: string[];
-  culturalPractices: string[];
-  population: string;
-  climate: string;
-  famousFor: string[];
-  isActive: boolean;
-  createdAt: string;
-  updatedAt: string;
-}
+const culturalRegionSchema = z.object({
+  name: z.string().min(1, "Region name is required"),
+  description: z.string().min(1, "Description is required"),
+  coordinates: z.string().min(1, "Coordinates are required"),
+  population: z.string().optional(),
+  languages: z.string().optional(),
+  traditions: z.string().optional(),
+});
 
-export default function CulturalMapManager() {
-  const [selectedRegion, setSelectedRegion] = useState<CulturalRegion | null>(null);
+type CulturalRegionForm = z.infer<typeof culturalRegionSchema>;
+
+// Mock data for cultural regions
+const mockRegions = [
+  {
+    id: "1",
+    name: "West Africa",
+    description: "Home to diverse cultures including Yoruba, Igbo, and Hausa peoples",
+    coordinates: "8.0°N, 2.0°W",
+    population: "400 million",
+    languages: "Yoruba, Igbo, Hausa, French, English",
+    traditions: "Kente weaving, talking drums, oral storytelling",
+    countries: ["Nigeria", "Ghana", "Senegal", "Mali", "Burkina Faso"],
+    status: "active",
+  },
+  {
+    id: "2",
+    name: "East Africa",
+    description: "Known for the Great Rift Valley and Maasai culture",
+    coordinates: "0.0°N, 35.0°E",
+    population: "450 million",
+    languages: "Swahili, Amharic, Oromo, English",
+    traditions: "Maasai beadwork, coffee ceremonies, traditional dances",
+    countries: ["Kenya", "Tanzania", "Ethiopia", "Uganda", "Rwanda"],
+    status: "active",
+  },
+  {
+    id: "3",
+    name: "Southern Africa",
+    description: "Rich in mineral resources and diverse ethnic groups",
+    coordinates: "25.0°S, 25.0°E",
+    population: "200 million",
+    languages: "Zulu, Xhosa, Afrikaans, English, Shona",
+    traditions: "Ubuntu philosophy, traditional healing, praise singing",
+    countries: ["South Africa", "Zimbabwe", "Botswana", "Zambia", "Namibia"],
+    status: "active",
+  },
+];
+
+function CulturalMapManager() {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
-  const [formData, setFormData] = useState<Partial<CulturalRegion>>({});
-  const { toast } = useToast();
-  const queryClient = useQueryClient();
+  const [editingRegion, setEditingRegion] = useState<any>(null);
 
-  const { data: regions, isLoading } = useQuery({
-    queryKey: ["/api/cultural-regions"],
-  });
-
-  const createMutation = useMutation({
-    mutationFn: async (data: Partial<CulturalRegion>) => 
-      apiRequest("POST", "/api/cultural-regions", data),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/cultural-regions"] });
-      toast({
-        title: "Success",
-        description: "Cultural region created successfully",
-      });
-      setIsDialogOpen(false);
-      setFormData({});
-    },
-    onError: (error) => {
-      toast({
-        title: "Error",
-        description: "Failed to create cultural region",
-        variant: "destructive",
-      });
-    },
-  });
-
-  const updateMutation = useMutation({
-    mutationFn: async ({ id, data }: { id: string; data: Partial<CulturalRegion> }) =>
-      apiRequest("PUT", `/api/cultural-regions/${id}`, data),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/cultural-regions"] });
-      toast({
-        title: "Success",
-        description: "Cultural region updated successfully",
-      });
-      setIsDialogOpen(false);
-      setFormData({});
-      setSelectedRegion(null);
-    },
-    onError: (error) => {
-      toast({
-        title: "Error",
-        description: "Failed to update cultural region",
-        variant: "destructive",
-      });
-    },
-  });
-
-  const deleteMutation = useMutation({
-    mutationFn: async (id: string) => apiRequest("DELETE", `/api/cultural-regions/${id}`),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/cultural-regions"] });
-      toast({
-        title: "Success",
-        description: "Cultural region deleted successfully",
-      });
-    },
-    onError: (error) => {
-      toast({
-        title: "Error",
-        description: "Failed to delete cultural region",
-        variant: "destructive",
-      });
-    },
-  });
-
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (selectedRegion) {
-      updateMutation.mutate({ id: selectedRegion.id, data: formData });
-    } else {
-      createMutation.mutate(formData);
-    }
+  const stats = {
+    totalRegions: mockRegions.length,
+    activeRegions: mockRegions.filter(r => r.status === 'active').length,
+    totalCountries: mockRegions.reduce((acc, region) => acc + region.countries.length, 0),
+    totalPopulation: "1.05 billion",
   };
 
-  const handleEdit = (region: CulturalRegion) => {
-    setSelectedRegion(region);
-    setFormData(region);
-    setIsDialogOpen(true);
-  };
-
-  const handleCreate = () => {
-    setSelectedRegion(null);
-    setFormData({
+  const form = useForm<CulturalRegionForm>({
+    resolver: zodResolver(culturalRegionSchema),
+    defaultValues: {
       name: "",
-      slug: "",
       description: "",
-      countries: [],
-      position: { x: 50, y: 50 },
-      color: "bg-blue-500",
-      majorTribes: [],
-      languages: [],
-      livelihoods: [],
-      culturalPractices: [],
+      coordinates: "",
       population: "",
-      climate: "",
-      famousFor: [],
-      isActive: true
-    });
-    setIsDialogOpen(true);
-  };
+      languages: "",
+      traditions: "",
+    },
+  });
 
-  const handleArrayFieldChange = (field: string, value: string) => {
-    const array = value.split(',').map(item => item.trim()).filter(Boolean);
-    setFormData(prev => ({ ...prev, [field]: array }));
+  const onSubmit = (data: CulturalRegionForm) => {
+    console.log("Cultural region data:", data);
+    setIsDialogOpen(false);
+    form.reset();
   };
 
   return (
-    <div className="p-6 space-y-6">
-      {/* Header */}
-      <div className="flex items-center justify-between">
+    <div className="space-y-6">
+      <div className="flex justify-between items-center">
         <div>
-          <h1 className="text-3xl font-bold flex items-center gap-2">
-            <Globe className="h-8 w-8 text-blue-600" />
-            Cultural Map Manager
-          </h1>
-          <p className="text-muted-foreground mt-2">
-            Manage African cultural regions, tribes, and heritage information
+          <h1 className="text-3xl font-bold tracking-tight">Cultural Map Management</h1>
+          <p className="text-muted-foreground">
+            Manage African cultural regions, ethnicities, and heritage information
           </p>
         </div>
-        <Button onClick={handleCreate} className="flex items-center gap-2">
-          <Plus className="h-4 w-4" />
-          Add Region
-        </Button>
-      </div>
-
-      {/* Statistics Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-        <Card>
-          <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium">Total Regions</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">{regions?.length || 0}</div>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium">Active Regions</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">
-              {regions?.filter((r: any) => r.isActive).length || 0}
-            </div>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium">Total Countries</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">
-              {regions?.reduce((acc: number, r: any) => acc + (r.countries?.length || 0), 0) || 0}
-            </div>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium">Cultural Groups</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">
-              {regions?.reduce((acc: number, r: any) => acc + (r.majorTribes?.length || 0), 0) || 0}
-            </div>
-          </CardContent>
-        </Card>
-      </div>
-
-      {/* Regions Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        {isLoading ? (
-          Array.from({ length: 6 }).map((_, i) => (
-            <Card key={i} className="animate-pulse">
-              <CardHeader>
-                <div className="h-4 bg-gray-200 rounded w-3/4"></div>
-                <div className="h-3 bg-gray-200 rounded w-1/2"></div>
-              </CardHeader>
-              <CardContent>
-                <div className="space-y-2">
-                  <div className="h-3 bg-gray-200 rounded"></div>
-                  <div className="h-3 bg-gray-200 rounded w-5/6"></div>
-                </div>
-              </CardContent>
-            </Card>
-          ))
-        ) : (
-          regions?.map((region: CulturalRegion) => (
-            <motion.div
-              key={region.id}
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.3 }}
-            >
-              <Card className="h-full hover:shadow-lg transition-shadow">
-                <CardHeader>
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-2">
-                      <div className={`w-4 h-4 ${region.color} rounded-full`}></div>
-                      <CardTitle className="text-lg">{region.name}</CardTitle>
-                    </div>
-                    <div className="flex items-center gap-1">
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => handleEdit(region)}
-                      >
-                        <Edit3 className="h-4 w-4" />
-                      </Button>
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => deleteMutation.mutate(region.id)}
-                      >
-                        <Trash2 className="h-4 w-4" />
-                      </Button>
-                    </div>
-                  </div>
-                  <CardDescription className="line-clamp-2">
-                    {region.description}
-                  </CardDescription>
-                </CardHeader>
-                <CardContent className="space-y-4">
-                  <div className="grid grid-cols-2 gap-4 text-sm">
-                    <div className="flex items-center gap-1">
-                      <MapPin className="h-3 w-3 text-muted-foreground" />
-                      <span>{region.countries?.length || 0} countries</span>
-                    </div>
-                    <div className="flex items-center gap-1">
-                      <Users className="h-3 w-3 text-muted-foreground" />
-                      <span>{region.majorTribes?.length || 0} tribes</span>
-                    </div>
-                    <div className="flex items-center gap-1">
-                      <Languages className="h-3 w-3 text-muted-foreground" />
-                      <span>{region.languages?.length || 0} languages</span>
-                    </div>
-                    <div className="flex items-center gap-1">
-                      <Home className="h-3 w-3 text-muted-foreground" />
-                      <span>{region.livelihoods?.length || 0} livelihoods</span>
-                    </div>
-                  </div>
-                  
-                  <div className="space-y-2">
-                    <div className="text-xs text-muted-foreground">Countries:</div>
-                    <div className="flex flex-wrap gap-1">
-                      {region.countries?.slice(0, 3).map((country) => (
-                        <Badge key={country} variant="outline" className="text-xs">
-                          {country}
-                        </Badge>
-                      ))}
-                      {region.countries?.length > 3 && (
-                        <Badge variant="outline" className="text-xs">
-                          +{region.countries.length - 3} more
-                        </Badge>
-                      )}
-                    </div>
-                  </div>
-
-                  <div className="pt-2 border-t">
-                    <div className="text-xs text-muted-foreground">
-                      Population: {region.population}
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
-            </motion.div>
-          ))
-        )}
-      </div>
-
-      {/* Create/Edit Dialog */}
-      <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-        <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
-          <DialogHeader>
-            <DialogTitle>
-              {selectedRegion ? "Edit Cultural Region" : "Create Cultural Region"}
-            </DialogTitle>
-            <DialogDescription>
-              {selectedRegion ? "Update" : "Add"} information about African cultural regions, tribes, and heritage.
-            </DialogDescription>
-          </DialogHeader>
-
-          <form onSubmit={handleSubmit} className="space-y-6">
-            <Tabs defaultValue="basic" className="w-full">
-              <TabsList className="grid w-full grid-cols-4">
-                <TabsTrigger value="basic">Basic Info</TabsTrigger>
-                <TabsTrigger value="people">People & Culture</TabsTrigger>
-                <TabsTrigger value="livelihood">Livelihood</TabsTrigger>
-                <TabsTrigger value="heritage">Heritage</TabsTrigger>
-              </TabsList>
-
-              <TabsContent value="basic" className="space-y-4">
+        <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+          <DialogTrigger asChild>
+            <Button>
+              <Plus className="mr-2 h-4 w-4" />
+              Add Cultural Region
+            </Button>
+          </DialogTrigger>
+          <DialogContent className="max-w-2xl">
+            <DialogHeader>
+              <DialogTitle>Add Cultural Region</DialogTitle>
+              <DialogDescription>
+                Add a new cultural region to the interactive map
+              </DialogDescription>
+            </DialogHeader>
+            <Form {...form}>
+              <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+                <FormField
+                  control={form.control}
+                  name="name"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Region Name</FormLabel>
+                      <FormControl>
+                        <Input {...field} placeholder="e.g., West Africa" />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="description"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Description</FormLabel>
+                      <FormControl>
+                        <Textarea {...field} placeholder="Brief description of the cultural region" rows={3} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
                 <div className="grid grid-cols-2 gap-4">
-                  <div className="space-y-2">
-                    <Label htmlFor="name">Region Name</Label>
-                    <Input
-                      id="name"
-                      value={formData.name || ""}
-                      onChange={(e) => setFormData(prev => ({ ...prev, name: e.target.value }))}
-                      placeholder="e.g., West Africa"
-                      required
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="slug">Slug</Label>
-                    <Input
-                      id="slug"
-                      value={formData.slug || ""}
-                      onChange={(e) => setFormData(prev => ({ ...prev, slug: e.target.value }))}
-                      placeholder="e.g., west-africa"
-                      required
-                    />
-                  </div>
-                </div>
-
-                <div className="space-y-2">
-                  <Label htmlFor="description">Description</Label>
-                  <Textarea
-                    id="description"
-                    value={formData.description || ""}
-                    onChange={(e) => setFormData(prev => ({ ...prev, description: e.target.value }))}
-                    placeholder="Describe the cultural region..."
-                    rows={3}
+                  <FormField
+                    control={form.control}
+                    name="coordinates"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Coordinates</FormLabel>
+                        <FormControl>
+                          <Input {...field} placeholder="e.g., 8.0°N, 2.0°W" />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={form.control}
+                    name="population"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Population</FormLabel>
+                        <FormControl>
+                          <Input {...field} placeholder="e.g., 400 million" />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
                   />
                 </div>
-
-                <div className="grid grid-cols-3 gap-4">
-                  <div className="space-y-2">
-                    <Label htmlFor="population">Population</Label>
-                    <Input
-                      id="population"
-                      value={formData.population || ""}
-                      onChange={(e) => setFormData(prev => ({ ...prev, population: e.target.value }))}
-                      placeholder="e.g., 400+ million"
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="climate">Climate</Label>
-                    <Input
-                      id="climate"
-                      value={formData.climate || ""}
-                      onChange={(e) => setFormData(prev => ({ ...prev, climate: e.target.value }))}
-                      placeholder="e.g., Tropical savanna"
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="color">Color Class</Label>
-                    <Input
-                      id="color"
-                      value={formData.color || ""}
-                      onChange={(e) => setFormData(prev => ({ ...prev, color: e.target.value }))}
-                      placeholder="e.g., bg-blue-500"
-                    />
-                  </div>
+                <FormField
+                  control={form.control}
+                  name="languages"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Languages</FormLabel>
+                      <FormControl>
+                        <Input {...field} placeholder="e.g., Yoruba, Igbo, Hausa, French, English" />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="traditions"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Traditions</FormLabel>
+                      <FormControl>
+                        <Textarea {...field} placeholder="Traditional practices and cultural elements" rows={2} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <div className="flex justify-end space-x-2">
+                  <Button type="button" variant="outline" onClick={() => setIsDialogOpen(false)}>
+                    Cancel
+                  </Button>
+                  <Button type="submit">Add Region</Button>
                 </div>
+              </form>
+            </Form>
+          </DialogContent>
+        </Dialog>
+      </div>
 
-                <div className="space-y-2">
-                  <Label htmlFor="countries">Countries (comma-separated)</Label>
-                  <Textarea
-                    id="countries"
-                    value={formData.countries?.join(", ") || ""}
-                    onChange={(e) => handleArrayFieldChange("countries", e.target.value)}
-                    placeholder="Nigeria, Ghana, Senegal..."
-                    rows={2}
-                  />
-                </div>
-              </TabsContent>
+      {/* Stats Cards */}
+      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Cultural Regions</CardTitle>
+            <Map className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">{stats.totalRegions}</div>
+            <p className="text-xs text-muted-foreground">
+              {stats.activeRegions} active regions
+            </p>
+          </CardContent>
+        </Card>
 
-              <TabsContent value="people" className="space-y-4">
-                <div className="space-y-2">
-                  <Label htmlFor="majorTribes">Major Tribes & Ethnicities (comma-separated)</Label>
-                  <Textarea
-                    id="majorTribes"
-                    value={formData.majorTribes?.join(", ") || ""}
-                    onChange={(e) => handleArrayFieldChange("majorTribes", e.target.value)}
-                    placeholder="Yoruba, Igbo, Hausa..."
-                    rows={3}
-                  />
-                </div>
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Countries</CardTitle>
+            <Globe className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">{stats.totalCountries}</div>
+            <p className="text-xs text-muted-foreground">
+              Across all regions
+            </p>
+          </CardContent>
+        </Card>
 
-                <div className="space-y-2">
-                  <Label htmlFor="languages">Languages (comma-separated)</Label>
-                  <Textarea
-                    id="languages"
-                    value={formData.languages?.join(", ") || ""}
-                    onChange={(e) => handleArrayFieldChange("languages", e.target.value)}
-                    placeholder="Yoruba, Igbo, Hausa, English..."
-                    rows={3}
-                  />
-                </div>
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Total Population</CardTitle>
+            <Users className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">{stats.totalPopulation}</div>
+            <p className="text-xs text-muted-foreground">
+              Estimated population
+            </p>
+          </CardContent>
+        </Card>
 
-                <div className="space-y-2">
-                  <Label htmlFor="culturalPractices">Cultural Practices (comma-separated)</Label>
-                  <Textarea
-                    id="culturalPractices"
-                    value={formData.culturalPractices?.join(", ") || ""}
-                    onChange={(e) => handleArrayFieldChange("culturalPractices", e.target.value)}
-                    placeholder="Kente Weaving, Griots Storytelling..."
-                    rows={3}
-                  />
-                </div>
-              </TabsContent>
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Cultural Heritage</CardTitle>
+            <Heart className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">500+</div>
+            <p className="text-xs text-muted-foreground">
+              Documented traditions
+            </p>
+          </CardContent>
+        </Card>
+      </div>
 
-              <TabsContent value="livelihood" className="space-y-4">
-                <div className="space-y-2">
-                  <Label htmlFor="livelihoods">Traditional Livelihoods (comma-separated)</Label>
-                  <Textarea
-                    id="livelihoods"
-                    value={formData.livelihoods?.join(", ") || ""}
-                    onChange={(e) => handleArrayFieldChange("livelihoods", e.target.value)}
-                    placeholder="Agriculture, Trading, Fishing..."
-                    rows={3}
-                  />
-                </div>
-              </TabsContent>
+      <Tabs defaultValue="regions" className="w-full">
+        <TabsList>
+          <TabsTrigger value="regions">Cultural Regions</TabsTrigger>
+          <TabsTrigger value="ethnicities">Ethnicities</TabsTrigger>
+          <TabsTrigger value="languages">Languages</TabsTrigger>
+          <TabsTrigger value="traditions">Traditions</TabsTrigger>
+        </TabsList>
 
-              <TabsContent value="heritage" className="space-y-4">
-                <div className="space-y-2">
-                  <Label htmlFor="famousFor">Famous For (comma-separated)</Label>
-                  <Textarea
-                    id="famousFor"
-                    value={formData.famousFor?.join(", ") || ""}
-                    onChange={(e) => handleArrayFieldChange("famousFor", e.target.value)}
-                    placeholder="Ancient Mali Empire, Nollywood..."
-                    rows={3}
-                  />
-                </div>
+        <TabsContent value="regions" className="space-y-4">
+          <Card>
+            <CardHeader>
+              <CardTitle>Cultural Regions</CardTitle>
+              <CardDescription>
+                Manage African cultural regions and their information
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Region</TableHead>
+                    <TableHead>Coordinates</TableHead>
+                    <TableHead>Population</TableHead>
+                    <TableHead>Countries</TableHead>
+                    <TableHead>Status</TableHead>
+                    <TableHead>Actions</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {mockRegions.map((region) => (
+                    <TableRow key={region.id}>
+                      <TableCell>
+                        <div>
+                          <div className="font-medium">{region.name}</div>
+                          <div className="text-sm text-muted-foreground">{region.description}</div>
+                        </div>
+                      </TableCell>
+                      <TableCell>
+                        <div className="flex items-center">
+                          <MapPin className="mr-1 h-3 w-3" />
+                          {region.coordinates}
+                        </div>
+                      </TableCell>
+                      <TableCell>{region.population}</TableCell>
+                      <TableCell>
+                        <div className="flex flex-wrap gap-1">
+                          {region.countries.slice(0, 3).map((country) => (
+                            <Badge key={country} variant="outline" className="text-xs">
+                              {country}
+                            </Badge>
+                          ))}
+                          {region.countries.length > 3 && (
+                            <Badge variant="outline" className="text-xs">
+                              +{region.countries.length - 3} more
+                            </Badge>
+                          )}
+                        </div>
+                      </TableCell>
+                      <TableCell>
+                        <Badge variant={region.status === 'active' ? "default" : "secondary"}>
+                          {region.status}
+                        </Badge>
+                      </TableCell>
+                      <TableCell>
+                        <div className="flex items-center space-x-2">
+                          <Button variant="outline" size="sm">
+                            <Eye className="h-4 w-4" />
+                          </Button>
+                          <Button variant="outline" size="sm">
+                            <Edit className="h-4 w-4" />
+                          </Button>
+                          <Button variant="outline" size="sm">
+                            <Trash2 className="h-4 w-4" />
+                          </Button>
+                        </div>
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </CardContent>
+          </Card>
+        </TabsContent>
 
-                <div className="grid grid-cols-2 gap-4">
-                  <div className="space-y-2">
-                    <Label htmlFor="positionX">Map Position X (%)</Label>
-                    <Input
-                      id="positionX"
-                      type="number"
-                      min="0"
-                      max="100"
-                      value={formData.position?.x || 50}
-                      onChange={(e) => setFormData(prev => ({ 
-                        ...prev, 
-                        position: { ...prev.position, x: parseInt(e.target.value) } as { x: number; y: number }
-                      }))}
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="positionY">Map Position Y (%)</Label>
-                    <Input
-                      id="positionY"
-                      type="number"
-                      min="0"
-                      max="100"
-                      value={formData.position?.y || 50}
-                      onChange={(e) => setFormData(prev => ({ 
-                        ...prev, 
-                        position: { ...prev.position, y: parseInt(e.target.value) } as { x: number; y: number }
-                      }))}
-                    />
-                  </div>
-                </div>
-              </TabsContent>
-            </Tabs>
+        <TabsContent value="ethnicities" className="space-y-4">
+          <Card>
+            <CardHeader>
+              <CardTitle>Ethnic Groups</CardTitle>
+              <CardDescription>Manage African ethnic groups and tribes</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <div className="text-center py-8 text-muted-foreground">
+                Ethnic groups management interface coming soon...
+              </div>
+            </CardContent>
+          </Card>
+        </TabsContent>
 
-            <div className="flex justify-end gap-2 pt-4 border-t">
-              <Button type="button" variant="outline" onClick={() => setIsDialogOpen(false)}>
-                <X className="h-4 w-4 mr-2" />
-                Cancel
-              </Button>
-              <Button 
-                type="submit" 
-                disabled={createMutation.isPending || updateMutation.isPending}
-              >
-                <Save className="h-4 w-4 mr-2" />
-                {selectedRegion ? "Update" : "Create"} Region
-              </Button>
-            </div>
-          </form>
-        </DialogContent>
-      </Dialog>
+        <TabsContent value="languages" className="space-y-4">
+          <Card>
+            <CardHeader>
+              <CardTitle>African Languages</CardTitle>
+              <CardDescription>Manage African languages and dialects</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <div className="text-center py-8 text-muted-foreground">
+                Languages management interface coming soon...
+              </div>
+            </CardContent>
+          </Card>
+        </TabsContent>
+
+        <TabsContent value="traditions" className="space-y-4">
+          <Card>
+            <CardHeader>
+              <CardTitle>Cultural Traditions</CardTitle>
+              <CardDescription>Manage traditional practices and heritage</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <div className="text-center py-8 text-muted-foreground">
+                Traditions management interface coming soon...
+              </div>
+            </CardContent>
+          </Card>
+        </TabsContent>
+      </Tabs>
     </div>
   );
 }
+
+export default CulturalMapManager;

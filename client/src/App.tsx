@@ -64,10 +64,8 @@ function App() {
             <Route path="/register" component={Register} />
             
             {/* Admin Portal Routes */}
-            <Route path="/admin/*">
-              <AdminRouter />
-            </Route>
-            <Route path="/admin/settings" component={AdminSettings} />
+            <Route path="/admin" component={AdminRouter} />
+            <Route path="/admin/*" component={AdminRouter} />
             
             {/* Seller Portal Routes */}
             <Route path="/seller" component={SellerDashboard} />
