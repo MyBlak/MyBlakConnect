@@ -1,6 +1,11 @@
 import { 
   newsletters, type Newsletter, type InsertNewsletter, 
   type Platform, type Story, type Location, type Testimonial,
+  users, type User, type InsertUser,
+  adminRoles, type AdminRole,
+  userSessions, type UserSession,
+  userSubscriptions, type UserSubscription,
+  adminLogs, type AdminLog,
   vendors, type Vendor, type InsertVendor,
   products, type Product, type InsertProduct,
   categories, type Category,
