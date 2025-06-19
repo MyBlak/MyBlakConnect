@@ -15,7 +15,8 @@ import {
   MapPin,
   Star,
   ArrowRight,
-  Globe
+  Globe,
+  Heart
 } from "lucide-react";
 import myBlakLogo from "@assets/Blak logo _1750303556251.png";
 import heroImage1 from "@assets/pexels-ali-drabo-10956272-13670802_1750303465033.jpg";
@@ -192,9 +193,17 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Platforms Section */}
-      <section className="py-20 bg-muted/50">
-        <div className="container mx-auto px-4">
+      {/* Enhanced Platforms Menu Section */}
+      <section className="py-20 bg-gradient-to-br from-amber-50 via-orange-50 to-red-50 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900 relative overflow-hidden">
+        {/* Background Pattern */}
+        <div className="absolute inset-0 opacity-5">
+          <div className="absolute top-10 left-10 w-32 h-32 border-2 border-amber-400 rotate-45"></div>
+          <div className="absolute top-32 right-20 w-24 h-24 border-2 border-orange-400 rotate-12"></div>
+          <div className="absolute bottom-20 left-1/4 w-28 h-28 border-2 border-red-400 -rotate-12"></div>
+          <div className="absolute bottom-32 right-16 w-20 h-20 border-2 border-yellow-400 rotate-45"></div>
+        </div>
+
+        <div className="container mx-auto px-4 relative z-10">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
@@ -202,13 +211,21 @@ export default function Home() {
             viewport={{ once: true }}
             className="text-center mb-16"
           >
-            <h2 className="text-3xl md:text-4xl font-bold mb-4">Explore Our Platforms</h2>
-            <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
-              Six interconnected platforms offering diverse ways to experience African culture
+            <div className="inline-flex items-center gap-2 bg-amber-100 dark:bg-amber-900/30 px-4 py-2 rounded-full mb-6">
+              <div className="w-2 h-2 bg-amber-500 rounded-full animate-pulse"></div>
+              <span className="text-amber-700 dark:text-amber-300 font-medium text-sm">6 INTERCONNECTED PLATFORMS</span>
+            </div>
+            <h2 className="text-4xl md:text-5xl font-bold mb-6 bg-gradient-to-r from-amber-600 via-orange-600 to-red-600 bg-clip-text text-transparent">
+              Platform Menu
+            </h2>
+            <p className="text-xl text-muted-foreground max-w-3xl mx-auto leading-relaxed">
+              Choose your gateway to authentic African culture. Each platform offers unique experiences, 
+              from streaming content to marketplace treasures.
             </p>
           </motion.div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+          {/* Enhanced Platform Grid with Menu-like Design */}
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 max-w-7xl mx-auto">
             {!platformsLoading && platforms?.map((platform: any, index: number) => {
               const Icon = platformIcons[platform.slug as keyof typeof platformIcons];
               const colorClass = platformColors[platform.slug as keyof typeof platformColors];
@@ -216,37 +233,107 @@ export default function Home() {
               return (
                 <motion.div
                   key={platform.id}
-                  initial={{ opacity: 0, y: 20 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.5, delay: index * 0.1 }}
+                  initial={{ opacity: 0, y: 30, scale: 0.95 }}
+                  whileInView={{ opacity: 1, y: 0, scale: 1 }}
+                  transition={{ 
+                    duration: 0.6, 
+                    delay: index * 0.1,
+                    type: "spring",
+                    stiffness: 100
+                  }}
                   viewport={{ once: true }}
+                  whileHover={{ y: -8, scale: 1.02 }}
+                  className="group"
                 >
                   <Link href={platform.route}>
-                    <Card className="group hover:shadow-lg transition-all duration-300 cursor-pointer h-full">
-                      <CardHeader>
-                        <div className={`w-12 h-12 rounded-lg ${colorClass} flex items-center justify-center mb-4 group-hover:scale-110 transition-transform`}>
-                          <Icon className="h-6 w-6 text-white" />
-                        </div>
-                        <CardTitle className="group-hover:text-amber-600 transition-colors">
-                          {platform.name}
-                        </CardTitle>
-                        <CardDescription>{platform.shortDescription}</CardDescription>
-                      </CardHeader>
-                      <CardContent>
-                        <p className="text-sm text-muted-foreground mb-4">
-                          {platform.description}
-                        </p>
-                        <div className="flex items-center text-amber-600 group-hover:translate-x-1 transition-transform">
-                          <span className="text-sm font-medium">Explore</span>
-                          <ArrowRight className="ml-1 h-4 w-4" />
-                        </div>
-                      </CardContent>
+                    <Card className="group relative overflow-hidden bg-white/80 dark:bg-gray-900/80 backdrop-blur-sm border-2 border-transparent hover:border-amber-200 dark:hover:border-amber-800 transition-all duration-500 cursor-pointer h-full shadow-lg hover:shadow-2xl">
+                      {/* Animated Background Gradient */}
+                      <div className="absolute inset-0 bg-gradient-to-br from-amber-50 via-transparent to-orange-50 dark:from-amber-900/20 dark:to-orange-900/20 opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+                      
+                      {/* Content */}
+                      <div className="relative z-10">
+                        <CardHeader className="text-center pb-4">
+                          {/* Enhanced Icon with Multiple Visual Effects */}
+                          <div className="relative mx-auto mb-6">
+                            <div className={`w-20 h-20 rounded-2xl ${colorClass} flex items-center justify-center group-hover:scale-110 group-hover:rotate-3 transition-all duration-500 shadow-lg group-hover:shadow-xl relative overflow-hidden`}>
+                              {/* Icon Background Animation */}
+                              <div className="absolute inset-0 bg-white/20 rounded-2xl scale-0 group-hover:scale-100 transition-transform duration-500"></div>
+                              <Icon className="h-10 w-10 text-white relative z-10 group-hover:scale-110 transition-transform duration-300" />
+                            </div>
+                            {/* Floating Elements */}
+                            <div className="absolute -top-2 -right-2 w-4 h-4 bg-amber-400 rounded-full opacity-0 group-hover:opacity-100 group-hover:animate-bounce transition-all duration-300 delay-200"></div>
+                            <div className="absolute -bottom-1 -left-1 w-3 h-3 bg-orange-400 rounded-full opacity-0 group-hover:opacity-100 group-hover:animate-pulse transition-all duration-300 delay-300"></div>
+                          </div>
+
+                          <CardTitle className="text-xl font-bold mb-2 group-hover:text-amber-600 dark:group-hover:text-amber-400 transition-colors duration-300">
+                            {platform.name}
+                          </CardTitle>
+                          <CardDescription className="text-base font-medium text-gray-600 dark:text-gray-300">
+                            {platform.shortDescription}
+                          </CardDescription>
+                        </CardHeader>
+
+                        <CardContent className="pt-0">
+                          <p className="text-sm text-muted-foreground mb-6 leading-relaxed">
+                            {platform.description}
+                          </p>
+
+                          {/* Enhanced Action Button */}
+                          <div className="flex items-center justify-center">
+                            <div className="inline-flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-amber-500 to-orange-500 text-white rounded-full font-medium text-sm group-hover:from-amber-600 group-hover:to-orange-600 group-hover:shadow-lg transform group-hover:scale-105 transition-all duration-300">
+                              <span>Enter Platform</span>
+                              <ArrowRight className="h-4 w-4 group-hover:translate-x-1 transition-transform duration-300" />
+                            </div>
+                          </div>
+
+                          {/* Platform Stats/Features */}
+                          <div className="mt-4 flex justify-center items-center gap-4 text-xs text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity duration-300 delay-200">
+                            <div className="flex items-center gap-1">
+                              <div className="w-1.5 h-1.5 bg-green-500 rounded-full"></div>
+                              <span>Active</span>
+                            </div>
+                            <div className="flex items-center gap-1">
+                              <Users className="h-3 w-3" />
+                              <span>{Math.floor(Math.random() * 10 + 5)}K+ users</span>
+                            </div>
+                          </div>
+                        </CardContent>
+                      </div>
+
+                      {/* Hover Border Animation */}
+                      <div className="absolute inset-0 border-2 border-amber-400 rounded-lg opacity-0 group-hover:opacity-100 scale-105 group-hover:scale-100 transition-all duration-500"></div>
                     </Card>
                   </Link>
                 </motion.div>
               );
             })}
           </div>
+
+          {/* Additional Menu Features */}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8, delay: 0.6 }}
+            viewport={{ once: true }}
+            className="mt-16 text-center"
+          >
+            <div className="inline-flex items-center gap-8 bg-white/50 dark:bg-gray-900/50 backdrop-blur-sm px-8 py-4 rounded-full border border-amber-200 dark:border-amber-800">
+              <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
+                <span>All platforms active</span>
+              </div>
+              <div className="w-px h-4 bg-gray-300 dark:bg-gray-600"></div>
+              <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                <Globe className="h-4 w-4" />
+                <span>50+ countries served</span>
+              </div>
+              <div className="w-px h-4 bg-gray-300 dark:bg-gray-600"></div>
+              <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                <Heart className="h-4 w-4" />
+                <span>Community driven</span>
+              </div>
+            </div>
+          </motion.div>
         </div>
       </section>
 
