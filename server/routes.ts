@@ -243,10 +243,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Register TV admin routes
   registerTvAdminRoutes(app);
 
-  // Add TV content endpoint for frontend
+  // Add TV content endpoint for frontend (public access)
   app.get("/api/tv/content", async (req, res) => {
     try {
-      const content = await storage.getTvContent();
+      const limit = parseInt(req.query.limit as string) || 100;
+      const offset = parseInt(req.query.offset as string) || 0;
+      const content = await storage.getTvContent(limit, offset);
       res.json(content);
     } catch (error) {
       console.error("Error fetching TV content:", error);
