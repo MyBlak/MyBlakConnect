@@ -26,6 +26,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   
   // Register TV routes
   registerTvRoutes(app);
+  
+  // Register TV admin routes
+  registerTvAdminRoutes(app);
   // Newsletter subscription
   app.post("/api/newsletter/subscribe", async (req, res) => {
     try {
