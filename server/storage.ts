@@ -104,7 +104,7 @@ export interface IStorage {
 }
 
 import { db } from "./db";
-import { eq, and, or, ilike, inArray } from "drizzle-orm";
+import { eq, gt, desc, and, or, ilike, inArray } from "drizzle-orm";
 
 export class DatabaseStorage implements IStorage {
   // User authentication operations

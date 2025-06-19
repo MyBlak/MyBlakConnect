@@ -19,6 +19,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Add cookie parser middleware
   app.use(cookieParser());
   
+  // Auth routes
+  app.use('/api/auth', authRoutes);
+  
   // Authentication routes
   app.use('/api/auth', authRoutes);
   // Newsletter subscription
