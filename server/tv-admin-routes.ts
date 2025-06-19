@@ -5,19 +5,26 @@ import { authenticateToken, requireAdmin } from "./auth";
 import type { AuthenticatedRequest } from "./auth";
 import multer from "multer";
 import path from "path";
+import fs from "fs";
 
 // Configure multer for file uploads
 const storage_multer = multer.diskStorage({
-  destination: (req, file, cb) => {
+  destination: (req: any, file: any, cb: any) => {
+    let uploadPath = 'uploads/';
     if (file.fieldname === 'video') {
-      cb(null, 'uploads/videos/');
+      uploadPath = 'uploads/videos/';
     } else if (file.fieldname === 'thumbnail') {
-      cb(null, 'uploads/thumbnails/');
-    } else {
-      cb(null, 'uploads/');
+      uploadPath = 'uploads/thumbnails/';
     }
+    
+    // Ensure directory exists
+    if (!fs.existsSync(uploadPath)) {
+      fs.mkdirSync(uploadPath, { recursive: true });
+    }
+    
+    cb(null, uploadPath);
   },
-  filename: (req, file, cb) => {
+  filename: (req: any, file: any, cb: any) => {
     const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1E9);
     cb(null, file.fieldname + '-' + uniqueSuffix + path.extname(file.originalname));
   }
@@ -28,7 +35,7 @@ const upload = multer({
   limits: {
     fileSize: 2 * 1024 * 1024 * 1024, // 2GB limit for videos
   },
-  fileFilter: (req, file, cb) => {
+  fileFilter: (req: any, file: any, cb: any) => {
     if (file.fieldname === 'video') {
       // Allow video files
       if (file.mimetype.startsWith('video/')) {
@@ -74,7 +81,7 @@ export function registerTvAdminRoutes(app: Express) {
     ]), 
     async (req: AuthenticatedRequest, res) => {
       try {
-        const files = req.files as { [fieldname: string]: Express.Multer.File[] };
+        const files = (req as any).files as { [fieldname: string]: any[] };
         const {
           title,
           description,

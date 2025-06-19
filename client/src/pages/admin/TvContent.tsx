@@ -110,12 +110,12 @@ function TvContentCRM() {
   ]);
 
   // Use API data if available, otherwise fallback to local state
-  const displayContent = tvContents.length > 0 ? tvContents : localTvContents;
+  const displayContent = Array.isArray(tvContents) && tvContents.length > 0 ? tvContents : localTvContents;
 
   // Analytics data
   const analyticsData = {
     totalVideos: displayContent.length,
-    totalViews: displayContent.reduce((sum, content) => sum + content.views, 0),
+    totalViews: displayContent.reduce((sum: number, content: any) => sum + (content.views || 0), 0),
     totalWatchTime: "2,456 hours",
     activeSubscribers: 8920,
     monthlyGrowth: "+15.8%",
@@ -133,7 +133,7 @@ function TvContentCRM() {
     { value: "music", label: "Music & Arts" }
   ];
 
-  const filteredContent = displayContent.filter(content => {
+  const filteredContent = displayContent.filter((content: any) => {
     const matchesSearch = searchTerm === "" || 
       content.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
       content.description.toLowerCase().includes(searchTerm.toLowerCase());
@@ -185,7 +185,7 @@ function TvContentCRM() {
               </DialogDescription>
             </DialogHeader>
             <CreateTvContentForm 
-              onSuccess={(newContent) => {
+              onSuccess={(newContent: any) => {
                 setLocalTvContents(prev => [...prev, newContent]);
                 queryClient.invalidateQueries({ queryKey: ["/api/admin/tv/content"] });
                 setIsCreateDialogOpen(false);
@@ -227,9 +227,9 @@ function TvContentCRM() {
       <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-4">
         <TabsList className="grid w-full grid-cols-5">
           <TabsTrigger value="overview">Overview</TabsTrigger>
-          <TabsTrigger value="published">Published ({displayContent.filter(c => c.status === 'published').length})</TabsTrigger>
-          <TabsTrigger value="review">Under Review ({displayContent.filter(c => c.status === 'review').length})</TabsTrigger>
-          <TabsTrigger value="draft">Drafts ({displayContent.filter(c => c.status === 'draft').length})</TabsTrigger>
+          <TabsTrigger value="published">Published ({displayContent.filter((c: any) => c.status === 'published').length})</TabsTrigger>
+          <TabsTrigger value="review">Under Review ({displayContent.filter((c: any) => c.status === 'review').length})</TabsTrigger>
+          <TabsTrigger value="draft">Drafts ({displayContent.filter((c: any) => c.status === 'draft').length})</TabsTrigger>
           <TabsTrigger value="analytics">Analytics</TabsTrigger>
         </TabsList>
 
@@ -289,7 +289,7 @@ function TvContentCRM() {
             </CardHeader>
             <CardContent>
               <div className="space-y-4">
-                {filteredContent.slice(0, 5).map(content => (
+                {filteredContent.slice(0, 5).map((content: any) => (
                   <TvContentItem 
                     key={content.id} 
                     content={content}
@@ -327,8 +327,8 @@ function TvContentCRM() {
             <CardContent>
               <div className="space-y-4">
                 {filteredContent
-                  .filter(content => content.status === 'published')
-                  .map(content => (
+                  .filter((content: any) => content.status === 'published')
+                  .map((content: any) => (
                     <TvContentItem 
                       key={content.id} 
                       content={content}
@@ -352,7 +352,7 @@ function TvContentCRM() {
                       }}
                     />
                   ))}
-                {filteredContent.filter(content => content.status === 'published').length === 0 && (
+                {filteredContent.filter((content: any) => content.status === 'published').length === 0 && (
                   <div className="text-center py-8 text-muted-foreground">
                     No published content found
                   </div>
@@ -460,10 +460,10 @@ function TvContentCRM() {
               <CardContent>
                 <div className="space-y-4">
                   {displayContent
-                    .filter(c => c.status === 'published')
-                    .sort((a, b) => b.views - a.views)
+                    .filter((c: any) => c.status === 'published')
+                    .sort((a: any, b: any) => (b.views || 0) - (a.views || 0))
                     .slice(0, 5)
-                    .map((content, index) => (
+                    .map((content: any, index: number) => (
                       <div key={content.id} className="flex items-center justify-between p-3 border rounded-lg">
                         <div className="flex items-center gap-3">
                           <div className="w-8 h-8 bg-orange-100 text-orange-700 rounded-full flex items-center justify-center font-semibold">
@@ -526,8 +526,8 @@ function TvContentCRM() {
           {editingContent && (
             <EditTvContentForm 
               content={editingContent} 
-              onSuccess={(updatedContent) => {
-                setTvContents(prev => prev.map(c => c.id === updatedContent.id ? updatedContent : c));
+              onSuccess={(updatedContent: any) => {
+                setLocalTvContents(prev => prev.map((c: any) => c.id === updatedContent.id ? updatedContent : c));
                 setIsEditDialogOpen(false);
                 setEditingContent(null);
                 toast({
@@ -624,7 +624,7 @@ function TvContentItem({ content, onEdit, onDelete, onPublish }: TvContentItemPr
 
               {content.tags && (
                 <div className="flex flex-wrap gap-1 mb-2">
-                  {content.tags.slice(0, 4).map((tag, index) => (
+                  {content.tags.slice(0, 4).map((tag: any, index: number) => (
                     <span key={index} className="px-2 py-1 bg-gray-100 text-gray-700 text-xs rounded-full">
                       #{tag}
                     </span>
