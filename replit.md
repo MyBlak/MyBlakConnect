@@ -169,6 +169,10 @@ Changelog:
   * Integrated achievement system with progress tracking and social engagement features
   * Created personalized content recommendation engine based on user preferences and activity
   * Added social features including following, messaging, and profile sharing capabilities
+- June 19, 2025. Platform navigation enhancement:
+  * Added direct navigation links to all platforms from the homepage "Explore Our Platforms" section
+  * Enabled users to click platform cards to directly access TV, Marketplace, Research, Language Hub, Correspondents, and True Identity platforms
+  * Improved user experience with seamless platform discovery and access
 ```
 
 ## User Preferences
