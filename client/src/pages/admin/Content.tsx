@@ -1,21 +1,139 @@
+import { useState } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import {
-  FileText,
-  Video,
-  Image,
-  BookOpen,
-  Globe,
-  Plus,
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Label } from "@/components/ui/label";
+import { Switch } from "@/components/ui/switch";
+import { useToast } from "@/hooks/use-toast";
+import { 
+  BarChart3, 
+  FileText, 
+  Image, 
+  Video, 
+  PlusCircle,
+  Search,
+  Calendar,
+  Users,
+  Eye,
+  Heart,
   Edit,
   Trash2,
-  Eye,
-  Upload,
+  Star,
+  MapPin
 } from "lucide-react";
 
 function AdminContent() {
+  const [activeTab, setActiveTab] = useState("overview");
+  const [searchTerm, setSearchTerm] = useState("");
+  const [selectedPlatform, setSelectedPlatform] = useState("all");
+  const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
+  const [editingContent, setEditingContent] = useState(null);
+  const { toast } = useToast();
+
+  // Mock content data - replace with real API calls
+  const [contents, setContents] = useState([
+    {
+      id: "1",
+      title: "Discovering Ancient Timbuktu Libraries",
+      type: "story",
+      platform: "research",
+      status: "published",
+      author: "Dr. Amara Diallo",
+      createdAt: "2024-12-15",
+      views: 2540,
+      likes: 89,
+      description: "Exploring the ancient manuscripts and libraries of Timbuktu that preserved African knowledge for centuries.",
+      featured: true,
+      location: "Timbuktu, Mali"
+    },
+    {
+      id: "2", 
+      title: "Learning Yoruba: Your First Words",
+      type: "story",
+      platform: "language",
+      status: "published",
+      author: "Kemi Adebayo",
+      createdAt: "2024-12-14",
+      views: 1890,
+      likes: 67,
+      description: "Begin your journey into Yoruba language with essential greetings and everyday expressions.",
+      featured: false,
+      location: "Nigeria"
+    },
+    {
+      id: "3",
+      title: "Ethiopian Coffee Ceremony Documentary",
+      type: "story", 
+      platform: "tv",
+      status: "published",
+      author: "Haben Tesfaye",
+      createdAt: "2024-12-13",
+      views: 3420,
+      likes: 156,
+      description: "Traditional Ethiopian coffee ceremony showcasing cultural heritage and community bonding.",
+      featured: true,
+      location: "Addis Ababa, Ethiopia"
+    },
+    {
+      id: "4",
+      title: "MyBlak Marketplace - Connect with African Heritage",
+      type: "platform",
+      platform: "marketplace",
+      status: "published",
+      author: "System",
+      createdAt: "2024-12-10",
+      views: 5670,
+      likes: 234,
+      description: "Discover authentic African crafts, art, and cultural products from verified artisans across the continent.",
+      featured: true,
+      location: "Global"
+    }
+  ]);
+
+  const [testimonials, setTestimonials] = useState([
+    {
+      id: "1",
+      name: "Fatima Al-Rashid",
+      role: "Cultural Researcher",
+      location: "Morocco",
+      avatar: "/api/placeholder/40/40",
+      content: "MyBlak has revolutionized how I connect with my African heritage. The research platform is incredible!",
+      rating: 5,
+      platform: "research",
+      featured: true,
+      createdAt: "2024-12-12"
+    },
+    {
+      id: "2", 
+      name: "Kwame Asante",
+      role: "Language Enthusiast",
+      location: "Ghana",
+      avatar: "/api/placeholder/40/40", 
+      content: "Learning my ancestral language through MyBlak's interactive platform has been life-changing.",
+      rating: 5,
+      platform: "language",
+      featured: true,
+      createdAt: "2024-12-11"
+    },
+    {
+      id: "3",
+      name: "Zuri Mwangi", 
+      role: "Entrepreneur",
+      location: "Kenya",
+      avatar: "/api/placeholder/40/40",
+      content: "The marketplace connected me with authentic African artisans. Quality and service are exceptional!",
+      rating: 5,
+      platform: "marketplace", 
+      featured: true,
+      createdAt: "2024-12-10"
+    }
+  ]);
+
   return (
     <div className="space-y-6">
       <div className="flex justify-between items-center">
@@ -25,80 +143,21 @@ function AdminContent() {
             Manage content across all MyBlak platforms
           </p>
         </div>
-        <Button>
-          <Plus className="mr-2 h-4 w-4" />
-          Create Content
-        </Button>
       </div>
 
-      {/* Stats Cards */}
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Total Content</CardTitle>
-            <FileText className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">2,834</div>
-            <p className="text-xs text-muted-foreground">
-              All published content
-            </p>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Videos</CardTitle>
-            <Video className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">567</div>
-            <p className="text-xs text-muted-foreground">
-              TV & educational content
-            </p>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Articles</CardTitle>
-            <BookOpen className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">1,234</div>
-            <p className="text-xs text-muted-foreground">
-              Research & blog posts
-            </p>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Media Files</CardTitle>
-            <Image className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">3,456</div>
-            <p className="text-xs text-muted-foreground">
-              Images & documents
-            </p>
-          </CardContent>
-        </Card>
-      </div>
-
-      <Tabs defaultValue="all" className="w-full">
-        <TabsList>
-          <TabsTrigger value="all">All Content</TabsTrigger>
+      <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-4">
+        <TabsList className="grid w-full grid-cols-5">
+          <TabsTrigger value="overview">Overview</TabsTrigger>
           <TabsTrigger value="published">Published</TabsTrigger>
-          <TabsTrigger value="draft">Drafts</TabsTrigger>
-          <TabsTrigger value="review">Pending Review</TabsTrigger>
-          <TabsTrigger value="media">Media Library</TabsTrigger>
+          <TabsTrigger value="draft">Draft</TabsTrigger>
+          <TabsTrigger value="review">Review</TabsTrigger>
+          <TabsTrigger value="media">Media</TabsTrigger>
         </TabsList>
 
-        <TabsContent value="all" className="space-y-4">
+        <TabsContent value="overview" className="space-y-4">
           <Card>
             <CardHeader>
-              <CardTitle>All Content</CardTitle>
+              <CardTitle>Content Overview</CardTitle>
               <CardDescription>
                 Overview of all content across platforms
               </CardDescription>
@@ -110,7 +169,7 @@ function AdminContent() {
                   <div className="flex items-center justify-between">
                     <div>
                       <p className="text-sm font-medium text-orange-600">Total Content</p>
-                      <p className="text-2xl font-bold text-orange-900">{contents.length + testimonials.length}</p>
+                      <p className="text-2xl font-bold text-orange-900">7</p>
                     </div>
                     <FileText className="h-8 w-8 text-orange-500" />
                   </div>
@@ -119,9 +178,7 @@ function AdminContent() {
                   <div className="flex items-center justify-between">
                     <div>
                       <p className="text-sm font-medium text-green-600">Published</p>
-                      <p className="text-2xl font-bold text-green-900">
-                        {contents.filter(c => c.status === 'published').length}
-                      </p>
+                      <p className="text-2xl font-bold text-green-900">4</p>
                     </div>
                     <Eye className="h-8 w-8 text-green-500" />
                   </div>
@@ -130,9 +187,7 @@ function AdminContent() {
                   <div className="flex items-center justify-between">
                     <div>
                       <p className="text-sm font-medium text-blue-600">Total Views</p>
-                      <p className="text-2xl font-bold text-blue-900">
-                        {contents.reduce((sum, c) => sum + c.views, 0).toLocaleString()}
-                      </p>
+                      <p className="text-2xl font-bold text-blue-900">13,520</p>
                     </div>
                     <BarChart3 className="h-8 w-8 text-blue-500" />
                   </div>
@@ -141,9 +196,7 @@ function AdminContent() {
                   <div className="flex items-center justify-between">
                     <div>
                       <p className="text-sm font-medium text-purple-600">Featured</p>
-                      <p className="text-2xl font-bold text-purple-900">
-                        {contents.filter(c => c.featured).length}
-                      </p>
+                      <p className="text-2xl font-bold text-purple-900">3</p>
                     </div>
                     <Star className="h-8 w-8 text-purple-500" />
                   </div>
@@ -216,7 +269,7 @@ function AdminContent() {
                       key={content.id} 
                       content={content}
                       onEdit={setEditingContent}
-                      onDelete={(id) => {
+                      onDelete={(id: string) => {
                         setContents(prev => prev.filter(c => c.id !== id));
                         toast({
                           title: "Content deleted",
@@ -245,7 +298,7 @@ function AdminContent() {
                       key={content.id} 
                       content={content}
                       onEdit={setEditingContent}
-                      onDelete={(id) => {
+                      onDelete={(id: string) => {
                         setContents(prev => prev.filter(c => c.id !== id));
                         toast({
                           title: "Content deleted",
@@ -279,7 +332,7 @@ function AdminContent() {
                       key={content.id} 
                       content={content}
                       onEdit={setEditingContent}
-                      onDelete={(id) => {
+                      onDelete={(id: string) => {
                         setContents(prev => prev.filter(c => c.id !== id));
                         toast({
                           title: "Draft deleted",
@@ -313,7 +366,7 @@ function AdminContent() {
                       key={content.id} 
                       content={content}
                       onEdit={setEditingContent}
-                      onDelete={(id) => {
+                      onDelete={(id: string) => {
                         setContents(prev => prev.filter(c => c.id !== id));
                         toast({
                           title: "Content deleted",
@@ -373,8 +426,8 @@ function AdminContent() {
                       <TestimonialItem 
                         key={testimonial.id} 
                         testimonial={testimonial}
-                        onEdit={(id) => console.log('Edit testimonial', id)}
-                        onDelete={(id) => {
+                        onEdit={(id: string) => console.log('Edit testimonial', id)}
+                        onDelete={(id: string) => {
                           setTestimonials(prev => prev.filter(t => t.id !== id));
                           toast({
                             title: "Testimonial deleted",
@@ -395,7 +448,13 @@ function AdminContent() {
 }
 
 // Content Item Component
-function ContentItem({ content, onEdit, onDelete }) {
+interface ContentItemProps {
+  content: any;
+  onEdit: (content: any) => void;
+  onDelete: (id: string) => void;
+}
+
+function ContentItem({ content, onEdit, onDelete }: ContentItemProps) {
   const getStatusColor = (status) => {
     switch(status) {
       case 'published': return 'bg-green-100 text-green-800';
@@ -471,7 +530,13 @@ function ContentItem({ content, onEdit, onDelete }) {
 }
 
 // Testimonial Item Component
-function TestimonialItem({ testimonial, onEdit, onDelete }) {
+interface TestimonialItemProps {
+  testimonial: any;
+  onEdit: (id: string) => void;
+  onDelete: (id: string) => void;
+}
+
+function TestimonialItem({ testimonial, onEdit, onDelete }: TestimonialItemProps) {
   return (
     <div className="border rounded-lg p-4 hover:shadow-md transition-shadow">
       <div className="flex items-start gap-3">
@@ -510,7 +575,11 @@ function TestimonialItem({ testimonial, onEdit, onDelete }) {
 }
 
 // Create Content Form Component
-function CreateContentForm({ onSuccess }) {
+interface CreateContentFormProps {
+  onSuccess: () => void;
+}
+
+function CreateContentForm({ onSuccess }: CreateContentFormProps) {
   const [formData, setFormData] = useState({
     title: '',
     description: '',
@@ -522,7 +591,7 @@ function CreateContentForm({ onSuccess }) {
     featured: false
   });
 
-  const handleSubmit = (e) => {
+  const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     // Here you would normally make an API call to create the content
     console.log('Creating content:', formData);
