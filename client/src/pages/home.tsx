@@ -185,11 +185,33 @@ export default function Home() {
       <section className="relative overflow-hidden">
         <div className="absolute inset-0 bg-gradient-to-r from-dark-brown/90 to-burnt-orange/80"></div>
         <div className="relative container mx-auto px-4 py-20 text-center text-white">
+          {/* Hero Video Background */}
+          <div className="absolute inset-0 overflow-hidden">
+            <div className="aspect-video w-full h-full bg-gradient-to-br from-orange-600 via-red-500 to-purple-600 opacity-20">
+              <div className="w-full h-full flex items-center justify-center">
+                <div className="w-32 h-32 bg-white/10 rounded-full flex items-center justify-center animate-pulse">
+                  <Play className="w-16 h-16 text-white/80" />
+                </div>
+              </div>
+            </div>
+          </div>
+
           <motion.div
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8 }}
+            className="relative z-10"
           >
+            {/* Interactive Hero Content */}
+            <div className="mb-8">
+              <div className="w-24 h-24 bg-white/20 rounded-full mx-auto mb-6 flex items-center justify-center backdrop-blur-sm border border-white/30 hover:scale-110 transition-transform cursor-pointer">
+                <Play className="w-12 h-12 text-white" />
+              </div>
+              <Badge className="mb-4 bg-golden-yellow/20 text-golden-yellow border-golden-yellow/30">
+                Platform Introduction Video • 2:45
+              </Badge>
+            </div>
+
             <h1 className="font-display text-5xl md:text-7xl font-bold mb-6">
               Welcome to <span className="text-golden-yellow">MyBlak</span>
             </h1>
@@ -257,15 +279,36 @@ export default function Home() {
               >
                 <Link href={platform.href}>
                   <Card className="group hover:shadow-xl transition-all duration-300 border-0 bg-gradient-to-br from-white to-gray-50 overflow-hidden">
-                    <CardContent className="p-8">
-                      <div className={`w-16 h-16 rounded-xl bg-gradient-to-r ${platform.color} mb-6 flex items-center justify-center group-hover:scale-110 transition-transform duration-300`}>
-                        <platform.icon className="h-8 w-8 text-white" />
+                    {/* Platform Preview Image */}
+                    <div className="relative h-48 overflow-hidden">
+                      <div className={`w-full h-full bg-gradient-to-br ${platform.color} relative`}>
+                        <div className="absolute inset-0 bg-black/20"></div>
+                        <div className="absolute inset-0 flex items-center justify-center">
+                          <div className="text-center">
+                            <platform.icon className="h-16 w-16 text-white mx-auto mb-2 group-hover:scale-110 transition-transform" />
+                            <div className="text-white text-sm opacity-80">{platform.name}</div>
+                          </div>
+                        </div>
+                        {/* Interactive overlay elements */}
+                        <div className="absolute top-4 right-4">
+                          {platform.featured && (
+                            <Badge className="bg-golden-yellow text-dark-brown">Featured</Badge>
+                          )}
+                        </div>
+                        <div className="absolute bottom-4 left-4 flex space-x-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                          <div className="w-8 h-8 bg-white/20 rounded-full flex items-center justify-center backdrop-blur-sm">
+                            <Heart className="w-4 h-4 text-white" />
+                          </div>
+                          <div className="w-8 h-8 bg-white/20 rounded-full flex items-center justify-center backdrop-blur-sm">
+                            <Users className="w-4 h-4 text-white" />
+                          </div>
+                        </div>
                       </div>
+                    </div>
+
+                    <CardContent className="p-8">
                       <h3 className="font-display text-2xl font-bold text-dark-brown mb-3 group-hover:text-burnt-orange transition-colors">
                         {platform.name}
-                        {platform.featured && (
-                          <Badge className="ml-2 bg-golden-yellow text-dark-brown">Featured</Badge>
-                        )}
                       </h3>
                       <p className="text-gray-600 mb-4">{platform.description}</p>
                       <div className="flex items-center text-burnt-orange font-semibold group-hover:translate-x-2 transition-transform">
