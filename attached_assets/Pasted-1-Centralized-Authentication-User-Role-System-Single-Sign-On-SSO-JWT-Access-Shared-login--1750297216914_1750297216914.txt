@@ -1,0 +1,250 @@
+1. Centralized Authentication & User Role System
+
+✅ Single Sign-On (SSO) & JWT Access
+
+Shared login for all platforms
+
+Unified account system across roles: user, seller, correspondent, admin
+
+Use JWT tokens with embedded role and tier
+
+🧑‍🤝‍🧑 Role Definitions
+
+User (Default): Access based on membership tier (see below)
+
+Seller: Access to product, store, and order management portal
+
+Correspondent: Upload and manage media contributions for editorial review
+
+Admin Staff: Multi-tiered access to backend portals for platform moderation and system oversight
+
+🏷️ User Tiers (for role = user)
+
+Tier
+
+Marketplace
+
+TV
+
+Research
+
+Language
+
+Correspondents
+
+True Identity
+
+Free
+
+Browse only
+
+3 free videos/week
+
+5 free articles/month
+
+1 language basic module
+
+View only
+
+Town overview only
+
+Basic
+
+Wishlist + Reviews
+
+Full HD Access
+
+Unlimited view
+
+Intermediate lessons
+
+Comment
+
+Local history, family inputs
+
+Premium
+
+Early access to drops
+
+Exclusive docs
+
+Downloadable research
+
+Voice practice + advanced
+
+Behind scenes
+
+Interactive ancestral map
+
+Legacy+
+
+VIP product collections
+
+4K + Live
+
+Oral history archive
+
+Native speaker Q&A
+
+Submit story requests
+
+Custom ancestry tree builder
+
+🧾 2. Platform Breakdown & Interconnection
+
+🛍️ MyBlak Marketplace
+
+Buyer features by tier (view, wishlist, premium products)
+
+Seller registration, product uploads, inventory, orders, payouts
+
+Admin tools for seller vetting, product approvals, category management
+
+📺 MyBlak TV
+
+On-demand video platform (stories, docs, interviews)
+
+Filters by tribe, region, language
+
+Admin dashboard to upload, schedule, tag, and monetize video content
+
+📚 Research & Archives
+
+Article-based repository of African history and culture
+
+Contributor portal for verified researchers
+
+Admin moderation of submissions, regions, metadata linking
+
+🗣️ Language Hub
+
+Gamified language learning platform
+
+Tiered content access: vocab → grammar → oral
+
+Admin panel for adding new languages, lesson paths, and learner metrics
+
+📸 Correspondents Platform
+
+Contributor portal to upload local stories, photos, and video
+
+Tagging by region, tribe, theme
+
+Admin review + payout panel
+
+🧭 True Identity Platform
+
+Personalized culture exploration based on town/village
+
+Journey reveals ancestry, foods, customs, monarchs, and festivals
+
+Pulls data from Research, TV, Marketplace, and Language
+
+🏢 3. Admin Role Structure
+
+Role
+
+Access Scope
+
+Super Admin
+
+Full access across all platforms, assign roles, manage settings
+
+Marketplace Admin
+
+Manage sellers, products, payouts
+
+TV Admin
+
+Upload and manage video content
+
+Research Admin
+
+Verify and publish articles
+
+Language Admin
+
+Maintain courses, quizzes, certifications
+
+Correspondent Admin
+
+Moderate uploads, approve contributor payouts
+
+True Identity Admin
+
+Curate town profiles, migration paths, proverbs
+
+Finance Admin
+
+Manage subscriptions, payments, and payout systems
+
+Support Agent
+
+Flagged content, disputes, user inquiries
+
+📦 4. Seller Backend Portal
+
+Dashboard overview: sales, traffic, fulfillment
+
+Product management: Add, edit, delete, bulk upload
+
+Store customization: logo, bio, tags, heritage
+
+Orders: track, process, cancel, notify
+
+Payments: payouts, reports, tax info
+
+Insights: bestsellers, user feedback, views by region
+
+Messaging: customer comms, MyBlak updates
+
+🗂️ 5. Developer Folder Structure
+
+/myblak-app
+|-- /auth
+|   |-- login
+|   |-- register
+|   |-- roles
+|   |-- tiers
+|   |-- permissions
+|
+|-- /platforms
+|   |-- /marketplace
+|   |-- /tv
+|   |-- /research
+|   |-- /language-hub
+|   |-- /correspondents
+|   |-- /true-identity
+|
+|-- /admin
+|   |-- dashboards
+|   |-- approvals
+|   |-- user-management
+|   |-- financials
+|
+|-- /shared
+|   |-- components
+|   |-- layout
+|   |-- utils
+|   |-- hooks
+
+✏️ 6. Wireframe Prompts Summary
+
+Main Landing Page – Navigator + Intro
+
+Marketplace Buyer View – Grid, filters, reviews, wishlist
+
+Marketplace Seller Portal – Products, Orders, Payments, Store settings
+
+TV Interface – Streaming UI, categories, recommendations
+
+Research Portal – Article index, contributor profiles
+
+Language Hub – Gamified lessons, progress bar, leaderboards
+
+Correspondent Upload Tool – Story upload, region tag, preview
+
+True Identity Journey – Scrollable map/storyline by ancestry
+
+Admin Panel – Role-based controls, approvals, analytics
+

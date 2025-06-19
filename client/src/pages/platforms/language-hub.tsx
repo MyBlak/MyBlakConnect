@@ -1,491 +1,548 @@
-import { useState } from "react";
-import { Link } from "wouter";
+import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
-import { ArrowLeft, Play, Trophy, Target, Clock, Volume2, Users, Award, Star, CheckCircle } from "lucide-react";
+import { Link } from "wouter";
+import { 
+  Languages, 
+  Trophy,
+  Star,
+  Play,
+  Volume2,
+  Mic,
+  BookOpen,
+  Award,
+  ArrowLeft,
+  CheckCircle,
+  Clock,
+  Users,
+  Globe,
+  Target,
+  Zap
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { useAuth } from "@/hooks/useAuth";
 
-const languages = [
+interface Language {
+  id: string;
+  name: string;
+  flag: string;
+  region: string;
+  speakers: string;
+  difficulty: "Beginner" | "Intermediate" | "Advanced";
+  lessons: number;
+  progress: number;
+  unlocked: boolean;
+  featured: boolean;
+}
+
+interface Lesson {
+  id: string;
+  title: string;
+  type: "vocabulary" | "grammar" | "pronunciation" | "culture" | "story";
+  duration: number;
+  completed: boolean;
+  locked: boolean;
+  xp: number;
+}
+
+interface Achievement {
+  id: string;
+  title: string;
+  description: string;
+  icon: string;
+  unlocked: boolean;
+  date?: string;
+}
+
+const languages: Language[] = [
   {
     id: "yoruba",
     name: "Yoruba",
-    nativeName: "Èdè Yorùbá",
     flag: "🇳🇬",
-    speakers: "45M+",
     region: "West Africa",
-    difficulty: "Beginner Friendly",
-    modules: 8,
+    speakers: "20M+ speakers",
+    difficulty: "Beginner",
+    lessons: 45,
     progress: 65,
-    color: "from-green-500 to-emerald-600",
-    description: "Learn the language of the Yoruba people, rich in proverbs and cultural wisdom"
+    unlocked: true,
+    featured: true
   },
   {
     id: "swahili",
     name: "Swahili",
-    nativeName: "Kiswahili",
     flag: "🇰🇪",
-    speakers: "200M+",
     region: "East Africa",
-    difficulty: "Intermediate",
-    modules: 10,
-    progress: 32,
-    color: "from-blue-500 to-cyan-600",
-    description: "The lingua franca of East Africa, blending Bantu and Arabic influences"
-  },
-  {
-    id: "hausa",
-    name: "Hausa",
-    nativeName: "Harshen Hausa",
-    flag: "🇳🇬",
-    speakers: "80M+",
-    region: "West Africa",
-    difficulty: "Beginner Friendly",
-    modules: 7,
+    speakers: "100M+ speakers",
+    difficulty: "Beginner",
+    lessons: 52,
     progress: 0,
-    color: "from-orange-500 to-red-600",
-    description: "Major trade language of West Africa with rich oral traditions"
+    unlocked: true,
+    featured: true
   },
   {
     id: "amharic",
     name: "Amharic",
-    nativeName: "አማርኛ",
     flag: "🇪🇹",
-    speakers: "32M+",
     region: "East Africa",
-    difficulty: "Advanced",
-    modules: 12,
+    speakers: "25M+ speakers",
+    difficulty: "Intermediate",
+    lessons: 38,
     progress: 0,
-    color: "from-purple-500 to-pink-600",
-    description: "Ancient language of Ethiopia with unique script and royal heritage"
+    unlocked: false,
+    featured: false
   },
   {
     id: "wolof",
     name: "Wolof",
-    nativeName: "Wollof",
     flag: "🇸🇳",
-    speakers: "12M+",
     region: "West Africa",
-    difficulty: "Intermediate",
-    modules: 6,
-    progress: 18,
-    color: "from-yellow-500 to-orange-600",
-    description: "The heart of Senegalese culture and Teranga hospitality"
-  },
-  {
-    id: "twi",
-    name: "Twi (Akan)",
-    nativeName: "Twi",
-    flag: "🇬🇭",
-    speakers: "18M+",
-    region: "West Africa",
-    difficulty: "Beginner Friendly",
-    modules: 5,
+    speakers: "5M+ speakers",
+    difficulty: "Beginner",
+    lessons: 35,
     progress: 0,
-    color: "from-teal-500 to-green-600",
-    description: "Language of the Akan people, renowned for goldsmithing and wisdom"
+    unlocked: false,
+    featured: false
   }
 ];
 
-const achievements = [
-  { id: 1, name: "First Steps", description: "Complete your first lesson", icon: "🎯", earned: true },
-  { id: 2, name: "Week Warrior", description: "7-day learning streak", icon: "🔥", earned: true },
-  { id: 3, name: "Cultural Explorer", description: "Learn cultural context in 5 lessons", icon: "🌍", earned: true },
-  { id: 4, name: "Pronunciation Pro", description: "Perfect pronunciation in 10 exercises", icon: "🎤", earned: false },
-  { id: 5, name: "Proverb Master", description: "Learn 20 traditional proverbs", icon: "📜", earned: false },
-  { id: 6, name: "Community Helper", description: "Help 5 other learners", icon: "🤝", earned: false }
+const currentLessons: Lesson[] = [
+  {
+    id: "1",
+    title: "Basic Greetings",
+    type: "vocabulary",
+    duration: 15,
+    completed: true,
+    locked: false,
+    xp: 50
+  },
+  {
+    id: "2",
+    title: "Family Members",
+    type: "vocabulary",
+    duration: 20,
+    completed: true,
+    locked: false,
+    xp: 75
+  },
+  {
+    id: "3",
+    title: "Numbers 1-20",
+    type: "vocabulary",
+    duration: 18,
+    completed: false,
+    locked: false,
+    xp: 60
+  },
+  {
+    id: "4",
+    title: "Pronunciation Practice",
+    type: "pronunciation",
+    duration: 25,
+    completed: false,
+    locked: true,
+    xp: 100
+  }
 ];
 
-const dailyStreak = 12;
-const totalXP = 2340;
-const level = 8;
+const achievements: Achievement[] = [
+  {
+    id: "1",
+    title: "First Steps",
+    description: "Complete your first lesson",
+    icon: "🎯",
+    unlocked: true,
+    date: "2024-01-15"
+  },
+  {
+    id: "2",
+    title: "Week Warrior",
+    description: "Learn for 7 days in a row",
+    icon: "🔥",
+    unlocked: true,
+    date: "2024-01-10"
+  },
+  {
+    id: "3",
+    title: "Voice Master",
+    description: "Complete 5 pronunciation exercises",
+    icon: "🎙️",
+    unlocked: false
+  }
+];
 
-function LanguageHub() {
-  const [selectedLanguage, setSelectedLanguage] = useState(languages[0]);
+export default function LanguageHub() {
+  const { user, isAuthenticated, hasTier } = useAuth();
+  const [currentLanguage, setCurrentLanguage] = useState<Language>(languages[0]);
+  const [streak, setStreak] = useState(7);
+  const [totalXP, setTotalXP] = useState(1450);
+  const [currentLevel, setCurrentLevel] = useState(5);
+
+  const canAccessMultipleLanguages = hasTier("basic");
+  const canAccessAdvanced = hasTier("premium");
+  const canAccessNativeSpeakers = hasTier("legacy");
+
+  const getTypeIcon = (type: string) => {
+    switch (type) {
+      case "vocabulary": return <BookOpen className="h-4 w-4" />;
+      case "grammar": return <Languages className="h-4 w-4" />;
+      case "pronunciation": return <Volume2 className="h-4 w-4" />;
+      case "culture": return <Globe className="h-4 w-4" />;
+      case "story": return <Play className="h-4 w-4" />;
+      default: return <BookOpen className="h-4 w-4" />;
+    }
+  };
+
+  const getTypeColor = (type: string) => {
+    switch (type) {
+      case "vocabulary": return "bg-blue-100 text-blue-800";
+      case "grammar": return "bg-green-100 text-green-800";
+      case "pronunciation": return "bg-purple-100 text-purple-800";
+      case "culture": return "bg-orange-100 text-orange-800";
+      case "story": return "bg-pink-100 text-pink-800";
+      default: return "bg-gray-100 text-gray-800";
+    }
+  };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-green-50 via-blue-50 to-purple-50">
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-purple-50">
       {/* Header */}
-      <header className="bg-white/90 backdrop-blur-md border-b border-gray-200 sticky top-0 z-50">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between h-16">
+      <div className="bg-white border-b sticky top-0 z-40">
+        <div className="container mx-auto px-4 py-4">
+          <div className="flex items-center justify-between">
             <div className="flex items-center space-x-4">
               <Link href="/">
-                <Button variant="ghost" size="sm" className="text-burnt-orange hover:text-burnt-orange/80">
-                  <ArrowLeft className="w-4 h-4 mr-2" />
+                <Button variant="ghost" size="sm">
+                  <ArrowLeft className="h-4 w-4 mr-2" />
                   Back to MyBlak
                 </Button>
               </Link>
-              <div className="text-2xl font-bold text-burnt-orange">Language Hub</div>
+              <h1 className="font-display text-3xl font-bold text-dark-brown">
+                Language Hub
+              </h1>
             </div>
-            
-            <div className="flex items-center space-x-6">
-              <div className="flex items-center space-x-2 text-sm font-medium">
-                <div className="bg-orange-100 text-orange-800 px-3 py-1 rounded-full">
-                  🔥 {dailyStreak} day streak
+            <div className="flex items-center space-x-4">
+              {!isAuthenticated ? (
+                <Link href="/auth">
+                  <Button className="bg-rose-500 text-white hover:bg-rose-600">
+                    Start Learning
+                  </Button>
+                </Link>
+              ) : (
+                <div className="flex items-center space-x-4">
+                  <div className="flex items-center space-x-2">
+                    <Zap className="h-5 w-5 text-orange-500" />
+                    <span className="font-bold text-orange-500">{streak}</span>
+                    <span className="text-sm text-gray-600">day streak</span>
+                  </div>
+                  <div className="flex items-center space-x-2">
+                    <Star className="h-5 w-5 text-yellow-500" />
+                    <span className="font-bold text-yellow-600">{totalXP}</span>
+                    <span className="text-sm text-gray-600">XP</span>
+                  </div>
+                  <Badge className="bg-purple-100 text-purple-800">
+                    Level {currentLevel}
+                  </Badge>
                 </div>
-                <div className="bg-blue-100 text-blue-800 px-3 py-1 rounded-full">
-                  ⭐ {totalXP} XP
-                </div>
-                <div className="bg-purple-100 text-purple-800 px-3 py-1 rounded-full">
-                  🏆 Level {level}
-                </div>
-              </div>
+              )}
             </div>
           </div>
         </div>
-      </header>
+      </div>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        {/* Hero Section */}
-        <div className="text-center mb-12">
-          <h1 className="text-5xl font-bold mb-4 bg-gradient-to-r from-burnt-orange to-deep-gold bg-clip-text text-transparent">
-            Master African Languages
-          </h1>
-          <p className="text-xl text-gray-600 max-w-3xl mx-auto mb-8">
-            Connect with your heritage through language learning. From Yoruba proverbs to Swahili poetry, 
-            discover the wisdom embedded in African tongues.
-          </p>
-        </div>
-
-        <Tabs defaultValue="languages" className="space-y-8">
-          <TabsList className="grid w-full grid-cols-4 bg-white/80 backdrop-blur-sm">
-            <TabsTrigger value="languages">Languages</TabsTrigger>
-            <TabsTrigger value="progress">My Progress</TabsTrigger>
-            <TabsTrigger value="achievements">Achievements</TabsTrigger>
-            <TabsTrigger value="community">Community</TabsTrigger>
-          </TabsList>
-
-          {/* Languages Tab */}
-          <TabsContent value="languages" className="space-y-8">
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {languages.map((language) => (
-                <motion.div
-                  key={language.id}
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: languages.indexOf(language) * 0.1 }}
-                  whileHover={{ scale: 1.05 }}
-                  className="cursor-pointer"
-                  onClick={() => setSelectedLanguage(language)}
-                >
-                  <Card className={`overflow-hidden bg-gradient-to-br ${language.color} text-white hover:shadow-xl transition-all duration-300`}>
-                    <CardHeader className="pb-4">
-                      <div className="flex items-center justify-between mb-2">
-                        <div className="text-4xl">{language.flag}</div>
-                        <Badge variant="secondary" className="bg-white/20 text-white border-none">
-                          {language.difficulty}
-                        </Badge>
-                      </div>
-                      <h3 className="text-2xl font-bold">{language.name}</h3>
-                      <p className="text-lg opacity-90">{language.nativeName}</p>
-                    </CardHeader>
-                    <CardContent>
-                      <p className="text-sm opacity-90 mb-4">{language.description}</p>
-                      
-                      <div className="space-y-3">
-                        <div className="flex justify-between text-sm">
-                          <span>Progress</span>
-                          <span>{language.progress}%</span>
-                        </div>
-                        <Progress value={language.progress} className="h-2 bg-white/20" />
-                        
-                        <div className="grid grid-cols-2 gap-4 text-sm">
-                          <div>
-                            <div className="opacity-75">Speakers</div>
-                            <div className="font-semibold">{language.speakers}</div>
-                          </div>
-                          <div>
-                            <div className="opacity-75">Modules</div>
-                            <div className="font-semibold">{language.modules}</div>
-                          </div>
-                        </div>
-                        
-                        <Button 
-                          className="w-full bg-white/20 hover:bg-white/30 text-white border-none mt-4"
-                          size="sm"
+      <div className="container mx-auto px-4 py-8">
+        <div className="grid lg:grid-cols-4 gap-8">
+          {/* Sidebar */}
+          <div className="lg:col-span-1">
+            <div className="space-y-6">
+              {/* Language Selection */}
+              <Card>
+                <CardContent className="p-6">
+                  <h3 className="font-display text-xl font-bold text-dark-brown mb-4">
+                    My Languages
+                  </h3>
+                  <div className="space-y-3">
+                    {languages.map(language => (
+                      <div key={language.id}>
+                        <button
+                          onClick={() => setCurrentLanguage(language)}
+                          disabled={!language.unlocked && !canAccessMultipleLanguages}
+                          className={`w-full text-left p-3 rounded-lg transition-colors border ${
+                            currentLanguage.id === language.id 
+                              ? "border-rose-500 bg-rose-50" 
+                              : language.unlocked || canAccessMultipleLanguages
+                                ? "border-gray-200 hover:border-rose-200 hover:bg-rose-50"
+                                : "border-gray-100 bg-gray-50 opacity-50 cursor-not-allowed"
+                          }`}
                         >
-                          {language.progress > 0 ? "Continue Learning" : "Start Learning"}
-                        </Button>
-                      </div>
-                    </CardContent>
-                  </Card>
-                </motion.div>
-              ))}
-            </div>
-
-            {/* Featured Language Deep Dive */}
-            <div className="bg-white rounded-2xl p-8 shadow-lg">
-              <h2 className="text-3xl font-bold mb-6">Featured: {selectedLanguage.name} Learning Path</h2>
-              
-              <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-                <div className="lg:col-span-2 space-y-6">
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    {[
-                      { title: "Basic Greetings", duration: "15 min", type: "Vocabulary", completed: true },
-                      { title: "Family & Relations", duration: "20 min", type: "Grammar", completed: true },
-                      { title: "Market Conversations", duration: "25 min", type: "Practical", completed: false },
-                      { title: "Traditional Proverbs", duration: "18 min", type: "Culture", completed: false }
-                    ].map((lesson, index) => (
-                      <Card key={index} className={`p-4 ${lesson.completed ? 'bg-green-50 border-green-200' : 'bg-gray-50 border-gray-200'}`}>
-                        <div className="flex items-center justify-between mb-2">
-                          <Badge variant={lesson.completed ? "default" : "secondary"} className="text-xs">
-                            {lesson.type}
-                          </Badge>
-                          {lesson.completed && <CheckCircle className="w-5 h-5 text-green-600" />}
-                        </div>
-                        <h4 className="font-semibold mb-1">{lesson.title}</h4>
-                        <div className="flex items-center justify-between text-sm text-gray-600">
-                          <span>{lesson.duration}</span>
-                          <Button size="sm" variant={lesson.completed ? "outline" : "default"}>
-                            {lesson.completed ? "Review" : "Start"}
-                          </Button>
-                        </div>
-                      </Card>
-                    ))}
-                  </div>
-                </div>
-
-                <div className="space-y-6">
-                  <Card className="p-6">
-                    <h3 className="text-lg font-semibold mb-4">Cultural Context</h3>
-                    <div className="space-y-3">
-                      <div className="flex items-center space-x-2">
-                        <div className="w-2 h-2 bg-burnt-orange rounded-full"></div>
-                        <span className="text-sm">Traditional ceremonies</span>
-                      </div>
-                      <div className="flex items-center space-x-2">
-                        <div className="w-2 h-2 bg-burnt-orange rounded-full"></div>
-                        <span className="text-sm">Storytelling traditions</span>
-                      </div>
-                      <div className="flex items-center space-x-2">
-                        <div className="w-2 h-2 bg-burnt-orange rounded-full"></div>
-                        <span className="text-sm">Musical heritage</span>
-                      </div>
-                      <div className="flex items-center space-x-2">
-                        <div className="w-2 h-2 bg-burnt-orange rounded-full"></div>
-                        <span className="text-sm">Regional variations</span>
-                      </div>
-                    </div>
-                  </Card>
-
-                  <Card className="p-6">
-                    <h3 className="text-lg font-semibold mb-4">Practice Tools</h3>
-                    <div className="space-y-3">
-                      <Button variant="outline" className="w-full justify-start">
-                        <Volume2 className="w-4 h-4 mr-2" />
-                        Pronunciation Practice
-                      </Button>
-                      <Button variant="outline" className="w-full justify-start">
-                        <Users className="w-4 h-4 mr-2" />
-                        Conversation Partner
-                      </Button>
-                      <Button variant="outline" className="w-full justify-start">
-                        <Target className="w-4 h-4 mr-2" />
-                        Daily Challenges
-                      </Button>
-                    </div>
-                  </Card>
-                </div>
-              </div>
-            </div>
-          </TabsContent>
-
-          {/* Progress Tab */}
-          <TabsContent value="progress">
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-              <div className="lg:col-span-2 space-y-6">
-                <Card className="p-6">
-                  <h3 className="text-2xl font-bold mb-6">Weekly Progress</h3>
-                  <div className="space-y-4">
-                    {languages.filter(l => l.progress > 0).map((lang) => (
-                      <div key={lang.id} className="space-y-2">
-                        <div className="flex justify-between">
-                          <span className="font-medium">{lang.name}</span>
-                          <span className="text-sm text-gray-600">{lang.progress}%</span>
-                        </div>
-                        <Progress value={lang.progress} className="h-3" />
-                      </div>
-                    ))}
-                  </div>
-                </Card>
-
-                <Card className="p-6">
-                  <h3 className="text-xl font-bold mb-4">Recent Activities</h3>
-                  <div className="space-y-4">
-                    {[
-                      { activity: "Completed 'Yoruba Greetings' lesson", time: "2 hours ago", xp: "+50 XP" },
-                      { activity: "Practiced Swahili pronunciation", time: "Yesterday", xp: "+25 XP" },
-                      { activity: "Learned 5 new Hausa phrases", time: "2 days ago", xp: "+75 XP" },
-                      { activity: "Joined Wolof study group", time: "3 days ago", xp: "+10 XP" }
-                    ].map((item, index) => (
-                      <div key={index} className="flex items-center justify-between py-2 border-b border-gray-100">
-                        <div>
-                          <div className="font-medium">{item.activity}</div>
-                          <div className="text-sm text-gray-600">{item.time}</div>
-                        </div>
-                        <Badge variant="secondary">{item.xp}</Badge>
-                      </div>
-                    ))}
-                  </div>
-                </Card>
-              </div>
-
-              <div className="space-y-6">
-                <Card className="p-6 text-center">
-                  <Trophy className="w-12 h-12 text-burnt-orange mx-auto mb-4" />
-                  <h3 className="text-xl font-bold mb-2">Level {level}</h3>
-                  <p className="text-gray-600 mb-4">{totalXP} XP earned</p>
-                  <Progress value={75} className="mb-2" />
-                  <p className="text-sm text-gray-600">320 XP to next level</p>
-                </Card>
-
-                <Card className="p-6">
-                  <h3 className="text-lg font-bold mb-4">This Week</h3>
-                  <div className="space-y-3">
-                    <div className="flex justify-between">
-                      <span>Lessons completed</span>
-                      <span className="font-semibold">12</span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span>XP gained</span>
-                      <span className="font-semibold">540</span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span>Study time</span>
-                      <span className="font-semibold">3h 45m</span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span>Streak</span>
-                      <span className="font-semibold text-orange-600">{dailyStreak} days 🔥</span>
-                    </div>
-                  </div>
-                </Card>
-              </div>
-            </div>
-          </TabsContent>
-
-          {/* Achievements Tab */}
-          <TabsContent value="achievements">
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {achievements.map((achievement) => (
-                <motion.div
-                  key={achievement.id}
-                  initial={{ opacity: 0, scale: 0.9 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  transition={{ delay: achievement.id * 0.1 }}
-                >
-                  <Card className={`p-6 text-center ${achievement.earned ? 'bg-gradient-to-br from-yellow-50 to-orange-50 border-yellow-200' : 'bg-gray-50 border-gray-200'}`}>
-                    <div className={`text-4xl mb-3 ${achievement.earned ? '' : 'grayscale'}`}>
-                      {achievement.icon}
-                    </div>
-                    <h3 className={`font-bold text-lg mb-2 ${achievement.earned ? 'text-yellow-800' : 'text-gray-500'}`}>
-                      {achievement.name}
-                    </h3>
-                    <p className={`text-sm ${achievement.earned ? 'text-yellow-700' : 'text-gray-500'}`}>
-                      {achievement.description}
-                    </p>
-                    {achievement.earned && (
-                      <Badge className="mt-3 bg-yellow-200 text-yellow-800">
-                        ✓ Earned
-                      </Badge>
-                    )}
-                  </Card>
-                </motion.div>
-              ))}
-            </div>
-          </TabsContent>
-
-          {/* Community Tab */}
-          <TabsContent value="community">
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-              <div className="lg:col-span-2 space-y-6">
-                <Card className="p-6">
-                  <h3 className="text-xl font-bold mb-4">Language Exchange Partners</h3>
-                  <div className="space-y-4">
-                    {[
-                      { name: "Adunni O.", language: "Yoruba Native", learning: "Swahili", flag: "🇳🇬" },
-                      { name: "Kwame A.", language: "Twi Native", learning: "Hausa", flag: "🇬🇭" },
-                      { name: "Fatou S.", language: "Wolof Native", learning: "Amharic", flag: "🇸🇳" }
-                    ].map((partner, index) => (
-                      <div key={index} className="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
-                        <div className="flex items-center space-x-3">
-                          <div className="text-2xl">{partner.flag}</div>
-                          <div>
-                            <div className="font-medium">{partner.name}</div>
-                            <div className="text-sm text-gray-600">{partner.language} • Learning {partner.learning}</div>
+                          <div className="flex items-center justify-between mb-2">
+                            <div className="flex items-center space-x-2">
+                              <span className="text-lg">{language.flag}</span>
+                              <span className="font-semibold">{language.name}</span>
+                              {language.featured && (
+                                <Badge className="bg-yellow-100 text-yellow-800 text-xs">Featured</Badge>
+                              )}
+                            </div>
+                            {!language.unlocked && !canAccessMultipleLanguages && (
+                              <Badge variant="outline" className="text-xs">Locked</Badge>
+                            )}
                           </div>
-                        </div>
-                        <Button size="sm">Connect</Button>
+                          <div className="text-sm text-gray-600 mb-2">
+                            {language.region} • {language.speakers}
+                          </div>
+                          <div className="flex items-center justify-between">
+                            <span className="text-xs text-gray-500">{language.lessons} lessons</span>
+                            <span className="text-xs font-medium">{language.progress}%</span>
+                          </div>
+                          <Progress value={language.progress} className="h-2 mt-2" />
+                        </button>
                       </div>
                     ))}
                   </div>
-                </Card>
+                </CardContent>
+              </Card>
 
-                <Card className="p-6">
-                  <h3 className="text-xl font-bold mb-4">Discussion Forums</h3>
+              {/* Achievements */}
+              <Card>
+                <CardContent className="p-6">
+                  <h3 className="font-display text-xl font-bold text-dark-brown mb-4">
+                    Achievements
+                  </h3>
                   <div className="space-y-3">
-                    {[
-                      { title: "Yoruba pronunciation tips", replies: 23, latest: "2 hours ago" },
-                      { title: "Swahili cultural context questions", replies: 15, latest: "5 hours ago" },
-                      { title: "Hausa proverbs and meanings", replies: 41, latest: "1 day ago" }
-                    ].map((topic, index) => (
-                      <div key={index} className="p-3 bg-gray-50 rounded-lg hover:bg-gray-100 cursor-pointer">
-                        <div className="font-medium">{topic.title}</div>
-                        <div className="text-sm text-gray-600">{topic.replies} replies • {topic.latest}</div>
+                    {achievements.map(achievement => (
+                      <div 
+                        key={achievement.id}
+                        className={`p-3 rounded-lg border ${
+                          achievement.unlocked 
+                            ? "border-golden-yellow bg-golden-yellow/10" 
+                            : "border-gray-200 bg-gray-50"
+                        }`}
+                      >
+                        <div className="flex items-center space-x-3">
+                          <span className="text-2xl">{achievement.icon}</span>
+                          <div className="flex-1">
+                            <h4 className="font-semibold text-sm">{achievement.title}</h4>
+                            <p className="text-xs text-gray-600">{achievement.description}</p>
+                            {achievement.date && (
+                              <p className="text-xs text-gray-500 mt-1">Earned {achievement.date}</p>
+                            )}
+                          </div>
+                          {achievement.unlocked && (
+                            <CheckCircle className="h-5 w-5 text-green-500" />
+                          )}
+                        </div>
                       </div>
                     ))}
                   </div>
+                </CardContent>
+              </Card>
+
+              {/* Tier Upgrade */}
+              {!canAccessMultipleLanguages && (
+                <Card className="border-rose-500">
+                  <CardContent className="p-6">
+                    <h4 className="font-bold text-dark-brown mb-2">Unlock More Languages</h4>
+                    <div className="space-y-2 text-sm text-gray-600 mb-4">
+                      <div>• Learn multiple languages</div>
+                      <div>• Advanced grammar lessons</div>
+                      <div>• Voice recognition practice</div>
+                      <div>• Cultural context stories</div>
+                    </div>
+                    <Button className="w-full bg-rose-500 text-white hover:bg-rose-600">
+                      Upgrade to Basic
+                    </Button>
+                  </CardContent>
                 </Card>
+              )}
+            </div>
+          </div>
+
+          {/* Main Content */}
+          <div className="lg:col-span-3">
+            {/* Current Language Header */}
+            <div className="mb-8">
+              <div className="flex items-center space-x-4 mb-4">
+                <span className="text-4xl">{currentLanguage.flag}</span>
+                <div>
+                  <h2 className="font-display text-3xl font-bold text-dark-brown">
+                    {currentLanguage.name}
+                  </h2>
+                  <p className="text-gray-600">{currentLanguage.region} • {currentLanguage.speakers}</p>
+                </div>
+                <Badge className={`${
+                  currentLanguage.difficulty === 'Beginner' ? 'bg-green-100 text-green-800' :
+                  currentLanguage.difficulty === 'Intermediate' ? 'bg-yellow-100 text-yellow-800' :
+                  'bg-red-100 text-red-800'
+                }`}>
+                  {currentLanguage.difficulty}
+                </Badge>
               </div>
+              <div className="flex items-center justify-between mb-2">
+                <span className="text-sm font-medium">Progress</span>
+                <span className="text-sm text-gray-600">{currentLanguage.progress}% complete</span>
+              </div>
+              <Progress value={currentLanguage.progress} className="h-3" />
+            </div>
 
-              <div className="space-y-6">
-                <Card className="p-6">
-                  <h3 className="text-lg font-bold mb-4">Study Groups</h3>
-                  <div className="space-y-3">
-                    <Button variant="outline" className="w-full justify-start">
-                      <Users className="w-4 h-4 mr-2" />
-                      Yoruba Beginners
-                    </Button>
-                    <Button variant="outline" className="w-full justify-start">
-                      <Users className="w-4 h-4 mr-2" />
-                      Swahili Intermediate
-                    </Button>
-                    <Button variant="outline" className="w-full justify-start">
-                      <Users className="w-4 h-4 mr-2" />
-                      Cultural Context Club
-                    </Button>
+            {/* Quick Actions */}
+            <div className="grid md:grid-cols-3 gap-4 mb-8">
+              <Card className="hover:shadow-lg transition-shadow cursor-pointer">
+                <CardContent className="p-6 text-center">
+                  <div className="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center mx-auto mb-3">
+                    <BookOpen className="h-6 w-6 text-blue-600" />
                   </div>
-                </Card>
+                  <h3 className="font-semibold mb-2">Continue Learning</h3>
+                  <p className="text-sm text-gray-600">Pick up where you left off</p>
+                </CardContent>
+              </Card>
+              
+              <Card className="hover:shadow-lg transition-shadow cursor-pointer">
+                <CardContent className="p-6 text-center">
+                  <div className="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center mx-auto mb-3">
+                    <Mic className="h-6 w-6 text-purple-600" />
+                  </div>
+                  <h3 className="font-semibold mb-2">Practice Speaking</h3>
+                  <p className="text-sm text-gray-600">Improve your pronunciation</p>
+                  {!canAccessAdvanced && (
+                    <Badge variant="outline" className="mt-2 text-xs">Premium</Badge>
+                  )}
+                </CardContent>
+              </Card>
+              
+              <Card className="hover:shadow-lg transition-shadow cursor-pointer">
+                <CardContent className="p-6 text-center">
+                  <div className="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center mx-auto mb-3">
+                    <Users className="h-6 w-6 text-green-600" />
+                  </div>
+                  <h3 className="font-semibold mb-2">Native Speakers</h3>
+                  <p className="text-sm text-gray-600">Chat with native speakers</p>
+                  {!canAccessNativeSpeakers && (
+                    <Badge variant="outline" className="mt-2 text-xs">Legacy+</Badge>
+                  )}
+                </CardContent>
+              </Card>
+            </div>
 
-                <Card className="p-6">
-                  <h3 className="text-lg font-bold mb-4">Leaderboard</h3>
-                  <div className="space-y-3">
-                    {[
-                      { rank: 1, name: "You", xp: 2340, flag: "🏆" },
-                      { rank: 2, name: "Kemi A.", xp: 2156, flag: "🥈" },
-                      { rank: 3, name: "Omar M.", xp: 1987, flag: "🥉" },
-                      { rank: 4, name: "Asha K.", xp: 1834, flag: "📚" }
-                    ].map((user, index) => (
-                      <div key={index} className={`flex items-center justify-between p-2 rounded ${index === 0 ? 'bg-yellow-50' : ''}`}>
-                        <div className="flex items-center space-x-2">
-                          <span>{user.flag}</span>
-                          <span className={`font-medium ${index === 0 ? 'text-yellow-800' : ''}`}>{user.name}</span>
+            {/* Current Lessons */}
+            <div className="mb-8">
+              <h3 className="font-display text-2xl font-bold text-dark-brown mb-6">
+                Current Lessons
+              </h3>
+              <div className="grid md:grid-cols-2 gap-4">
+                {currentLessons.map((lesson, index) => (
+                  <motion.div
+                    key={lesson.id}
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.4, delay: index * 0.1 }}
+                  >
+                    <Card className={`hover:shadow-lg transition-all duration-300 ${
+                      lesson.locked && !canAccessAdvanced 
+                        ? 'opacity-50 cursor-not-allowed' 
+                        : 'cursor-pointer hover:scale-105'
+                    }`}>
+                      <CardContent className="p-6">
+                        <div className="flex items-center justify-between mb-4">
+                          <div className="flex items-center space-x-3">
+                            <div className={`w-10 h-10 rounded-lg flex items-center justify-center ${getTypeColor(lesson.type)}`}>
+                              {getTypeIcon(lesson.type)}
+                            </div>
+                            <div>
+                              <h4 className="font-semibold">{lesson.title}</h4>
+                              <div className="flex items-center space-x-2 text-sm text-gray-600">
+                                <Clock className="h-3 w-3" />
+                                <span>{lesson.duration} min</span>
+                                <span>•</span>
+                                <Star className="h-3 w-3 text-yellow-500" />
+                                <span>{lesson.xp} XP</span>
+                              </div>
+                            </div>
+                          </div>
+                          {lesson.completed ? (
+                            <CheckCircle className="h-6 w-6 text-green-500" />
+                          ) : lesson.locked && !canAccessAdvanced ? (
+                            <Badge variant="outline" className="text-xs">Locked</Badge>
+                          ) : (
+                            <Button size="sm" className="bg-rose-500 hover:bg-rose-600 text-white">
+                              <Play className="h-4 w-4 mr-2" />
+                              Start
+                            </Button>
+                          )}
                         </div>
-                        <span className="text-sm font-medium">{user.xp} XP</span>
-                      </div>
-                    ))}
-                  </div>
-                </Card>
+                        <Badge className={getTypeColor(lesson.type)}>
+                          {lesson.type.charAt(0).toUpperCase() + lesson.type.slice(1)}
+                        </Badge>
+                      </CardContent>
+                    </Card>
+                  </motion.div>
+                ))}
               </div>
             </div>
-          </TabsContent>
-        </Tabs>
+
+            {/* Cultural Context */}
+            <Card className="mb-8">
+              <CardContent className="p-6">
+                <h3 className="font-display text-xl font-bold text-dark-brown mb-4">
+                  Cultural Context: {currentLanguage.name}
+                </h3>
+                <div className="grid md:grid-cols-2 gap-6">
+                  <div>
+                    <h4 className="font-semibold mb-2">Did You Know?</h4>
+                    <p className="text-gray-600 text-sm">
+                      {currentLanguage.name === "Yoruba" && 
+                        "Yoruba is a tonal language with three basic tones: high, mid, and low. The meaning of words can change completely based on the tone used."
+                      }
+                      {currentLanguage.name === "Swahili" && 
+                        "Swahili, meaning 'coastal' in Arabic, is a Bantu language with significant Arabic influence due to centuries of trade along the East African coast."
+                      }
+                    </p>
+                  </div>
+                  <div>
+                    <h4 className="font-semibold mb-2">Cultural Proverb</h4>
+                    <p className="text-gray-600 text-sm italic">
+                      {currentLanguage.name === "Yoruba" && 
+                        "\"Bi a ba n gun igi, a o le ri oke.\" - When we climb a tree, we cannot see the top."
+                      }
+                      {currentLanguage.name === "Swahili" && 
+                        "\"Haraka haraka haina baraka.\" - Hurry hurry has no blessings."
+                      }
+                    </p>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* Daily Challenge */}
+            <Card>
+              <CardContent className="p-6">
+                <div className="flex items-center justify-between mb-4">
+                  <h3 className="font-display text-xl font-bold text-dark-brown">
+                    Daily Challenge
+                  </h3>
+                  <Badge className="bg-orange-100 text-orange-800">
+                    <Target className="h-3 w-3 mr-1" />
+                    +100 XP
+                  </Badge>
+                </div>
+                <p className="text-gray-600 mb-4">
+                  Complete today's challenge to earn bonus XP and maintain your streak!
+                </p>
+                <div className="bg-gradient-to-r from-rose-50 to-purple-50 p-4 rounded-lg mb-4">
+                  <h4 className="font-semibold mb-2">Translate this greeting:</h4>
+                  <p className="text-lg font-medium text-dark-brown">
+                    "Bawo ni?" (Yoruba)
+                  </p>
+                </div>
+                <Button className="bg-gradient-to-r from-rose-500 to-purple-500 text-white hover:from-rose-600 hover:to-purple-600">
+                  <Trophy className="h-4 w-4 mr-2" />
+                  Take Challenge
+                </Button>
+              </CardContent>
+            </Card>
+          </div>
+        </div>
       </div>
     </div>
   );
 }
-
-export default LanguageHub;

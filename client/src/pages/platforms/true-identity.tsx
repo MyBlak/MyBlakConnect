@@ -1,466 +1,509 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { motion } from "framer-motion";
 import { Link } from "wouter";
-import { motion, AnimatePresence } from "framer-motion";
-import { ArrowLeft, MapPin, Crown, Users, Star, ChevronRight, Play, BookOpen, ShoppingBag, Volume2 } from "lucide-react";
+import { 
+  Compass, 
+  Map,
+  Search,
+  MapPin,
+  Clock,
+  Star,
+  ArrowLeft,
+  Plus,
+  Users,
+  Heart,
+  Share,
+  BookOpen,
+  Camera,
+  Award,
+  Globe,
+  Flag,
+  TreePine
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Progress } from "@/components/ui/progress";
+import { useAuth } from "@/hooks/useAuth";
 
-const journeySteps = [
-  { id: 1, title: "Your Town", description: "Where your story begins", icon: "🏘️", active: true, completed: true },
-  { id: 2, title: "Local Government", description: "Regional connections", icon: "🏛️", active: true, completed: true },
-  { id: 3, title: "State", description: "Cultural heritage", icon: "🗺️", active: true, completed: false },
-  { id: 4, title: "Country", description: "National identity", icon: "🇳🇬", active: false, completed: false },
-  { id: 5, title: "Region", description: "Continental roots", icon: "🌍", active: false, completed: false }
+interface CulturalJourney {
+  id: string;
+  title: string;
+  description: string;
+  region: string;
+  tribe: string;
+  country: string;
+  completionPercentage: number;
+  discoveries: number;
+  connections: number;
+  lastActivity: string;
+  featured: boolean;
+}
+
+interface Discovery {
+  id: string;
+  title: string;
+  type: "ancestry" | "tradition" | "language" | "location" | "connection";
+  description: string;
+  region: string;
+  tribe: string;
+  confidence: number;
+  evidence: string[];
+  dateDiscovered: string;
+  verified: boolean;
+}
+
+interface Connection {
+  id: string;
+  name: string;
+  relationship: string;
+  tribe: string;
+  location: string;
+  sharedAncestry: string;
+  verified: boolean;
+  connectionStrength: number;
+}
+
+const sampleJourneys: CulturalJourney[] = [
+  {
+    id: "1",
+    title: "Yoruba Heritage Discovery",
+    description: "Exploring ancestral connections to the Yoruba people of Western Nigeria",
+    region: "West Africa",
+    tribe: "Yoruba",
+    country: "Nigeria",
+    completionPercentage: 73,
+    discoveries: 12,
+    connections: 8,
+    lastActivity: "2 days ago",
+    featured: true
+  },
+  {
+    id: "2", 
+    title: "Akan Cultural Journey",
+    description: "Tracing roots through Ghana's rich Akan cultural traditions",
+    region: "West Africa",
+    tribe: "Akan",
+    country: "Ghana",
+    completionPercentage: 45,
+    discoveries: 7,
+    connections: 3,
+    lastActivity: "1 week ago",
+    featured: false
+  }
 ];
 
-const townProfile = {
-  name: "Ilorin",
-  state: "Kwara State",
-  country: "Nigeria",
-  region: "West Africa",
-  population: "1.2M+",
-  founded: "1450s",
-  meaning: "Land of Warriors",
-  majorEthnic: ["Yoruba", "Hausa", "Fulani", "Nupe"],
-  languages: ["Yoruba", "Hausa", "Arabic", "English"],
-  traditions: ["Egungun Festival", "Durbar Festival", "Traditional Wrestling"],
-  notableFigures: [
-    { name: "Alimi Abdulsalami", role: "Founder of Modern Ilorin", period: "1450-1470" },
-    { name: "Emir Zubairu", role: "Traditional Ruler", period: "1995-Present" }
-  ],
-  kingdoms: [
-    { name: "Ilorin Emirate", period: "1824-Present", significance: "Islamic Kingdom established by Fulani conquest" }
-  ]
-};
-
-const recommendations = {
-  marketplace: [
-    { id: 1, title: "Traditional Aso Oke from Ilorin Weavers", price: "$45", image: "https://images.unsplash.com/photo-1578662996442-48f60103fc96?w=200&h=150&fit=crop" },
-    { id: 2, title: "Fulani Leather Crafts", price: "$32", image: "https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?w=200&h=150&fit=crop" }
-  ],
-  tv: [
-    { id: 1, title: "The Story of Ilorin Emirate", duration: "28:45", image: "https://images.unsplash.com/photo-1539650116574-75c0c6d73162?w=200&h=150&fit=crop" },
-    { id: 2, title: "Egungun Masquerade Festival", duration: "15:30", image: "https://images.unsplash.com/photo-1594736797933-d0c4d17a7215?w=200&h=150&fit=crop" }
-  ],
-  language: [
-    { id: 1, title: "Yoruba Basics for Ilorin Dialect", progress: 35, level: "Beginner" },
-    { id: 2, title: "Hausa Greetings & Market Terms", progress: 0, level: "Start Now" }
-  ],
-  research: [
-    { id: 1, title: "The Fulani Conquest of Ilorin", author: "Dr. Abubakar Imam", citations: 23 },
-    { id: 2, title: "Traditional Architecture of Kwara State", author: "Prof. Fatima Adamu", citations: 18 }
-  ]
-};
-
-function TrueIdentity() {
-  const [currentStep, setCurrentStep] = useState(1);
-  const [searchTown, setSearchTown] = useState("");
-  const [showResults, setShowResults] = useState(false);
-
-  const handleTownSearch = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (searchTown.toLowerCase() === "ilorin") {
-      setShowResults(true);
-    }
-  };
-
-  const nextStep = () => {
-    if (currentStep < journeySteps.length) {
-      setCurrentStep(currentStep + 1);
-    }
-  };
-
-  if (!showResults) {
-    return (
-      <div className="min-h-screen bg-gradient-to-br from-amber-50 via-orange-50 to-red-50 flex items-center justify-center">
-        <div className="max-w-2xl mx-auto px-4 text-center">
-          <Link href="/">
-            <Button variant="ghost" size="sm" className="text-burnt-orange hover:text-burnt-orange/80 mb-8">
-              <ArrowLeft className="w-4 h-4 mr-2" />
-              Back to MyBlak
-            </Button>
-          </Link>
-          
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="text-center"
-          >
-            <div className="text-6xl mb-6">🧭</div>
-            <h1 className="text-6xl font-bold mb-6 bg-gradient-to-r from-burnt-orange to-deep-gold bg-clip-text text-transparent">
-              Discover Your True Identity
-            </h1>
-            <p className="text-xl text-gray-600 mb-12 max-w-3xl">
-              Enter your town or village of origin and embark on a personalized journey through your cultural heritage, 
-              ancestral connections, and the rich history that shaped your identity.
-            </p>
-            
-            <Card className="p-8 bg-white/80 backdrop-blur-sm border-2 border-burnt-orange/20">
-              <h2 className="text-2xl font-bold mb-6">Where Does Your Story Begin?</h2>
-              <form onSubmit={handleTownSearch} className="space-y-4">
-                <div className="relative">
-                  <MapPin className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" />
-                  <Input
-                    value={searchTown}
-                    onChange={(e) => setSearchTown(e.target.value)}
-                    placeholder="Enter your town, village, or city of origin..."
-                    className="pl-12 h-14 text-lg"
-                  />
-                </div>
-                <Button 
-                  type="submit" 
-                  size="lg" 
-                  className="w-full bg-burnt-orange hover:bg-burnt-orange/90 text-white h-14 text-lg"
-                >
-                  Begin My Journey
-                </Button>
-              </form>
-              
-              <div className="mt-8 text-sm text-gray-600">
-                <p className="mb-2">Popular searches:</p>
-                <div className="flex flex-wrap gap-2">
-                  {["Lagos", "Accra", "Nairobi", "Dakar", "Cape Town", "Addis Ababa"].map((city) => (
-                    <Button
-                      key={city}
-                      variant="outline"
-                      size="sm"
-                      onClick={() => { setSearchTown(city); setShowResults(true); }}
-                      className="text-xs"
-                    >
-                      {city}
-                    </Button>
-                  ))}
-                </div>
-              </div>
-            </Card>
-            
-            <div className="mt-12 grid grid-cols-1 md:grid-cols-3 gap-6 text-center">
-              <div className="p-6">
-                <div className="text-3xl mb-3">🏛️</div>
-                <h3 className="font-semibold mb-2">Historical Depth</h3>
-                <p className="text-sm text-gray-600">Explore kingdoms, empires, and ancient civilizations connected to your origin</p>
-              </div>
-              <div className="p-6">
-                <div className="text-3xl mb-3">👥</div>
-                <h3 className="font-semibold mb-2">Cultural Connections</h3>
-                <p className="text-sm text-gray-600">Discover ethnic groups, languages, and traditions that shape your heritage</p>
-              </div>
-              <div className="p-6">
-                <div className="text-3xl mb-3">🌍</div>
-                <h3 className="font-semibold mb-2">Modern Relevance</h3>
-                <p className="text-sm text-gray-600">Connect with contemporary culture, language learning, and community</p>
-              </div>
-            </div>
-          </motion.div>
-        </div>
-      </div>
-    );
+const recentDiscoveries: Discovery[] = [
+  {
+    id: "1",
+    title: "Ancestral Village Connection",
+    type: "location",
+    description: "DNA markers suggest strong ancestral ties to the village of Ife in Osun State",
+    region: "West Africa", 
+    tribe: "Yoruba",
+    confidence: 87,
+    evidence: ["DNA Analysis", "Oral History", "Cultural Practices"],
+    dateDiscovered: "2024-01-15",
+    verified: true
+  },
+  {
+    id: "2",
+    title: "Traditional Naming Pattern",
+    type: "tradition",
+    description: "Family naming conventions match traditional Yoruba naming practices",
+    region: "West Africa",
+    tribe: "Yoruba", 
+    confidence: 94,
+    evidence: ["Family Records", "Cultural Analysis"],
+    dateDiscovered: "2024-01-12",
+    verified: true
   }
+];
+
+const potentialConnections: Connection[] = [
+  {
+    id: "1",
+    name: "Adunni Olatunji",
+    relationship: "Potential 4th cousin",
+    tribe: "Yoruba",
+    location: "Lagos, Nigeria",
+    sharedAncestry: "Ogundimu lineage from Ife",
+    verified: false,
+    connectionStrength: 78
+  },
+  {
+    id: "2",
+    name: "Marcus Thompson",
+    relationship: "Potential distant relative",
+    tribe: "Yoruba",
+    location: "Atlanta, USA",
+    sharedAncestry: "Shared ancestral markers",
+    verified: true,
+    connectionStrength: 65
+  }
+];
+
+export default function TrueIdentity() {
+  const { user, isAuthenticated, hasTier } = useAuth();
+  const [activeJourney, setActiveJourney] = useState<CulturalJourney>(sampleJourneys[0]);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [selectedRegion, setSelectedRegion] = useState<string>("all");
+
+  const canAccessDNA = hasTier("premium");
+  const canAccessConnections = hasTier("basic");
+  const canAccessAdvanced = hasTier("legacy");
+
+  const getTypeIcon = (type: string) => {
+    switch (type) {
+      case "ancestry": return <TreePine className="h-4 w-4" />;
+      case "tradition": return <Flag className="h-4 w-4" />;
+      case "language": return <Globe className="h-4 w-4" />;
+      case "location": return <MapPin className="h-4 w-4" />;
+      case "connection": return <Users className="h-4 w-4" />;
+      default: return <Compass className="h-4 w-4" />;
+    }
+  };
+
+  const getTypeColor = (type: string) => {
+    switch (type) {
+      case "ancestry": return "bg-green-100 text-green-800";
+      case "tradition": return "bg-purple-100 text-purple-800";
+      case "language": return "bg-blue-100 text-blue-800";
+      case "location": return "bg-orange-100 text-orange-800";
+      case "connection": return "bg-pink-100 text-pink-800";
+      default: return "bg-gray-100 text-gray-800";
+    }
+  };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-amber-50 via-orange-50 to-red-50">
+    <div className="min-h-screen bg-gradient-to-br from-emerald-50 via-white to-teal-50">
       {/* Header */}
-      <header className="bg-white/90 backdrop-blur-md border-b border-gray-200 sticky top-0 z-50">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between h-16">
+      <div className="bg-white border-b sticky top-0 z-40">
+        <div className="container mx-auto px-4 py-4">
+          <div className="flex items-center justify-between mb-4">
             <div className="flex items-center space-x-4">
               <Link href="/">
-                <Button variant="ghost" size="sm" className="text-burnt-orange hover:text-burnt-orange/80">
-                  <ArrowLeft className="w-4 h-4 mr-2" />
+                <Button variant="ghost" size="sm">
+                  <ArrowLeft className="h-4 w-4 mr-2" />
                   Back to MyBlak
                 </Button>
               </Link>
-              <div className="text-2xl font-bold text-burnt-orange">True Identity</div>
+              <h1 className="font-display text-3xl font-bold text-dark-brown">
+                True Identity
+              </h1>
             </div>
-            
-            <div className="flex items-center space-x-4">
-              <Button 
-                variant="outline" 
-                size="sm"
-                onClick={() => setShowResults(false)}
-              >
-                🔍 Search New Location
-              </Button>
-            </div>
-          </div>
-        </div>
-      </header>
-
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        {/* Journey Progress */}
-        <div className="mb-12">
-          <h1 className="text-4xl font-bold text-center mb-8">Your Cultural Journey</h1>
-          <div className="flex justify-center">
-            <div className="flex items-center space-x-4 bg-white p-6 rounded-2xl shadow-lg">
-              {journeySteps.map((step, index) => (
-                <div key={step.id} className="flex items-center">
-                  <motion.div
-                    whileHover={{ scale: 1.1 }}
-                    onClick={() => step.active && setCurrentStep(step.id)}
-                    className={`flex flex-col items-center cursor-pointer ${
-                      currentStep === step.id ? 'scale-110' : ''
-                    }`}
-                  >
-                    <div className={`w-16 h-16 rounded-full flex items-center justify-center text-2xl transition-all ${
-                      step.completed 
-                        ? 'bg-green-100 border-2 border-green-500' 
-                        : step.active 
-                          ? 'bg-burnt-orange text-white' 
-                          : 'bg-gray-100 text-gray-400'
-                    }`}>
-                      {step.completed ? '✓' : step.icon}
-                    </div>
-                    <div className={`mt-2 text-center ${currentStep === step.id ? 'font-bold text-burnt-orange' : 'text-gray-600'}`}>
-                      <div className="text-sm font-medium">{step.title}</div>
-                      <div className="text-xs">{step.description}</div>
-                    </div>
-                  </motion.div>
-                  {index < journeySteps.length - 1 && (
-                    <ChevronRight className={`w-6 h-6 mx-2 ${step.active ? 'text-burnt-orange' : 'text-gray-300'}`} />
-                  )}
+            <div className="flex items-center space-x-2">
+              {!isAuthenticated ? (
+                <Link href="/auth">
+                  <Button className="bg-emerald-600 text-white hover:bg-emerald-700">
+                    Begin Your Journey
+                  </Button>
+                </Link>
+              ) : (
+                <div className="flex items-center space-x-2">
+                  <Badge className="bg-emerald-600">
+                    {user?.tier === 'free' ? 'Basic Discovery' : 
+                     user?.tier === 'basic' ? 'Family Connections' :
+                     user?.tier === 'premium' ? 'DNA Analysis' : 'Full Heritage'}
+                  </Badge>
+                  <Button variant="outline">
+                    <Plus className="h-4 w-4 mr-2" />
+                    Add Discovery
+                  </Button>
                 </div>
-              ))}
+              )}
+            </div>
+          </div>
+
+          {/* Search */}
+          <div className="flex flex-col md:flex-row gap-4">
+            <div className="flex-1">
+              <div className="relative">
+                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
+                <Input
+                  placeholder="Search tribes, regions, cultural practices..."
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  className="pl-10"
+                />
+              </div>
+            </div>
+            <div className="flex gap-2">
+              <Select value={selectedRegion} onValueChange={setSelectedRegion}>
+                <SelectTrigger className="w-[150px]">
+                  <SelectValue placeholder="All Regions" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All Regions</SelectItem>
+                  <SelectItem value="West Africa">West Africa</SelectItem>
+                  <SelectItem value="East Africa">East Africa</SelectItem>
+                  <SelectItem value="Central Africa">Central Africa</SelectItem>
+                  <SelectItem value="Southern Africa">Southern Africa</SelectItem>
+                  <SelectItem value="North Africa">North Africa</SelectItem>
+                </SelectContent>
+              </Select>
             </div>
           </div>
         </div>
+      </div>
 
-        <AnimatePresence mode="wait">
-          <motion.div
-            key={currentStep}
-            initial={{ opacity: 0, x: 50 }}
-            animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: -50 }}
-            transition={{ duration: 0.3 }}
-          >
-            {currentStep === 1 && (
-              <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-                {/* Main Profile */}
-                <div className="lg:col-span-2">
-                  <Card className="p-8 bg-white shadow-xl">
-                    <div className="text-center mb-8">
-                      <div className="text-6xl mb-4">🏘️</div>
-                      <h2 className="text-4xl font-bold text-burnt-orange mb-2">{townProfile.name}</h2>
-                      <p className="text-xl text-gray-600">{townProfile.meaning}</p>
-                      <div className="flex justify-center space-x-4 mt-4">
-                        <Badge variant="secondary">{townProfile.state}</Badge>
-                        <Badge variant="secondary">{townProfile.country}</Badge>
-                        <Badge variant="secondary">{townProfile.region}</Badge>
+      <div className="container mx-auto px-4 py-8">
+        <div className="grid lg:grid-cols-4 gap-8">
+          {/* Sidebar */}
+          <div className="lg:col-span-1">
+            <div className="space-y-6">
+              {/* Active Journey */}
+              <Card>
+                <CardContent className="p-6">
+                  <h3 className="font-display text-xl font-bold text-dark-brown mb-4">
+                    Active Journey
+                  </h3>
+                  <div className="space-y-4">
+                    <div>
+                      <h4 className="font-semibold text-emerald-700">{activeJourney.title}</h4>
+                      <p className="text-sm text-gray-600 mt-1">{activeJourney.description}</p>
+                    </div>
+                    <div className="space-y-2">
+                      <div className="flex justify-between text-sm">
+                        <span>Progress</span>
+                        <span className="font-medium">{activeJourney.completionPercentage}%</span>
+                      </div>
+                      <Progress value={activeJourney.completionPercentage} className="h-3" />
+                    </div>
+                    <div className="grid grid-cols-2 gap-4 text-center">
+                      <div>
+                        <div className="text-lg font-bold text-emerald-600">{activeJourney.discoveries}</div>
+                        <div className="text-xs text-gray-600">Discoveries</div>
+                      </div>
+                      <div>
+                        <div className="text-lg font-bold text-emerald-600">{activeJourney.connections}</div>
+                        <div className="text-xs text-gray-600">Connections</div>
                       </div>
                     </div>
+                  </div>
+                </CardContent>
+              </Card>
 
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
-                      <div className="space-y-4">
-                        <div>
-                          <h3 className="font-semibold text-gray-800 mb-2">Quick Facts</h3>
-                          <div className="space-y-2 text-sm">
-                            <div className="flex justify-between">
-                              <span>Population:</span>
-                              <span className="font-medium">{townProfile.population}</span>
+              {/* Journey Selection */}
+              <Card>
+                <CardContent className="p-6">
+                  <h3 className="font-display text-xl font-bold text-dark-brown mb-4">
+                    Your Journeys
+                  </h3>
+                  <div className="space-y-3">
+                    {sampleJourneys.map(journey => (
+                      <button
+                        key={journey.id}
+                        onClick={() => setActiveJourney(journey)}
+                        className={`w-full text-left p-3 rounded-lg transition-colors border ${
+                          activeJourney.id === journey.id 
+                            ? "border-emerald-500 bg-emerald-50" 
+                            : "border-gray-200 hover:border-emerald-200 hover:bg-emerald-50"
+                        }`}
+                      >
+                        <div className="flex items-center justify-between mb-2">
+                          <span className="font-semibold text-sm">{journey.tribe}</span>
+                          {journey.featured && (
+                            <Badge className="bg-yellow-100 text-yellow-800 text-xs">Featured</Badge>
+                          )}
+                        </div>
+                        <div className="text-xs text-gray-600 mb-2">{journey.region}</div>
+                        <Progress value={journey.completionPercentage} className="h-2" />
+                      </button>
+                    ))}
+                  </div>
+                  <Button className="w-full mt-4 bg-emerald-600 hover:bg-emerald-700 text-white">
+                    <Plus className="h-4 w-4 mr-2" />
+                    Start New Journey
+                  </Button>
+                </CardContent>
+              </Card>
+
+              {/* Access Levels */}
+              {!canAccessDNA && (
+                <Card className="border-emerald-600">
+                  <CardContent className="p-6">
+                    <h4 className="font-bold text-dark-brown mb-2">Unlock DNA Analysis</h4>
+                    <div className="space-y-2 text-sm text-gray-600 mb-4">
+                      <div>• Advanced ancestry tracking</div>
+                      <div>• Genetic heritage mapping</div>
+                      <div>• Scientific verification</div>
+                      <div>• Regional specificity</div>
+                    </div>
+                    <Button className="w-full bg-emerald-600 text-white hover:bg-emerald-700">
+                      Upgrade to Premium
+                    </Button>
+                  </CardContent>
+                </Card>
+              )}
+            </div>
+          </div>
+
+          {/* Main Content */}
+          <div className="lg:col-span-3">
+            {/* Recent Discoveries */}
+            <div className="mb-8">
+              <h3 className="font-display text-2xl font-bold text-dark-brown mb-6">
+                Recent Discoveries
+              </h3>
+              <div className="grid md:grid-cols-2 gap-4">
+                {recentDiscoveries.map((discovery, index) => (
+                  <motion.div
+                    key={discovery.id}
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.4, delay: index * 0.1 }}
+                  >
+                    <Card className="hover:shadow-lg transition-shadow">
+                      <CardContent className="p-6">
+                        <div className="flex items-center justify-between mb-4">
+                          <div className="flex items-center space-x-3">
+                            <div className={`w-10 h-10 rounded-lg flex items-center justify-center ${getTypeColor(discovery.type)}`}>
+                              {getTypeIcon(discovery.type)}
                             </div>
-                            <div className="flex justify-between">
-                              <span>Founded:</span>
-                              <span className="font-medium">{townProfile.founded}</span>
-                            </div>
-                            <div className="flex justify-between">
-                              <span>Major Ethnic Groups:</span>
-                              <span className="font-medium">{townProfile.majorEthnic.slice(0, 2).join(', ')}</span>
+                            <div>
+                              <h4 className="font-semibold">{discovery.title}</h4>
+                              <div className="flex items-center space-x-2 text-sm text-gray-600">
+                                <span>{discovery.tribe}</span>
+                                <span>•</span>
+                                <span>{discovery.confidence}% confidence</span>
+                              </div>
                             </div>
                           </div>
+                          {discovery.verified && (
+                            <Award className="h-5 w-5 text-green-500" />
+                          )}
                         </div>
-
-                        <div>
-                          <h3 className="font-semibold text-gray-800 mb-2">Languages</h3>
-                          <div className="flex flex-wrap gap-2">
-                            {townProfile.languages.map((lang) => (
-                              <Badge key={lang} variant="outline" className="text-xs">
-                                {lang}
+                        <p className="text-gray-600 mb-4">{discovery.description}</p>
+                        <div className="space-y-2">
+                          <div className="flex flex-wrap gap-1">
+                            {discovery.evidence.map(evidence => (
+                              <Badge key={evidence} variant="outline" className="text-xs">
+                                {evidence}
                               </Badge>
                             ))}
                           </div>
-                        </div>
-                      </div>
-
-                      <div className="space-y-4">
-                        <div>
-                          <h3 className="font-semibold text-gray-800 mb-2">Cultural Traditions</h3>
-                          <div className="space-y-2">
-                            {townProfile.traditions.map((tradition, index) => (
-                              <div key={index} className="flex items-center space-x-2 text-sm">
-                                <div className="w-2 h-2 bg-burnt-orange rounded-full"></div>
-                                <span>{tradition}</span>
-                              </div>
-                            ))}
+                          <div className="flex justify-between items-center text-sm text-gray-500">
+                            <span>Discovered {discovery.dateDiscovered}</span>
+                            <Badge className={getTypeColor(discovery.type)}>
+                              {discovery.type}
+                            </Badge>
                           </div>
                         </div>
-
-                        <div>
-                          <h3 className="font-semibold text-gray-800 mb-2">Historical Significance</h3>
-                          <div className="space-y-2">
-                            {townProfile.kingdoms.map((kingdom, index) => (
-                              <div key={index} className="text-sm">
-                                <div className="font-medium">{kingdom.name}</div>
-                                <div className="text-gray-600">{kingdom.period}</div>
-                              </div>
-                            ))}
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="border-t pt-6">
-                      <h3 className="font-semibold text-gray-800 mb-4">Notable Figures</h3>
-                      <div className="space-y-3">
-                        {townProfile.notableFigures.map((figure, index) => (
-                          <div key={index} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
-                            <div>
-                              <div className="font-medium">{figure.name}</div>
-                              <div className="text-sm text-gray-600">{figure.role}</div>
-                            </div>
-                            <div className="text-sm text-gray-500">{figure.period}</div>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-
-                    <div className="mt-8 text-center">
-                      <Button 
-                        onClick={nextStep}
-                        size="lg" 
-                        className="bg-burnt-orange hover:bg-burnt-orange/90 text-white"
-                      >
-                        Explore Regional Heritage
-                        <ChevronRight className="w-5 h-5 ml-2" />
-                      </Button>
-                    </div>
-                  </Card>
-                </div>
-
-                {/* Recommendations Sidebar */}
-                <div className="space-y-6">
-                  <Card className="p-6">
-                    <h3 className="font-bold text-lg mb-4 flex items-center">
-                      <ShoppingBag className="w-5 h-5 mr-2 text-burnt-orange" />
-                      Marketplace
-                    </h3>
-                    <div className="space-y-3">
-                      {recommendations.marketplace.map((item) => (
-                        <div key={item.id} className="flex space-x-3">
-                          <img src={item.image} alt={item.title} className="w-16 h-12 object-cover rounded" />
-                          <div className="flex-1">
-                            <div className="font-medium text-sm line-clamp-2">{item.title}</div>
-                            <div className="text-burnt-orange font-semibold">{item.price}</div>
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                    <Link href="/marketplace">
-                      <Button variant="outline" size="sm" className="w-full mt-4">
-                        View All from Ilorin
-                      </Button>
-                    </Link>
-                  </Card>
-
-                  <Card className="p-6">
-                    <h3 className="font-bold text-lg mb-4 flex items-center">
-                      <Play className="w-5 h-5 mr-2 text-burnt-orange" />
-                      MyBlak TV
-                    </h3>
-                    <div className="space-y-3">
-                      {recommendations.tv.map((video) => (
-                        <div key={video.id} className="flex space-x-3">
-                          <img src={video.image} alt={video.title} className="w-16 h-12 object-cover rounded" />
-                          <div className="flex-1">
-                            <div className="font-medium text-sm line-clamp-2">{video.title}</div>
-                            <div className="text-gray-600 text-xs">{video.duration}</div>
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                    <Link href="/tv">
-                      <Button variant="outline" size="sm" className="w-full mt-4">
-                        Watch Ilorin Stories
-                      </Button>
-                    </Link>
-                  </Card>
-
-                  <Card className="p-6">
-                    <h3 className="font-bold text-lg mb-4 flex items-center">
-                      <Volume2 className="w-5 h-5 mr-2 text-burnt-orange" />
-                      Language Hub
-                    </h3>
-                    <div className="space-y-3">
-                      {recommendations.language.map((course) => (
-                        <div key={course.id} className="space-y-2">
-                          <div className="flex justify-between items-start">
-                            <div className="font-medium text-sm">{course.title}</div>
-                            <Badge variant="secondary" className="text-xs">{course.level}</Badge>
-                          </div>
-                          {course.progress > 0 && (
-                            <Progress value={course.progress} className="h-2" />
-                          )}
-                        </div>
-                      ))}
-                    </div>
-                    <Link href="/language-hub">
-                      <Button variant="outline" size="sm" className="w-full mt-4">
-                        Learn Local Languages
-                      </Button>
-                    </Link>
-                  </Card>
-
-                  <Card className="p-6">
-                    <h3 className="font-bold text-lg mb-4 flex items-center">
-                      <BookOpen className="w-5 h-5 mr-2 text-burnt-orange" />
-                      Research
-                    </h3>
-                    <div className="space-y-3">
-                      {recommendations.research.map((article) => (
-                        <div key={article.id} className="space-y-1">
-                          <div className="font-medium text-sm line-clamp-2">{article.title}</div>
-                          <div className="text-xs text-gray-600">
-                            by {article.author} • {article.citations} citations
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                    <Link href="/research">
-                      <Button variant="outline" size="sm" className="w-full mt-4">
-                        Read More Research
-                      </Button>
-                    </Link>
-                  </Card>
-                </div>
+                      </CardContent>
+                    </Card>
+                  </motion.div>
+                ))}
               </div>
-            )}
-          </motion.div>
-        </AnimatePresence>
-
-        {/* Sharing Section */}
-        <div className="mt-12 text-center">
-          <Card className="p-8 bg-gradient-to-r from-burnt-orange/10 to-deep-gold/10">
-            <h3 className="text-2xl font-bold mb-4">Share Your Cultural Journey</h3>
-            <p className="text-gray-600 mb-6">
-              Create a personalized identity card to share your heritage story with friends and family
-            </p>
-            <div className="flex justify-center space-x-4">
-              <Button variant="outline">
-                📱 Create Identity Card
-              </Button>
-              <Button variant="outline">
-                📧 Email Journey
-              </Button>
-              <Button variant="outline">
-                🌐 Share on Social
-              </Button>
             </div>
-          </Card>
+
+            {/* Potential Connections */}
+            <div className="mb-8">
+              <h3 className="font-display text-2xl font-bold text-dark-brown mb-6">
+                Potential Family Connections
+              </h3>
+              {!canAccessConnections ? (
+                <Card className="border-dashed border-2 border-emerald-300">
+                  <CardContent className="p-8 text-center">
+                    <Users className="h-12 w-12 text-emerald-400 mx-auto mb-4" />
+                    <h4 className="font-bold text-dark-brown mb-2">Unlock Family Connections</h4>
+                    <p className="text-gray-600 mb-4">
+                      Discover potential relatives and build your family tree with verified connections.
+                    </p>
+                    <Button className="bg-emerald-600 hover:bg-emerald-700 text-white">
+                      Upgrade to Basic
+                    </Button>
+                  </CardContent>
+                </Card>
+              ) : (
+                <div className="space-y-4">
+                  {potentialConnections.map((connection, index) => (
+                    <motion.div
+                      key={connection.id}
+                      initial={{ opacity: 0, x: -20 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      transition={{ duration: 0.4, delay: index * 0.1 }}
+                    >
+                      <Card className="hover:shadow-lg transition-shadow">
+                        <CardContent className="p-6">
+                          <div className="grid md:grid-cols-4 gap-4">
+                            <div className="md:col-span-2">
+                              <div className="flex items-center space-x-3 mb-2">
+                                <div className="w-10 h-10 bg-emerald-100 rounded-full flex items-center justify-center">
+                                  <Users className="h-5 w-5 text-emerald-600" />
+                                </div>
+                                <div>
+                                  <h4 className="font-semibold">{connection.name}</h4>
+                                  <p className="text-sm text-gray-600">{connection.relationship}</p>
+                                </div>
+                                {connection.verified && (
+                                  <Award className="h-5 w-5 text-green-500" />
+                                )}
+                              </div>
+                              <p className="text-sm text-gray-600 mb-2">{connection.sharedAncestry}</p>
+                              <div className="flex items-center text-sm text-gray-500">
+                                <MapPin className="h-3 w-3 mr-1" />
+                                <span>{connection.location}</span>
+                              </div>
+                            </div>
+                            <div className="md:col-span-1">
+                              <div className="text-center">
+                                <div className="text-lg font-bold text-emerald-600">
+                                  {connection.connectionStrength}%
+                                </div>
+                                <div className="text-xs text-gray-600">Match</div>
+                                <Progress value={connection.connectionStrength} className="h-2 mt-2" />
+                              </div>
+                            </div>
+                            <div className="md:col-span-1 flex flex-col gap-2">
+                              <Button size="sm" className="bg-emerald-600 hover:bg-emerald-700 text-white">
+                                Connect
+                              </Button>
+                              <Button size="sm" variant="outline">
+                                <Share className="h-4 w-4" />
+                              </Button>
+                            </div>
+                          </div>
+                        </CardContent>
+                      </Card>
+                    </motion.div>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            {/* Cultural Map */}
+            <Card>
+              <CardContent className="p-6">
+                <h3 className="font-display text-xl font-bold text-dark-brown mb-4">
+                  Your Cultural Heritage Map
+                </h3>
+                <div className="aspect-video bg-gradient-to-br from-emerald-100 to-teal-100 rounded-lg flex items-center justify-center relative">
+                  <Map className="h-16 w-16 text-emerald-600/40" />
+                  <div className="absolute inset-0 flex items-center justify-center">
+                    <div className="text-center">
+                      <h4 className="font-semibold text-dark-brown mb-2">Interactive Heritage Map</h4>
+                      <p className="text-sm text-gray-600 mb-4">
+                        Explore your ancestral regions and cultural connections
+                      </p>
+                      {!canAccessAdvanced ? (
+                        <Badge variant="outline">Available with Legacy+ subscription</Badge>
+                      ) : (
+                        <Button className="bg-emerald-600 hover:bg-emerald-700 text-white">
+                          <Compass className="h-4 w-4 mr-2" />
+                          Explore Map
+                        </Button>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          </div>
         </div>
       </div>
     </div>
   );
 }
-
-export default TrueIdentity;

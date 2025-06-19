@@ -1,359 +1,503 @@
-import { useState } from "react";
-import { Link } from "wouter";
+import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
-import { Search, ArrowLeft, User, Calendar, MapPin, Bookmark, Download } from "lucide-react";
+import { Link } from "wouter";
+import { 
+  BookOpen, 
+  Search,
+  Filter,
+  Clock,
+  User,
+  MapPin,
+  Calendar,
+  Download,
+  Bookmark,
+  ArrowLeft,
+  FileText,
+  Award,
+  Eye,
+  Share
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Card, CardContent, CardHeader } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { useAuth } from "@/hooks/useAuth";
 
-const categories = [
-  { id: "regions", name: "Regions", icon: "🌍", count: 54 },
-  { id: "ethnic-groups", name: "Ethnic Groups", icon: "👥", count: 142 },
-  { id: "time-periods", name: "Time Periods", icon: "⏰", count: 28 },
-  { id: "kingdoms", name: "Kingdoms", icon: "👑", count: 67 },
-  { id: "migration-paths", name: "Migration Paths", icon: "🗺️", count: 23 },
-  { id: "rituals", name: "Rituals & Ceremonies", icon: "🎭", count: 89 }
+interface Article {
+  id: string;
+  title: string;
+  excerpt: string;
+  content: string;
+  author: {
+    name: string;
+    credentials: string;
+    institution: string;
+  };
+  category: string;
+  region: string;
+  tribe: string;
+  timePeriod: string;
+  readTime: number;
+  publishDate: string;
+  views: number;
+  verified: boolean;
+  downloadable: boolean;
+  citations: number;
+}
+
+interface Category {
+  id: string;
+  name: string;
+  icon: string;
+  count: number;
+  description: string;
+}
+
+const categories: Category[] = [
+  { id: "kingdoms", name: "Kingdoms & Monarchies", icon: "👑", count: 89, description: "African royal histories and governance systems" },
+  { id: "migration", name: "Migration Patterns", icon: "🗺️", count: 67, description: "Historical movements of African peoples" },
+  { id: "oral-traditions", name: "Oral Traditions", icon: "📜", count: 134, description: "Spoken histories and cultural narratives" },
+  { id: "festivals", name: "Festivals & Rituals", icon: "🎭", count: 98, description: "Cultural celebrations and ceremonial practices" },
+  { id: "languages", name: "Languages & Linguistics", icon: "🗣️", count: 76, description: "African language families and evolution" },
+  { id: "archaeology", name: "Archaeological Discoveries", icon: "🏺", count: 45, description: "Ancient African civilizations and artifacts" }
 ];
 
-const timePeriods = ["All Periods", "Ancient (Before 500 CE)", "Medieval (500-1500 CE)", "Colonial (1500-1960)", "Modern (1960-Present)"];
-const regions = ["All Regions", "West Africa", "East Africa", "Central Africa", "Southern Africa", "North Africa"];
-
-const researchEntries = [
+const featuredArticles: Article[] = [
   {
-    id: 1,
-    title: "The Kingdom of Kush: Black Pharaohs of Sudan",
-    excerpt: "The Kushites ruled over Egypt as the 25th Dynasty, known as the Black Pharaohs, from approximately 744 to 656 BCE...",
-    category: "Kingdoms",
-    region: "East Africa",
-    timePeriod: "Ancient (Before 500 CE)",
-    author: "Dr. Amara Okafor",
-    institution: "University of Lagos",
+    id: "1",
+    title: "The Kingdom of Kush: Africa's Forgotten Superpower",
+    excerpt: "Exploring the magnificent civilization that ruled over Egypt and controlled trade routes between Africa and the Mediterranean for over a millennium.",
+    content: "Full article content would be here...",
+    author: {
+      name: "Dr. Amina Hassan",
+      credentials: "PhD in African History",
+      institution: "University of Khartoum"
+    },
+    category: "kingdoms",
+    region: "North Africa",
+    tribe: "Nubian",
+    timePeriod: "800 BCE - 350 CE",
+    readTime: 12,
     publishDate: "2024-01-15",
-    readTime: "12 min",
-    citations: 23,
-    bookmarks: 156,
+    views: 15643,
     verified: true,
-    image: "https://images.unsplash.com/photo-1539650116574-75c0c6d73162?w=400&h=300&fit=crop"
+    downloadable: true,
+    citations: 34
   },
   {
-    id: 2,
-    title: "The Bantu Migrations: Shaping African Demographics",
-    excerpt: "The Bantu expansion was a series of migrations of the original Proto-Bantu-speaking group, which spread from an original nucleus around Cameroon...",
-    category: "Migration Paths",
-    region: "Central Africa",
-    timePeriod: "Ancient (Before 500 CE)",
-    author: "Prof. Kwame Asante",
-    institution: "Ghana Institute of Social Sciences",
-    publishDate: "2024-02-03",
-    readTime: "18 min",
-    citations: 45,
-    bookmarks: 203,
+    id: "2",
+    title: "Bantu Migration: The Great Movement That Shaped Africa",
+    excerpt: "A comprehensive analysis of the Bantu expansion and its profound impact on African demographics, languages, and cultures across the continent.",
+    content: "Full article content would be here...",
+    author: {
+      name: "Prof. Joseph Mbeki",
+      credentials: "Professor of Anthropology",
+      institution: "University of Cape Town"
+    },
+    category: "migration",
+    region: "Sub-Saharan Africa",
+    tribe: "Bantu",
+    timePeriod: "1000 BCE - 1700 CE",
+    readTime: 18,
+    publishDate: "2024-01-10",
+    views: 23891,
     verified: true,
-    image: "https://images.unsplash.com/photo-1516026672322-bc52d61a55d5?w=400&h=300&fit=crop"
+    downloadable: false,
+    citations: 67
   },
   {
-    id: 3,
-    title: "Yoruba Cosmology and Religious Practices",
-    excerpt: "The Yoruba religious system encompasses a complex pantheon of orishas, each governing different aspects of life and nature...",
-    category: "Rituals & Ceremonies",
+    id: "3",
+    title: "Oral Traditions of the Griot: Keepers of West African History",
+    excerpt: "Examining the role of griots as living libraries who preserve centuries of history, genealogy, and cultural knowledge through song and storytelling.",
+    content: "Full article content would be here...",
+    author: {
+      name: "Dr. Fatou Diallo",
+      credentials: "PhD in Cultural Studies",
+      institution: "Université Cheikh Anta Diop"
+    },
+    category: "oral-traditions",
     region: "West Africa",
-    timePeriod: "All Periods",
-    author: "Dr. Folake Adebayo",
-    institution: "University of Ibadan",
-    publishDate: "2024-01-28",
-    readTime: "15 min",
-    citations: 34,
-    bookmarks: 178,
+    tribe: "Mandinka",
+    timePeriod: "Medieval - Present",
+    readTime: 8,
+    publishDate: "2024-01-08",
+    views: 9876,
     verified: true,
-    image: "https://images.unsplash.com/photo-1578662996442-48f60103fc96?w=400&h=300&fit=crop"
-  },
-  {
-    id: 4,
-    title: "The Dogon People: Astronomical Knowledge and Traditions",
-    excerpt: "The Dogon people of Mali possess sophisticated astronomical knowledge, including detailed understanding of the Sirius star system...",
-    category: "Ethnic Groups",
-    region: "West Africa",
-    timePeriod: "Medieval (500-1500 CE)",
-    author: "Dr. Marcel Griaule",
-    institution: "Sorbonne University",
-    publishDate: "2024-02-10",
-    readTime: "20 min",
-    citations: 67,
-    bookmarks: 289,
-    verified: true,
-    image: "https://images.unsplash.com/photo-1547036967-23d11aacaee0?w=400&h=300&fit=crop"
-  },
-  {
-    id: 5,
-    title: "Great Zimbabwe: African Medieval Architecture",
-    excerpt: "Great Zimbabwe represents the pinnacle of indigenous African architecture, featuring massive stone structures built without mortar...",
-    category: "Kingdoms",
-    region: "Southern Africa",
-    timePeriod: "Medieval (500-1500 CE)",
-    author: "Dr. Chipo Manjengwa",
-    institution: "University of Zimbabwe",
-    publishDate: "2024-01-20",
-    readTime: "14 min",
-    citations: 28,
-    bookmarks: 145,
-    verified: true,
-    image: "https://images.unsplash.com/photo-1594736797933-d0c4d17a7215?w=400&h=300&fit=crop"
-  },
-  {
-    id: 6,
-    title: "Ancient Nok Civilization: Terracotta Art and Iron Working",
-    excerpt: "The Nok culture flourished in northern and central Nigeria between 1500 BCE and 500 CE, known for sophisticated terracotta sculptures...",
-    category: "Regions",
-    region: "West Africa",
-    timePeriod: "Ancient (Before 500 CE)",
-    author: "Prof. Akinwumi Ogundiran",
-    institution: "Brown University",
-    publishDate: "2024-02-15",
-    readTime: "16 min",
-    citations: 52,
-    bookmarks: 234,
-    verified: true,
-    image: "https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?w=400&h=300&fit=crop"
+    downloadable: true,
+    citations: 23
   }
 ];
 
-function ResearchPortal() {
-  const [selectedCategory, setSelectedCategory] = useState("all");
-  const [selectedRegion, setSelectedRegion] = useState("All Regions");
-  const [selectedPeriod, setSelectedPeriod] = useState("All Periods");
+export default function ResearchPortal() {
+  const { user, isAuthenticated, hasTier } = useAuth();
+  const [articles, setArticles] = useState<Article[]>(featuredArticles);
+  const [selectedCategory, setSelectedCategory] = useState<string>("all");
   const [searchQuery, setSearchQuery] = useState("");
+  const [selectedRegion, setSelectedRegion] = useState<string>("all");
+  const [selectedTimePeriod, setSelectedTimePeriod] = useState<string>("all");
+  const [bookmarks, setBookmarks] = useState<string[]>([]);
 
-  const filteredEntries = researchEntries.filter(entry => {
-    const matchesCategory = selectedCategory === "all" || entry.category.toLowerCase().replace(/\s+/g, '-').replace('&', '') === selectedCategory;
-    const matchesRegion = selectedRegion === "All Regions" || entry.region === selectedRegion;
-    const matchesPeriod = selectedPeriod === "All Periods" || entry.timePeriod === selectedPeriod;
-    const matchesSearch = entry.title.toLowerCase().includes(searchQuery.toLowerCase()) || 
-                         entry.excerpt.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                         entry.author.toLowerCase().includes(searchQuery.toLowerCase());
-    return matchesCategory && matchesRegion && matchesPeriod && matchesSearch;
+  const canDownload = hasTier("premium");
+  const hasUnlimitedAccess = hasTier("basic");
+  const canAccessArchives = hasTier("legacy");
+
+  const toggleBookmark = (articleId: string) => {
+    if (!isAuthenticated) return;
+    setBookmarks(prev => 
+      prev.includes(articleId) 
+        ? prev.filter(id => id !== articleId)
+        : [...prev, articleId]
+    );
+  };
+
+  const filteredArticles = articles.filter(article => {
+    const matchesCategory = selectedCategory === "all" || article.category === selectedCategory;
+    const matchesRegion = selectedRegion === "all" || article.region === selectedRegion;
+    const matchesTimePeriod = selectedTimePeriod === "all" || article.timePeriod.includes(selectedTimePeriod);
+    const matchesSearch = article.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+                         article.excerpt.toLowerCase().includes(searchQuery.toLowerCase()) ||
+                         article.tribe.toLowerCase().includes(searchQuery.toLowerCase());
+    return matchesCategory && matchesRegion && matchesTimePeriod && matchesSearch;
   });
 
   return (
-    <div className="min-h-screen bg-white text-black">
+    <div className="min-h-screen bg-gradient-to-br from-cream via-white to-warm-beige">
       {/* Header */}
-      <header className="bg-white border-b border-gray-200 sticky top-0 z-50 backdrop-blur-md bg-opacity-95">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between h-16">
+      <div className="bg-white border-b sticky top-0 z-40">
+        <div className="container mx-auto px-4 py-4">
+          <div className="flex items-center justify-between mb-4">
             <div className="flex items-center space-x-4">
               <Link href="/">
-                <Button variant="ghost" size="sm" className="text-burnt-orange hover:text-burnt-orange/80">
-                  <ArrowLeft className="w-4 h-4 mr-2" />
+                <Button variant="ghost" size="sm">
+                  <ArrowLeft className="h-4 w-4 mr-2" />
                   Back to MyBlak
                 </Button>
               </Link>
-              <div className="text-2xl font-bold text-burnt-orange">Research Portal</div>
+              <h1 className="font-display text-3xl font-bold text-dark-brown">
+                Research & Archives
+              </h1>
             </div>
-            
-            <div className="flex items-center space-x-4">
-              <div className="relative max-w-md">
-                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400" />
+            <div className="flex items-center space-x-2">
+              {!isAuthenticated ? (
+                <Link href="/auth">
+                  <Button className="bg-indigo-600 text-white hover:bg-indigo-700">
+                    Sign In to Research
+                  </Button>
+                </Link>
+              ) : (
+                <div className="flex items-center space-x-2">
+                  <Badge className="bg-indigo-600">
+                    {user?.tier === 'free' ? '5 articles/month' : 
+                     user?.tier === 'basic' ? 'Unlimited' :
+                     user?.tier === 'premium' ? 'Premium Access' : 'Archive Access'}
+                  </Badge>
+                  <Button variant="outline">
+                    <Bookmark className="h-4 w-4 mr-2" />
+                    My Bookmarks
+                  </Button>
+                </div>
+              )}
+            </div>
+          </div>
+
+          {/* Search and Filters */}
+          <div className="flex flex-col md:flex-row gap-4">
+            <div className="flex-1">
+              <div className="relative">
+                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
                 <Input
-                  placeholder="Search research, authors..."
+                  placeholder="Search articles, kingdoms, tribes, historical periods..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="pl-10 bg-gray-50 border-gray-300"
+                  className="pl-10"
                 />
               </div>
-              <Button className="bg-burnt-orange hover:bg-burnt-orange/90 text-white">
-                Contribute Research
-              </Button>
+            </div>
+            <div className="flex gap-2">
+              <Select value={selectedCategory} onValueChange={setSelectedCategory}>
+                <SelectTrigger className="w-[180px]">
+                  <SelectValue placeholder="All Categories" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All Categories</SelectItem>
+                  {categories.map(category => (
+                    <SelectItem key={category.id} value={category.id}>
+                      {category.icon} {category.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              <Select value={selectedRegion} onValueChange={setSelectedRegion}>
+                <SelectTrigger className="w-[150px]">
+                  <SelectValue placeholder="All Regions" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All Regions</SelectItem>
+                  <SelectItem value="West Africa">West Africa</SelectItem>
+                  <SelectItem value="East Africa">East Africa</SelectItem>
+                  <SelectItem value="Central Africa">Central Africa</SelectItem>
+                  <SelectItem value="Southern Africa">Southern Africa</SelectItem>
+                  <SelectItem value="North Africa">North Africa</SelectItem>
+                </SelectContent>
+              </Select>
+              <Select value={selectedTimePeriod} onValueChange={setSelectedTimePeriod}>
+                <SelectTrigger className="w-[140px]">
+                  <SelectValue placeholder="All Periods" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All Periods</SelectItem>
+                  <SelectItem value="Ancient">Ancient</SelectItem>
+                  <SelectItem value="Medieval">Medieval</SelectItem>
+                  <SelectItem value="Colonial">Colonial</SelectItem>
+                  <SelectItem value="Modern">Modern</SelectItem>
+                  <SelectItem value="Contemporary">Contemporary</SelectItem>
+                </SelectContent>
+              </Select>
             </div>
           </div>
         </div>
-      </header>
+      </div>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        {/* Hero Section */}
-        <div className="mb-8 text-center">
-          <h1 className="text-5xl font-bold mb-4 text-gray-900">African Cultural Archives</h1>
-          <p className="text-xl text-gray-600 max-w-3xl mx-auto mb-8">
-            Explore verified research on African history, cultures, kingdoms, and traditions. 
-            A comprehensive repository of scholarly knowledge celebrating our heritage.
-          </p>
-          <div className="bg-gradient-to-r from-burnt-orange/10 to-deep-gold/10 rounded-2xl p-8">
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-6 text-center">
-              <div>
-                <div className="text-3xl font-bold text-burnt-orange">500+</div>
-                <div className="text-gray-600">Research Articles</div>
-              </div>
-              <div>
-                <div className="text-3xl font-bold text-burnt-orange">120+</div>
-                <div className="text-gray-600">Verified Contributors</div>
-              </div>
-              <div>
-                <div className="text-3xl font-bold text-burnt-orange">50+</div>
-                <div className="text-gray-600">Ethnic Groups Covered</div>
-              </div>
-              <div>
-                <div className="text-3xl font-bold text-burnt-orange">15+</div>
-                <div className="text-gray-600">Academic Institutions</div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* Categories */}
-        <div className="mb-8">
-          <h2 className="text-2xl font-bold mb-6">Browse by Category</h2>
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
-            <motion.div
-              whileHover={{ scale: 1.05 }}
-              onClick={() => setSelectedCategory("all")}
-              className={`p-6 rounded-xl text-center cursor-pointer transition-all border-2 ${
-                selectedCategory === "all" 
-                  ? "bg-burnt-orange text-white border-burnt-orange" 
-                  : "bg-gray-50 hover:bg-gray-100 border-gray-200"
-              }`}
-            >
-              <div className="text-3xl mb-2">📚</div>
-              <div className="font-semibold">All Research</div>
-              <div className="text-sm opacity-75">{researchEntries.length} articles</div>
-            </motion.div>
-            {categories.map((category) => (
-              <motion.div
-                key={category.id}
-                whileHover={{ scale: 1.05 }}
-                onClick={() => setSelectedCategory(category.id)}
-                className={`p-6 rounded-xl text-center cursor-pointer transition-all border-2 ${
-                  selectedCategory === category.id 
-                    ? "bg-burnt-orange text-white border-burnt-orange" 
-                    : "bg-gray-50 hover:bg-gray-100 border-gray-200"
-                }`}
-              >
-                <div className="text-3xl mb-2">{category.icon}</div>
-                <div className="font-semibold">{category.name}</div>
-                <div className="text-sm opacity-75">{category.count} articles</div>
-              </motion.div>
-            ))}
-          </div>
-        </div>
-
-        {/* Filters */}
-        <div className="flex flex-wrap gap-4 mb-8">
-          <Select value={selectedRegion} onValueChange={setSelectedRegion}>
-            <SelectTrigger className="w-48 bg-white border-gray-300">
-              <SelectValue placeholder="Select Region" />
-            </SelectTrigger>
-            <SelectContent>
-              {regions.map((region) => (
-                <SelectItem key={region} value={region}>{region}</SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-
-          <Select value={selectedPeriod} onValueChange={setSelectedPeriod}>
-            <SelectTrigger className="w-48 bg-white border-gray-300">
-              <SelectValue placeholder="Select Time Period" />
-            </SelectTrigger>
-            <SelectContent>
-              {timePeriods.map((period) => (
-                <SelectItem key={period} value={period}>{period}</SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
-
-        {/* Research Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {filteredEntries.map((entry) => (
-            <motion.div
-              key={entry.id}
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: entry.id * 0.1 }}
-              className="group cursor-pointer"
-            >
-              <Card className="overflow-hidden bg-white border-gray-200 hover:shadow-xl transition-all duration-300">
-                <div className="relative">
-                  <img 
-                    src={entry.image}
-                    alt={entry.title}
-                    className="w-full h-48 object-cover group-hover:scale-105 transition-transform duration-300"
-                  />
-                  <div className="absolute top-3 left-3 flex space-x-2">
-                    <Badge className="bg-burnt-orange text-white">
-                      {entry.category}
-                    </Badge>
-                    {entry.verified && (
-                      <Badge variant="secondary" className="bg-green-100 text-green-800">
-                        ✓ Verified
-                      </Badge>
-                    )}
-                  </div>
-                </div>
-                <CardHeader className="pb-3">
-                  <h3 className="font-bold text-lg mb-2 line-clamp-2 group-hover:text-burnt-orange transition-colors">
-                    {entry.title}
+      <div className="container mx-auto px-4 py-8">
+        <div className="grid lg:grid-cols-4 gap-8">
+          {/* Sidebar */}
+          <div className="lg:col-span-1">
+            <div className="space-y-6">
+              {/* Categories */}
+              <Card>
+                <CardContent className="p-6">
+                  <h3 className="font-display text-xl font-bold text-dark-brown mb-4">
+                    Research Areas
                   </h3>
-                  <p className="text-gray-600 text-sm line-clamp-3">
-                    {entry.excerpt}
-                  </p>
-                </CardHeader>
-                <CardContent className="pt-0">
-                  <div className="flex items-center space-x-4 text-sm text-gray-500 mb-4">
-                    <div className="flex items-center space-x-1">
-                      <User className="w-4 h-4" />
-                      <span>{entry.author}</span>
-                    </div>
-                    <div className="flex items-center space-x-1">
-                      <Calendar className="w-4 h-4" />
-                      <span>{entry.readTime}</span>
-                    </div>
-                  </div>
-                  
-                  <div className="flex items-center justify-between text-sm">
-                    <div className="flex space-x-4 text-gray-500">
-                      <span>📝 {entry.citations} citations</span>
-                      <span>🔖 {entry.bookmarks} bookmarks</span>
-                    </div>
-                    <div className="flex space-x-2">
-                      <Button variant="ghost" size="sm">
-                        <Bookmark className="w-4 h-4" />
-                      </Button>
-                      <Button variant="ghost" size="sm">
-                        <Download className="w-4 h-4" />
-                      </Button>
-                    </div>
-                  </div>
-                  
-                  <div className="mt-3 flex flex-wrap gap-2">
-                    <Badge variant="outline" className="text-xs">
-                      <MapPin className="w-3 h-3 mr-1" />
-                      {entry.region}
-                    </Badge>
-                    <Badge variant="outline" className="text-xs">
-                      {entry.timePeriod}
-                    </Badge>
-                  </div>
-                  
-                  <div className="mt-3 text-xs text-gray-500">
-                    {entry.institution} • {entry.publishDate}
+                  <div className="space-y-2">
+                    <button
+                      onClick={() => setSelectedCategory("all")}
+                      className={`w-full text-left px-3 py-2 rounded-md transition-colors ${
+                        selectedCategory === "all" 
+                          ? "bg-indigo-600 text-white" 
+                          : "hover:bg-gray-100"
+                      }`}
+                    >
+                      All Research Areas
+                    </button>
+                    {categories.map(category => (
+                      <div key={category.id}>
+                        <button
+                          onClick={() => setSelectedCategory(category.id)}
+                          className={`w-full text-left px-3 py-2 rounded-md transition-colors flex items-center justify-between ${
+                            selectedCategory === category.id 
+                              ? "bg-indigo-600 text-white" 
+                              : "hover:bg-gray-100"
+                          }`}
+                        >
+                          <span className="flex items-center">
+                            <span className="mr-2">{category.icon}</span>
+                            {category.name}
+                          </span>
+                          <span className="text-sm opacity-70">{category.count}</span>
+                        </button>
+                        {selectedCategory === category.id && (
+                          <p className="text-xs text-gray-500 px-3 py-1">
+                            {category.description}
+                          </p>
+                        )}
+                      </div>
+                    ))}
                   </div>
                 </CardContent>
               </Card>
-            </motion.div>
-          ))}
-        </div>
 
-        {filteredEntries.length === 0 && (
-          <div className="text-center py-12">
-            <div className="text-6xl mb-4">📚</div>
-            <h3 className="text-xl font-semibold mb-2">No research found</h3>
-            <p className="text-gray-600">
-              Try adjusting your filters or search terms
-            </p>
+              {/* Access Level */}
+              {!isAuthenticated && (
+                <Card className="border-indigo-600">
+                  <CardContent className="p-6">
+                    <h4 className="font-bold text-dark-brown mb-2">Join Research Portal</h4>
+                    <p className="text-sm text-gray-600 mb-4">
+                      Access verified research and bookmark articles for later reading.
+                    </p>
+                    <Link href="/auth">
+                      <Button className="w-full bg-indigo-600 text-white hover:bg-indigo-700">
+                        Sign Up Free
+                      </Button>
+                    </Link>
+                  </CardContent>
+                </Card>
+              )}
+
+              {isAuthenticated && user?.tier === 'free' && (
+                <Card className="border-purple-600">
+                  <CardContent className="p-6">
+                    <h4 className="font-bold text-dark-brown mb-2">Upgrade for More</h4>
+                    <div className="space-y-2 text-sm text-gray-600 mb-4">
+                      <div>• Unlimited article access</div>
+                      <div>• Downloadable research packs</div>
+                      <div>• Exclusive archive materials</div>
+                      <div>• Citation tools</div>
+                    </div>
+                    <Button className="w-full bg-purple-600 text-white hover:bg-purple-700">
+                      Upgrade to Basic
+                    </Button>
+                  </CardContent>
+                </Card>
+              )}
+
+              {/* Quick Stats */}
+              <Card>
+                <CardContent className="p-6">
+                  <h4 className="font-bold text-dark-brown mb-4">Archive Statistics</h4>
+                  <div className="space-y-3">
+                    <div className="flex justify-between">
+                      <span className="text-sm text-gray-600">Total Articles</span>
+                      <span className="font-semibold">1,247</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-sm text-gray-600">Verified Researchers</span>
+                      <span className="font-semibold">89</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-sm text-gray-600">Cultural Groups</span>
+                      <span className="font-semibold">156</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-sm text-gray-600">Time Periods</span>
+                      <span className="font-semibold">12</span>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
           </div>
-        )}
+
+          {/* Articles List */}
+          <div className="lg:col-span-3">
+            <div className="mb-6">
+              <p className="text-gray-600">
+                Showing {filteredArticles.length} articles
+                {selectedCategory !== "all" && ` in ${categories.find(c => c.id === selectedCategory)?.name}`}
+              </p>
+            </div>
+
+            <div className="space-y-6">
+              {filteredArticles.map((article, index) => (
+                <motion.div
+                  key={article.id}
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.4, delay: index * 0.1 }}
+                >
+                  <Card className="hover:shadow-lg transition-shadow">
+                    <CardContent className="p-6">
+                      <div className="flex justify-between items-start mb-4">
+                        <div className="flex-1">
+                          <div className="flex items-center space-x-2 mb-2">
+                            {article.verified && (
+                              <Badge className="bg-green-100 text-green-800">
+                                <Award className="h-3 w-3 mr-1" />
+                                Verified
+                              </Badge>
+                            )}
+                            <Badge variant="outline">{article.category}</Badge>
+                            <Badge variant="outline">{article.region}</Badge>
+                          </div>
+                          <h3 className="text-xl font-bold text-dark-brown hover:text-indigo-600 transition-colors cursor-pointer mb-2">
+                            {article.title}
+                          </h3>
+                          <p className="text-gray-600 mb-4">{article.excerpt}</p>
+                          
+                          <div className="grid md:grid-cols-2 gap-4 mb-4">
+                            <div className="space-y-2">
+                              <div className="flex items-center text-sm text-gray-500">
+                                <User className="h-4 w-4 mr-2" />
+                                <div>
+                                  <span className="font-medium text-gray-700">{article.author.name}</span>
+                                  <div className="text-xs">{article.author.credentials}</div>
+                                  <div className="text-xs">{article.author.institution}</div>
+                                </div>
+                              </div>
+                              <div className="flex items-center text-sm text-gray-500">
+                                <MapPin className="h-4 w-4 mr-2" />
+                                <span>{article.tribe} • {article.region}</span>
+                              </div>
+                            </div>
+                            <div className="space-y-2">
+                              <div className="flex items-center text-sm text-gray-500">
+                                <Calendar className="h-4 w-4 mr-2" />
+                                <span>Period: {article.timePeriod}</span>
+                              </div>
+                              <div className="flex items-center text-sm text-gray-500">
+                                <Clock className="h-4 w-4 mr-2" />
+                                <span>{article.readTime} min read</span>
+                              </div>
+                            </div>
+                          </div>
+
+                          <div className="flex items-center justify-between">
+                            <div className="flex items-center space-x-4 text-sm text-gray-500">
+                              <div className="flex items-center">
+                                <Eye className="h-4 w-4 mr-1" />
+                                {article.views.toLocaleString()}
+                              </div>
+                              <div className="flex items-center">
+                                <FileText className="h-4 w-4 mr-1" />
+                                {article.citations} citations
+                              </div>
+                              <span>Published {article.publishDate}</span>
+                            </div>
+                            <div className="flex items-center space-x-2">
+                              {isAuthenticated && (
+                                <Button
+                                  size="sm"
+                                  variant="ghost"
+                                  onClick={() => toggleBookmark(article.id)}
+                                >
+                                  <Bookmark 
+                                    className={`h-4 w-4 ${
+                                      bookmarks.includes(article.id) ? 'fill-indigo-600 text-indigo-600' : ''
+                                    }`} 
+                                  />
+                                </Button>
+                              )}
+                              <Button size="sm" variant="ghost">
+                                <Share className="h-4 w-4" />
+                              </Button>
+                              {canDownload && article.downloadable && (
+                                <Button size="sm" variant="ghost">
+                                  <Download className="h-4 w-4" />
+                                </Button>
+                              )}
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="flex justify-between items-center pt-4 border-t">
+                        <Button className="bg-indigo-600 hover:bg-indigo-700 text-white">
+                          <BookOpen className="h-4 w-4 mr-2" />
+                          Read Article
+                        </Button>
+                        <div className="text-sm text-gray-500">
+                          {hasUnlimitedAccess ? 'Full access' : 
+                           user?.tier === 'free' ? 'Limited access' : 
+                           'Premium content'}
+                        </div>
+                      </div>
+                    </CardContent>
+                  </Card>
+                </motion.div>
+              ))}
+            </div>
+
+            {filteredArticles.length === 0 && (
+              <div className="text-center py-12">
+                <BookOpen className="h-16 w-16 text-gray-300 mx-auto mb-4" />
+                <h3 className="text-xl font-semibold text-gray-600 mb-2">No articles found</h3>
+                <p className="text-gray-500">Try adjusting your search or filter criteria</p>
+              </div>
+            )}
+          </div>
+        </div>
       </div>
     </div>
   );
 }
-
-export default ResearchPortal;

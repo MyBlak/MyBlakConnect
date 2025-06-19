@@ -1,0 +1,163 @@
+Full Expanded Prompt: MyBlak Web Ecosystem
+Develop a unified digital ecosystem for MyBlak — a Pan-African platform that connects commerce, cultural content, language learning, local storytelling, and ancestral identity into an interconnected suite of web platforms. Each user, contributor, and admin must interact with MyBlak through a centralized login system, with role-specific dashboards, tiered privileges, and cross-platform access controls.
+
+🌐 MyBlak Platforms Overview
+Build the following interconnected platforms under a single SSO ecosystem:
+
+MyBlak Main Platform (Landing Gateway)
+
+Homepage introducing the ecosystem and routing to other platforms
+
+Geo-search and map-based town exploration
+
+Signup prompt with “What is your town/village?” to begin a personalized journey
+
+MyBlak Marketplace
+
+Vendor-based e-commerce platform for African fashion, food, art, and more
+
+Seller profiles, product uploads, region/culture tagging
+
+Admin portal for product approvals, order disputes, seller onboarding
+
+MyBlak TV
+
+On-demand video platform (folktales, docs, interviews, animations)
+
+Watchable by tier; features language toggles, subtitles, and watchlists
+
+Admin video uploader with category tagging and scheduling
+
+MyBlak Research & Archives
+
+Scholarly and oral history database sorted by region, kingdom, tribe
+
+Research contributor portal
+
+Admin tools to verify, tag, and publish research
+
+Language & Linguistics Hub
+
+Gamified platform to learn African languages
+
+Vocabulary, oral practice, story translation, proverbs
+
+Tier-based content access and learner progress tracker
+
+Correspondents Portal
+
+Story upload portal for rural storytellers and field documentarians
+
+Audio/video/image upload with metadata (tribe, theme, occasion)
+
+Admin workflow for review, approval, payment, and tagging
+
+True Identity Journey
+
+Personalized ancestral discovery starting from user’s hometown
+
+Reveals culture, rulers, foods, customs, festivals, clan names
+
+Pulls data from Research, TV, Marketplace, Language Hub
+
+👥 User System Architecture
+✅ Central Login System
+Single sign-on (SSO) with OAuth 2.0 and JWT
+
+Account roles: user, seller, correspondent, admin
+
+All platforms use the same authentication infrastructure
+
+🎫 User Tiers (For role = user)
+Tier	Access Highlights
+Free	Limited product view, 3 TV videos/week, basic language module, town-level identity
+Basic	Wishlist, standard TV access, full article view, intermediate language access
+Premium	Exclusive vendor drops, documentaries, downloads, advanced language tools, deep cultural journey
+Legacy+	VIP collections, 4K videos, oral archive, direct storyteller interactions, ancestry tree builder
+
+🛍️ Seller Role
+Has access to seller dashboard: store customization, product upload, order tracking, payout management
+
+Can only access Marketplace-related tools
+
+Cannot view buyer-level True Identity or TV content unless signed in separately as a user
+
+📸 Correspondent Role
+Has portal to upload cultural media and stories
+
+Must submit by tagging location, tribe, and category
+
+Receives payment for approved stories
+
+Sees analytics on accepted work
+
+🏛️ Admin Role Hierarchy
+Admin Role	Permissions
+Super Admin	Full access to all platforms, user management, and settings
+Marketplace Admin	Seller management, product approvals, disputes, earnings
+TV Admin	Upload/schedule videos, manage categories, moderate viewer feedback
+Research Admin	Approve/edit research articles, contributor access
+Language Admin	Upload/manage course modules, quizzes, certifications
+Correspondent Admin	Review media submissions, manage contributors, issue payments
+True Identity Admin	Manage town profiles, lineage trees, proverbs, custom recommendations
+Finance Admin	Manage payments, subscriptions, commissions
+Support/Admin Agent	Handle user reports, flag content, resolve basic support tickets
+
+🖥️ Seller Backend Dashboard
+Modules:
+
+Dashboard summary (sales, traffic, active orders)
+
+Product Manager: Add/edit/remove + cultural tags
+
+Orders Manager: Status, delivery, customer notes
+
+Store Customization: Logo, description, town/tribe origin
+
+Payment Center: Payout history, withdrawal method
+
+Messaging: Customer messages, alerts from MyBlak
+
+Insights: Top-performing items, demand by region
+
+🛠️ Developer Requirements
+📁 Suggested Folder Structure
+bash
+Copy
+Edit
+/myblak-app
+|-- /auth (login, register, middleware, roles, tiers)
+|-- /platforms
+|   |-- /marketplace (products, sellers, orders, payouts)
+|   |-- /tv (videos, categories, tags)
+|   |-- /research (articles, regions, approvals)
+|   |-- /language-hub (lessons, quizzes, learners)
+|   |-- /correspondents (uploads, payments)
+|   |-- /true-identity (town data, story paths)
+|-- /admin (dashboards, user-management, finance, logs)
+|-- /shared (components, hooks, styles, translations)
+🔌 APIs and Integration
+Use GraphQL or RESTful APIs
+
+Media uploads via AWS S3 or Cloudinary
+
+Payments via Flutterwave, Paystack, or Stripe
+
+Real-time notification (Firebase or Socket.io)
+
+🧭 Wireframe Prompts for Designers
+Landing Page: Rotating banners, gateway to 6 platforms, cultural spotlight
+
+Marketplace (User View): Filters, product grid, culture-linked tags
+
+Seller Dashboard: Modular interface, tabs for orders/products
+
+TV: Cinematic grid, filters by culture, playback controls
+
+Research Archive: Searchable article interface with region/time filters
+
+Language Hub: Duolingo-style progress map with culture-infused UX
+
+Correspondents Portal: Mobile-first uploader with region tagging
+
+True Identity: Guided cultural journey with scroll-based discovery and storytelling

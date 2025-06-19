@@ -1,613 +1,591 @@
-import { useState } from "react";
-import { Link } from "wouter";
+import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
-import { ArrowLeft, Upload, Camera, Video, FileText, MapPin, Award, DollarSign, TrendingUp, Users } from "lucide-react";
+import { Link } from "wouter";
+import { 
+  Camera, 
+  Upload,
+  MapPin,
+  Clock,
+  Eye,
+  Heart,
+  MessageCircle,
+  DollarSign,
+  ArrowLeft,
+  Plus,
+  Filter,
+  Search,
+  Star,
+  Award,
+  Play,
+  Image as ImageIcon,
+  FileText,
+  Video
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Card, CardContent, CardHeader } from "@/components/ui/card";
-import { Progress } from "@/components/ui/progress";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { useAuth } from "@/hooks/useAuth";
 
-const uploadCategories = [
-  { id: "festival", name: "Local Festival", icon: "🎭", description: "Traditional celebrations and ceremonies" },
-  { id: "daily-life", name: "Daily Life", icon: "🏘️", description: "Everyday activities and community life" },
-  { id: "ancestral", name: "Ancestral Story", icon: "👴", description: "Oral histories and family traditions" },
-  { id: "craft", name: "Craft in Action", icon: "🎨", description: "Traditional arts and craftsmanship" },
-  { id: "food", name: "Culinary Heritage", icon: "🍲", description: "Traditional cooking and food culture" },
-  { id: "music", name: "Musical Heritage", icon: "🎵", description: "Traditional songs and instruments" }
+interface Story {
+  id: string;
+  title: string;
+  description: string;
+  type: "photo" | "video" | "article";
+  contributor: {
+    name: string;
+    location: string;
+    verified: boolean;
+    stories: number;
+  };
+  location: {
+    town: string;
+    region: string;
+    country: string;
+    coordinates: string;
+  };
+  category: string;
+  tribe: string;
+  views: number;
+  likes: number;
+  comments: number;
+  publishDate: string;
+  featured: boolean;
+  premium: boolean;
+  earnings: number;
+}
+
+interface Category {
+  id: string;
+  name: string;
+  icon: string;
+  count: number;
+  description: string;
+}
+
+const categories: Category[] = [
+  { id: "festival", name: "Local Festivals", icon: "🎭", count: 89, description: "Cultural celebrations and ceremonies" },
+  { id: "daily-life", name: "Daily Life", icon: "🏠", count: 156, description: "Everyday activities and traditions" },
+  { id: "craft", name: "Craft in Action", icon: "🎨", count: 67, description: "Traditional crafts and artisans" },
+  { id: "food", name: "Food & Cuisine", icon: "🍲", count: 98, description: "Local foods and cooking traditions" },
+  { id: "history", name: "Ancestral Stories", icon: "📚", count: 45, description: "Local histories and oral traditions" },
+  { id: "nature", name: "Nature & Landscape", icon: "🌍", count: 76, description: "Natural beauty and environments" }
 ];
 
-const recentSubmissions = [
+const featuredStories: Story[] = [
   {
-    id: 1,
-    title: "Yam Festival in Kwara State",
-    type: "Video",
-    category: "Local Festival",
-    location: "Ilorin, Nigeria",
-    status: "approved",
-    earnings: "$85",
-    views: 2340,
-    date: "2024-02-15",
-    thumbnail: "https://images.unsplash.com/photo-1578662996442-48f60103fc96?w=300&h=200&fit=crop"
+    id: "1",
+    title: "Yam Festival in Igboland",
+    description: "The annual New Yam Festival marks the end of the farming season and celebrates the harvest in traditional Igbo culture.",
+    type: "video",
+    contributor: {
+      name: "Chidi Okafor",
+      location: "Enugu, Nigeria",
+      verified: true,
+      stories: 23
+    },
+    location: {
+      town: "Enugu",
+      region: "Southeast Nigeria",
+      country: "Nigeria",
+      coordinates: "6.5244°N, 7.5086°E"
+    },
+    category: "festival",
+    tribe: "Igbo",
+    views: 12543,
+    likes: 1205,
+    comments: 89,
+    publishDate: "2024-01-15",
+    featured: true,
+    premium: false,
+    earnings: 125.50
   },
   {
-    id: 2,
-    title: "Traditional Pottery Making",
-    type: "Video",
-    category: "Craft in Action",
-    location: "Abuja, Nigeria",
-    status: "pending",
-    earnings: "Pending",
-    views: 0,
-    date: "2024-02-18",
-    thumbnail: "https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?w=300&h=200&fit=crop"
+    id: "2",
+    title: "Traditional Kente Weaving",
+    description: "Master weaver demonstrates the intricate process of creating authentic Kente cloth patterns passed down through generations.",
+    type: "photo",
+    contributor: {
+      name: "Akosua Mensah",
+      location: "Kumasi, Ghana",
+      verified: true,
+      stories: 41
+    },
+    location: {
+      town: "Kumasi",
+      region: "Ashanti Region",
+      country: "Ghana",
+      coordinates: "6.6885°N, 1.6244°W"
+    },
+    category: "craft",
+    tribe: "Ashanti",
+    views: 8967,
+    likes: 856,
+    comments: 67,
+    publishDate: "2024-01-12",
+    featured: true,
+    premium: false,
+    earnings: 89.75
   },
   {
-    id: 3,
-    title: "Elder's Story: Migration Tales",
-    type: "Audio",
-    category: "Ancestral Story",
-    location: "Lagos, Nigeria",
-    status: "approved",
-    earnings: "$45",
-    views: 1567,
-    date: "2024-02-10",
-    thumbnail: "https://images.unsplash.com/photo-1594736797933-d0c4d17a7215?w=300&h=200&fit=crop"
+    id: "3",
+    title: "Coffee Ceremony Tradition",
+    description: "Experience the sacred Ethiopian coffee ceremony, a cornerstone of social and spiritual life in Ethiopian communities.",
+    type: "article",
+    contributor: {
+      name: "Tigist Haile",
+      location: "Addis Ababa, Ethiopia",
+      verified: false,
+      stories: 12
+    },
+    location: {
+      town: "Addis Ababa",
+      region: "Central Ethiopia",
+      country: "Ethiopia",
+      coordinates: "9.0320°N, 38.7469°E"
+    },
+    category: "daily-life",
+    tribe: "Amhara",
+    views: 5432,
+    likes: 423,
+    comments: 34,
+    publishDate: "2024-01-10",
+    featured: false,
+    premium: true,
+    earnings: 54.25
   }
 ];
 
-const leaderboard = [
-  { rank: 1, name: "Adunni Okafor", location: "Lagos, NG", submissions: 45, earnings: "$2,340", badge: "Gold" },
-  { rank: 2, name: "Kwame Asante", location: "Accra, GH", submissions: 38, earnings: "$1,890", badge: "Silver" },
-  { rank: 3, name: "Fatima Diallo", location: "Dakar, SN", submissions: 32, earnings: "$1,560", badge: "Bronze" },
-  { rank: 4, name: "Hassan Musa", location: "Kano, NG", submissions: 28, earnings: "$1,340", badge: "Rising Star" },
-  { rank: 5, name: "You", location: "Abuja, NG", submissions: 12, earnings: "$580", badge: "Explorer" }
-];
+export default function CorrespondentsPortal() {
+  const { user, isAuthenticated, hasRole, hasTier } = useAuth();
+  const [stories, setStories] = useState<Story[]>(featuredStories);
+  const [selectedCategory, setSelectedCategory] = useState<string>("all");
+  const [searchQuery, setSearchQuery] = useState("");
+  const [selectedRegion, setSelectedRegion] = useState<string>("all");
 
-function CorrespondentsPortal() {
-  const [uploadType, setUploadType] = useState("video");
-  const [selectedCategory, setSelectedCategory] = useState("");
-  const [title, setTitle] = useState("");
-  const [description, setDescription] = useState("");
-  const [location, setLocation] = useState("");
+  const isCorrespondent = hasRole("correspondent");
+  const canViewBehindScenes = hasTier("premium");
+  const canSubmitRequests = hasTier("legacy");
+
+  const filteredStories = stories.filter(story => {
+    const matchesCategory = selectedCategory === "all" || story.category === selectedCategory;
+    const matchesRegion = selectedRegion === "all" || story.location.region.includes(selectedRegion);
+    const matchesSearch = story.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+                         story.description.toLowerCase().includes(searchQuery.toLowerCase()) ||
+                         story.tribe.toLowerCase().includes(searchQuery.toLowerCase());
+    const canAccess = !story.premium || canViewBehindScenes;
+    return matchesCategory && matchesRegion && matchesSearch && canAccess;
+  });
+
+  const getTypeIcon = (type: string) => {
+    switch (type) {
+      case "photo": return <ImageIcon className="h-4 w-4" />;
+      case "video": return <Video className="h-4 w-4" />;
+      case "article": return <FileText className="h-4 w-4" />;
+      default: return <Camera className="h-4 w-4" />;
+    }
+  };
+
+  const getTypeColor = (type: string) => {
+    switch (type) {
+      case "photo": return "bg-blue-100 text-blue-800";
+      case "video": return "bg-red-100 text-red-800";
+      case "article": return "bg-green-100 text-green-800";
+      default: return "bg-gray-100 text-gray-800";
+    }
+  };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-orange-50 via-yellow-50 to-red-50">
+    <div className="min-h-screen bg-gradient-to-br from-cyan-50 via-white to-blue-50">
       {/* Header */}
-      <header className="bg-white/90 backdrop-blur-md border-b border-gray-200 sticky top-0 z-50">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between h-16">
+      <div className="bg-white border-b sticky top-0 z-40">
+        <div className="container mx-auto px-4 py-4">
+          <div className="flex items-center justify-between mb-4">
             <div className="flex items-center space-x-4">
               <Link href="/">
-                <Button variant="ghost" size="sm" className="text-burnt-orange hover:text-burnt-orange/80">
-                  <ArrowLeft className="w-4 h-4 mr-2" />
+                <Button variant="ghost" size="sm">
+                  <ArrowLeft className="h-4 w-4 mr-2" />
                   Back to MyBlak
                 </Button>
               </Link>
-              <div className="text-2xl font-bold text-burnt-orange">Correspondents Portal</div>
+              <h1 className="font-display text-3xl font-bold text-dark-brown">
+                Correspondents Portal
+              </h1>
             </div>
-            
-            <div className="flex items-center space-x-4">
-              <div className="flex items-center space-x-2 text-sm font-medium">
-                <div className="bg-green-100 text-green-800 px-3 py-1 rounded-full">
-                  💰 $580 earned
+            <div className="flex items-center space-x-2">
+              {!isAuthenticated ? (
+                <Link href="/auth">
+                  <Button className="bg-cyan-500 text-white hover:bg-cyan-600">
+                    Join as Correspondent
+                  </Button>
+                </Link>
+              ) : isCorrespondent ? (
+                <div className="flex items-center space-x-2">
+                  <Badge className="bg-cyan-600">Correspondent</Badge>
+                  <Button className="bg-cyan-500 hover:bg-cyan-600 text-white">
+                    <Plus className="h-4 w-4 mr-2" />
+                    Submit Story
+                  </Button>
+                  <Button variant="outline">
+                    <DollarSign className="h-4 w-4 mr-2" />
+                    Earnings
+                  </Button>
                 </div>
-                <div className="bg-blue-100 text-blue-800 px-3 py-1 rounded-full">
-                  📊 12 submissions
+              ) : (
+                <div className="flex items-center space-x-2">
+                  <Badge className="bg-blue-600">
+                    {user?.tier === 'free' ? 'View Only' : 
+                     user?.tier === 'basic' ? 'Comment' :
+                     user?.tier === 'premium' ? 'Behind Scenes' : 'Submit Requests'}
+                  </Badge>
+                  <Button variant="outline">
+                    Become Correspondent
+                  </Button>
                 </div>
-                <div className="bg-purple-100 text-purple-800 px-3 py-1 rounded-full">
-                  🏆 Explorer Badge
-                </div>
+              )}
+            </div>
+          </div>
+
+          {/* Search and Filters */}
+          <div className="flex flex-col md:flex-row gap-4">
+            <div className="flex-1">
+              <div className="relative">
+                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
+                <Input
+                  placeholder="Search stories, locations, tribes..."
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  className="pl-10"
+                />
               </div>
+            </div>
+            <div className="flex gap-2">
+              <Select value={selectedCategory} onValueChange={setSelectedCategory}>
+                <SelectTrigger className="w-[180px]">
+                  <SelectValue placeholder="All Categories" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All Categories</SelectItem>
+                  {categories.map(category => (
+                    <SelectItem key={category.id} value={category.id}>
+                      {category.icon} {category.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              <Select value={selectedRegion} onValueChange={setSelectedRegion}>
+                <SelectTrigger className="w-[150px]">
+                  <SelectValue placeholder="All Regions" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All Regions</SelectItem>
+                  <SelectItem value="West Africa">West Africa</SelectItem>
+                  <SelectItem value="East Africa">East Africa</SelectItem>
+                  <SelectItem value="Central Africa">Central Africa</SelectItem>
+                  <SelectItem value="Southern Africa">Southern Africa</SelectItem>
+                  <SelectItem value="North Africa">North Africa</SelectItem>
+                </SelectContent>
+              </Select>
             </div>
           </div>
         </div>
-      </header>
+      </div>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        {/* Hero Section */}
-        <div className="text-center mb-12">
-          <h1 className="text-5xl font-bold mb-4 bg-gradient-to-r from-burnt-orange to-deep-gold bg-clip-text text-transparent">
-            Share Your Stories
-          </h1>
-          <p className="text-xl text-gray-600 max-w-3xl mx-auto mb-8">
-            Become a cultural correspondent and share authentic stories from your community. 
-            From local festivals to ancestral wisdom, help preserve African heritage for the world.
-          </p>
-        </div>
-
-        <Tabs defaultValue="upload" className="space-y-8">
-          <TabsList className="grid w-full grid-cols-4 bg-white/80 backdrop-blur-sm">
-            <TabsTrigger value="upload">Upload Content</TabsTrigger>
-            <TabsTrigger value="submissions">My Submissions</TabsTrigger>
-            <TabsTrigger value="earnings">Earnings</TabsTrigger>
-            <TabsTrigger value="community">Community</TabsTrigger>
-          </TabsList>
-
-          {/* Upload Tab */}
-          <TabsContent value="upload" className="space-y-8">
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-              <div className="lg:col-span-2">
-                <Card className="p-8 bg-white shadow-lg">
-                  <h2 className="text-2xl font-bold mb-6">Upload New Content</h2>
-                  
-                  {/* Upload Type Selection */}
-                  <div className="mb-6">
-                    <label className="block text-sm font-medium mb-3">Content Type</label>
-                    <div className="grid grid-cols-3 gap-4">
-                      {[
-                        { type: "video", icon: Video, label: "Video", description: "Stories, festivals, crafts" },
-                        { type: "photo", icon: Camera, label: "Photo", description: "Cultural moments, people" },
-                        { type: "article", icon: FileText, label: "Article", description: "Written stories, history" }
-                      ].map(({ type, icon: Icon, label, description }) => (
-                        <motion.div
-                          key={type}
-                          whileHover={{ scale: 1.02 }}
-                          onClick={() => setUploadType(type)}
-                          className={`p-4 rounded-lg border-2 cursor-pointer transition-all ${
-                            uploadType === type 
-                              ? "border-burnt-orange bg-burnt-orange/5" 
-                              : "border-gray-200 hover:border-gray-300"
-                          }`}
-                        >
-                          <Icon className={`w-8 h-8 mb-2 ${uploadType === type ? "text-burnt-orange" : "text-gray-600"}`} />
-                          <div className="font-semibold">{label}</div>
-                          <div className="text-xs text-gray-600">{description}</div>
-                        </motion.div>
-                      ))}
-                    </div>
-                  </div>
-
-                  {/* Category Selection */}
-                  <div className="mb-6">
-                    <label className="block text-sm font-medium mb-3">Story Category</label>
-                    <div className="grid grid-cols-2 gap-3">
-                      {uploadCategories.map((category) => (
-                        <motion.div
-                          key={category.id}
-                          whileHover={{ scale: 1.02 }}
+      <div className="container mx-auto px-4 py-8">
+        <div className="grid lg:grid-cols-4 gap-8">
+          {/* Sidebar */}
+          <div className="lg:col-span-1">
+            <div className="space-y-6">
+              {/* Categories */}
+              <Card>
+                <CardContent className="p-6">
+                  <h3 className="font-display text-xl font-bold text-dark-brown mb-4">
+                    Story Categories
+                  </h3>
+                  <div className="space-y-2">
+                    <button
+                      onClick={() => setSelectedCategory("all")}
+                      className={`w-full text-left px-3 py-2 rounded-md transition-colors ${
+                        selectedCategory === "all" 
+                          ? "bg-cyan-500 text-white" 
+                          : "hover:bg-gray-100"
+                      }`}
+                    >
+                      All Categories
+                    </button>
+                    {categories.map(category => (
+                      <div key={category.id}>
+                        <button
                           onClick={() => setSelectedCategory(category.id)}
-                          className={`p-4 rounded-lg border-2 cursor-pointer transition-all ${
+                          className={`w-full text-left px-3 py-2 rounded-md transition-colors flex items-center justify-between ${
                             selectedCategory === category.id 
-                              ? "border-burnt-orange bg-burnt-orange/5" 
-                              : "border-gray-200 hover:border-gray-300"
+                              ? "bg-cyan-500 text-white" 
+                              : "hover:bg-gray-100"
                           }`}
                         >
-                          <div className="flex items-center space-x-3">
-                            <div className="text-2xl">{category.icon}</div>
-                            <div>
-                              <div className="font-semibold">{category.name}</div>
-                              <div className="text-xs text-gray-600">{category.description}</div>
-                            </div>
-                          </div>
-                        </motion.div>
-                      ))}
-                    </div>
+                          <span className="flex items-center">
+                            <span className="mr-2">{category.icon}</span>
+                            {category.name}
+                          </span>
+                          <span className="text-sm opacity-70">{category.count}</span>
+                        </button>
+                        {selectedCategory === category.id && (
+                          <p className="text-xs text-gray-500 px-3 py-1">
+                            {category.description}
+                          </p>
+                        )}
+                      </div>
+                    ))}
                   </div>
+                </CardContent>
+              </Card>
 
-                  {/* Content Details */}
-                  <div className="space-y-4">
-                    <div>
-                      <label className="block text-sm font-medium mb-2">Title</label>
-                      <Input
-                        value={title}
-                        onChange={(e) => setTitle(e.target.value)}
-                        placeholder="Enter a compelling title for your story"
-                        className="w-full"
-                      />
+              {/* Correspondent Info */}
+              {isCorrespondent && (
+                <Card className="border-cyan-500">
+                  <CardContent className="p-6">
+                    <h4 className="font-bold text-dark-brown mb-2">Your Stats</h4>
+                    <div className="space-y-3">
+                      <div className="flex justify-between">
+                        <span className="text-sm text-gray-600">Stories Published</span>
+                        <span className="font-semibold">23</span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span className="text-sm text-gray-600">Total Views</span>
+                        <span className="font-semibold">45.2K</span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span className="text-sm text-gray-600">Total Earnings</span>
+                        <span className="font-semibold text-green-600">$1,247</span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span className="text-sm text-gray-600">Pending Review</span>
+                        <span className="font-semibold text-orange-600">3</span>
+                      </div>
                     </div>
+                    <Button className="w-full mt-4 bg-cyan-500 hover:bg-cyan-600 text-white">
+                      View Dashboard
+                    </Button>
+                  </CardContent>
+                </Card>
+              )}
 
-                    <div>
-                      <label className="block text-sm font-medium mb-2">Description</label>
-                      <Textarea
-                        value={description}
-                        onChange={(e) => setDescription(e.target.value)}
-                        placeholder="Describe your story, its cultural significance, and context"
-                        rows={4}
-                        className="w-full"
-                      />
+              {/* Access Levels */}
+              {!isAuthenticated && (
+                <Card className="border-cyan-500">
+                  <CardContent className="p-6">
+                    <h4 className="font-bold text-dark-brown mb-2">Become a Correspondent</h4>
+                    <div className="space-y-2 text-sm text-gray-600 mb-4">
+                      <div>• Share your community's stories</div>
+                      <div>• Earn money for approved content</div>
+                      <div>• Connect your culture to the world</div>
+                      <div>• Build your storytelling portfolio</div>
                     </div>
+                    <Link href="/auth">
+                      <Button className="w-full bg-cyan-500 text-white hover:bg-cyan-600">
+                        Join Now
+                      </Button>
+                    </Link>
+                  </CardContent>
+                </Card>
+              )}
 
-                    <div>
-                      <label className="block text-sm font-medium mb-2">Location</label>
-                      <div className="flex space-x-2">
-                        <Input
-                          value={location}
-                          onChange={(e) => setLocation(e.target.value)}
-                          placeholder="City, State, Country"
-                          className="flex-1"
-                        />
-                        <Button variant="outline" size="sm">
-                          <MapPin className="w-4 h-4 mr-2" />
-                          Use GPS
+              {!canViewBehindScenes && isAuthenticated && (
+                <Card className="border-blue-600">
+                  <CardContent className="p-6">
+                    <h4 className="font-bold text-dark-brown mb-2">Upgrade for More</h4>
+                    <div className="space-y-2 text-sm text-gray-600 mb-4">
+                      <div>• Behind-the-scenes content</div>
+                      <div>• Early access to stories</div>
+                      <div>• Submit story requests</div>
+                      <div>• Direct contributor messaging</div>
+                    </div>
+                    <Button className="w-full bg-blue-600 text-white hover:bg-blue-700">
+                      Upgrade to Premium
+                    </Button>
+                  </CardContent>
+                </Card>
+              )}
+
+              {/* Top Contributors */}
+              <Card>
+                <CardContent className="p-6">
+                  <h4 className="font-bold text-dark-brown mb-4">Top Contributors</h4>
+                  <div className="space-y-3">
+                    {stories.slice(0, 3).map((story, index) => (
+                      <div key={story.id} className="flex items-center space-x-3">
+                        <div className="flex items-center justify-center w-8 h-8 bg-cyan-100 rounded-full">
+                          <span className="text-sm font-bold text-cyan-600">{index + 1}</span>
+                        </div>
+                        <div className="flex-1">
+                          <p className="font-medium text-sm">{story.contributor.name}</p>
+                          <div className="flex items-center space-x-2 text-xs text-gray-500">
+                            <span>{story.contributor.location}</span>
+                            {story.contributor.verified && (
+                              <Award className="h-3 w-3 text-green-500" />
+                            )}
+                          </div>
+                        </div>
+                        <div className="text-right">
+                          <p className="text-sm font-semibold">{story.contributor.stories}</p>
+                          <p className="text-xs text-gray-500">stories</p>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
+          </div>
+
+          {/* Stories Grid */}
+          <div className="lg:col-span-3">
+            <div className="mb-6">
+              <p className="text-gray-600">
+                Showing {filteredStories.length} stories
+                {selectedCategory !== "all" && ` in ${categories.find(c => c.id === selectedCategory)?.name}`}
+              </p>
+            </div>
+
+            <div className="grid md:grid-cols-2 gap-6">
+              {filteredStories.map((story, index) => (
+                <motion.div
+                  key={story.id}
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.4, delay: index * 0.1 }}
+                >
+                  <Card className="group hover:shadow-xl transition-all duration-300 overflow-hidden">
+                    <div className="relative">
+                      <div className="aspect-video bg-gradient-to-br from-cyan-100 to-blue-100 flex items-center justify-center">
+                        {story.type === "video" ? (
+                          <Play className="h-16 w-16 text-cyan-600/60" />
+                        ) : story.type === "photo" ? (
+                          <ImageIcon className="h-16 w-16 text-blue-600/60" />
+                        ) : (
+                          <FileText className="h-16 w-16 text-green-600/60" />
+                        )}
+                      </div>
+                      
+                      <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                        <Button size="lg" className="bg-white/20 backdrop-blur-sm text-white border-white/30">
+                          {getTypeIcon(story.type)}
+                          <span className="ml-2">
+                            {story.type === "video" ? "Watch" : story.type === "photo" ? "View" : "Read"}
+                          </span>
                         </Button>
                       </div>
-                    </div>
-                  </div>
-
-                  {/* Upload Area */}
-                  <div className="mt-6 border-2 border-dashed border-gray-300 rounded-lg p-12 text-center hover:border-burnt-orange transition-colors">
-                    <Upload className="w-12 h-12 text-gray-400 mx-auto mb-4" />
-                    <h3 className="text-lg font-semibold mb-2">Drop your files here</h3>
-                    <p className="text-gray-600 mb-4">or click to browse from your device</p>
-                    <Button className="bg-burnt-orange hover:bg-burnt-orange/90">
-                      Choose Files
-                    </Button>
-                    <p className="text-xs text-gray-500 mt-2">
-                      Max file size: 2GB. Supported formats: MP4, MOV, JPG, PNG, PDF
-                    </p>
-                  </div>
-
-                  <Button className="w-full mt-6 bg-burnt-orange hover:bg-burnt-orange/90 text-white" size="lg">
-                    Submit for Review
-                  </Button>
-                </Card>
-              </div>
-
-              <div className="space-y-6">
-                <Card className="p-6">
-                  <h3 className="text-lg font-bold mb-4">Submission Guidelines</h3>
-                  <div className="space-y-3 text-sm">
-                    <div className="flex items-start space-x-2">
-                      <div className="w-2 h-2 bg-burnt-orange rounded-full mt-2"></div>
-                      <span>Ensure content is culturally authentic and respectful</span>
-                    </div>
-                    <div className="flex items-start space-x-2">
-                      <div className="w-2 h-2 bg-burnt-orange rounded-full mt-2"></div>
-                      <span>Get permission from people featured in your content</span>
-                    </div>
-                    <div className="flex items-start space-x-2">
-                      <div className="w-2 h-2 bg-burnt-orange rounded-full mt-2"></div>
-                      <span>Provide accurate location and cultural context</span>
-                    </div>
-                    <div className="flex items-start space-x-2">
-                      <div className="w-2 h-2 bg-burnt-orange rounded-full mt-2"></div>
-                      <span>High-quality audio and video preferred</span>
-                    </div>
-                  </div>
-                </Card>
-
-                <Card className="p-6">
-                  <h3 className="text-lg font-bold mb-4">Earnings Potential</h3>
-                  <div className="space-y-3">
-                    <div className="flex justify-between">
-                      <span>Video Content</span>
-                      <span className="font-semibold text-green-600">$50-150</span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span>Photo Series</span>
-                      <span className="font-semibold text-green-600">$20-80</span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span>Written Article</span>
-                      <span className="font-semibold text-green-600">$30-100</span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span>Bonus for Featured</span>
-                      <span className="font-semibold text-green-600">+$100</span>
-                    </div>
-                  </div>
-                  <p className="text-xs text-gray-600 mt-3">
-                    Earnings depend on quality, uniqueness, and engagement
-                  </p>
-                </Card>
-
-                <Card className="p-6">
-                  <h3 className="text-lg font-bold mb-4">Quick Tips</h3>
-                  <div className="space-y-2 text-sm">
-                    <div>💡 Film during golden hour for better lighting</div>
-                    <div>🎤 Use external mic for clearer audio</div>
-                    <div>📱 Vertical videos work great for mobile</div>
-                    <div>🌍 Tag your exact location for discovery</div>
-                  </div>
-                </Card>
-              </div>
-            </div>
-          </TabsContent>
-
-          {/* Submissions Tab */}
-          <TabsContent value="submissions">
-            <div className="space-y-6">
-              <div className="flex justify-between items-center">
-                <h2 className="text-2xl font-bold">My Submissions</h2>
-                <div className="flex space-x-2">
-                  <Select defaultValue="all">
-                    <SelectTrigger className="w-32">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="all">All Status</SelectItem>
-                      <SelectItem value="approved">Approved</SelectItem>
-                      <SelectItem value="pending">Pending</SelectItem>
-                      <SelectItem value="rejected">Rejected</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                {recentSubmissions.map((submission) => (
-                  <motion.div
-                    key={submission.id}
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: submission.id * 0.1 }}
-                  >
-                    <Card className="overflow-hidden hover:shadow-lg transition-shadow">
-                      <div className="relative">
-                        <img 
-                          src={submission.thumbnail}
-                          alt={submission.title}
-                          className="w-full h-48 object-cover"
-                        />
-                        <div className="absolute top-3 left-3 flex space-x-2">
-                          <Badge variant="secondary" className="bg-white/90">
-                            {submission.type}
-                          </Badge>
-                          <Badge 
-                            className={`${
-                              submission.status === 'approved' 
-                                ? 'bg-green-100 text-green-800' 
-                                : submission.status === 'pending'
-                                ? 'bg-yellow-100 text-yellow-800'
-                                : 'bg-red-100 text-red-800'
-                            }`}
-                          >
-                            {submission.status}
-                          </Badge>
-                        </div>
-                      </div>
-                      <CardContent className="p-4">
-                        <h3 className="font-bold text-lg mb-2 line-clamp-2">{submission.title}</h3>
-                        <div className="space-y-2 text-sm text-gray-600">
-                          <div className="flex items-center space-x-1">
-                            <MapPin className="w-4 h-4" />
-                            <span>{submission.location}</span>
-                          </div>
-                          <div>Category: {submission.category}</div>
-                          <div>Submitted: {submission.date}</div>
-                        </div>
-                        <div className="flex justify-between items-center mt-4 pt-3 border-t">
-                          <div className="text-sm">
-                            <div className="font-semibold text-green-600">{submission.earnings}</div>
-                            <div className="text-gray-600">{submission.views} views</div>
-                          </div>
-                          <Button variant="outline" size="sm">
-                            View Details
-                          </Button>
-                        </div>
-                      </CardContent>
-                    </Card>
-                  </motion.div>
-                ))}
-              </div>
-            </div>
-          </TabsContent>
-
-          {/* Earnings Tab */}
-          <TabsContent value="earnings">
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-              <div className="lg:col-span-2 space-y-6">
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                  <Card className="p-6 text-center bg-gradient-to-br from-green-50 to-emerald-50">
-                    <DollarSign className="w-8 h-8 text-green-600 mx-auto mb-2" />
-                    <div className="text-2xl font-bold text-green-600">$580</div>
-                    <div className="text-sm text-gray-600">Total Earnings</div>
-                  </Card>
-                  <Card className="p-6 text-center bg-gradient-to-br from-blue-50 to-cyan-50">
-                    <TrendingUp className="w-8 h-8 text-blue-600 mx-auto mb-2" />
-                    <div className="text-2xl font-bold text-blue-600">$125</div>
-                    <div className="text-sm text-gray-600">This Month</div>
-                  </Card>
-                  <Card className="p-6 text-center bg-gradient-to-br from-purple-50 to-pink-50">
-                    <Award className="w-8 h-8 text-purple-600 mx-auto mb-2" />
-                    <div className="text-2xl font-bold text-purple-600">$85</div>
-                    <div className="text-sm text-gray-600">Best Month</div>
-                  </Card>
-                </div>
-
-                <Card className="p-6">
-                  <h3 className="text-xl font-bold mb-4">Earnings History</h3>
-                  <div className="space-y-4">
-                    {[
-                      { month: "February 2024", amount: "$125", submissions: 3, status: "paid" },
-                      { month: "January 2024", amount: "$85", submissions: 2, status: "paid" },
-                      { month: "December 2023", amount: "$200", submissions: 4, status: "paid" },
-                      { month: "November 2023", amount: "$170", submissions: 3, status: "paid" }
-                    ].map((period, index) => (
-                      <div key={index} className="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
-                        <div>
-                          <div className="font-medium">{period.month}</div>
-                          <div className="text-sm text-gray-600">{period.submissions} submissions</div>
-                        </div>
-                        <div className="text-right">
-                          <div className="font-bold text-green-600">{period.amount}</div>
-                          <Badge variant="secondary" className="bg-green-100 text-green-800">
-                            {period.status}
-                          </Badge>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </Card>
-              </div>
-
-              <div className="space-y-6">
-                <Card className="p-6">
-                  <h3 className="text-lg font-bold mb-4">Payment Information</h3>
-                  <div className="space-y-3">
-                    <div>
-                      <div className="text-sm text-gray-600">Payment Method</div>
-                      <div className="font-medium">Bank Transfer</div>
-                    </div>
-                    <div>
-                      <div className="text-sm text-gray-600">Next Payment</div>
-                      <div className="font-medium">March 1, 2024</div>
-                    </div>
-                    <div>
-                      <div className="text-sm text-gray-600">Pending</div>
-                      <div className="font-medium text-yellow-600">$45</div>
-                    </div>
-                  </div>
-                  <Button className="w-full mt-4" variant="outline">
-                    Update Payment Info
-                  </Button>
-                </Card>
-
-                <Card className="p-6">
-                  <h3 className="text-lg font-bold mb-4">Performance Metrics</h3>
-                  <div className="space-y-3">
-                    <div className="flex justify-between">
-                      <span>Approval Rate</span>
-                      <span className="font-semibold text-green-600">92%</span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span>Avg. Earnings/Video</span>
-                      <span className="font-semibold">$65</span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span>Total Views</span>
-                      <span className="font-semibold">15.2K</span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span>Response Time</span>
-                      <span className="font-semibold">3 days</span>
-                    </div>
-                  </div>
-                </Card>
-              </div>
-            </div>
-          </TabsContent>
-
-          {/* Community Tab */}
-          <TabsContent value="community">
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-              <div className="lg:col-span-2 space-y-6">
-                <Card className="p-6">
-                  <h3 className="text-xl font-bold mb-4">Top Contributors Leaderboard</h3>
-                  <div className="space-y-4">
-                    {leaderboard.map((contributor, index) => (
-                      <div 
-                        key={index} 
-                        className={`flex items-center justify-between p-4 rounded-lg ${
-                          contributor.name === "You" ? 'bg-yellow-50 border border-yellow-200' : 'bg-gray-50'
-                        }`}
-                      >
-                        <div className="flex items-center space-x-4">
-                          <div className={`w-8 h-8 rounded-full flex items-center justify-center text-white font-bold ${
-                            index === 0 ? 'bg-yellow-500' : 
-                            index === 1 ? 'bg-gray-400' : 
-                            index === 2 ? 'bg-orange-500' : 'bg-blue-500'
-                          }`}>
-                            {contributor.rank}
-                          </div>
-                          <div>
-                            <div className="font-medium">{contributor.name}</div>
-                            <div className="text-sm text-gray-600">{contributor.location}</div>
-                          </div>
-                        </div>
-                        <div className="text-right">
-                          <div className="font-bold text-green-600">{contributor.earnings}</div>
-                          <div className="text-sm text-gray-600">{contributor.submissions} submissions</div>
-                        </div>
-                        <Badge variant="secondary" className={`${
-                          contributor.badge === 'Gold' ? 'bg-yellow-100 text-yellow-800' :
-                          contributor.badge === 'Silver' ? 'bg-gray-100 text-gray-800' :
-                          contributor.badge === 'Bronze' ? 'bg-orange-100 text-orange-800' :
-                          'bg-blue-100 text-blue-800'
-                        }`}>
-                          {contributor.badge}
+                      
+                      {story.featured && (
+                        <Badge className="absolute top-2 left-2 bg-golden-yellow text-dark-brown">
+                          Featured
                         </Badge>
-                      </div>
-                    ))}
-                  </div>
-                </Card>
+                      )}
+                      
+                      {story.premium && (
+                        <Badge className="absolute top-2 right-2 bg-blue-600 text-white">
+                          Premium
+                        </Badge>
+                      )}
 
-                <Card className="p-6">
-                  <h3 className="text-xl font-bold mb-4">Community Challenges</h3>
-                  <div className="space-y-4">
-                    {[
-                      { title: "Festival Season", description: "Share videos of local festivals", reward: "$200 bonus", deadline: "March 31" },
-                      { title: "Culinary Heritage", description: "Document traditional cooking methods", reward: "$150 bonus", deadline: "April 15" },
-                      { title: "Craft Masters", description: "Feature local artisans at work", reward: "$100 bonus", deadline: "April 30" }
-                    ].map((challenge, index) => (
-                      <div key={index} className="p-4 border border-burnt-orange/20 rounded-lg bg-burnt-orange/5">
-                        <div className="flex justify-between items-start mb-2">
-                          <h4 className="font-semibold">{challenge.title}</h4>
-                          <Badge className="bg-burnt-orange text-white">{challenge.reward}</Badge>
+                      <Badge className={`absolute bottom-2 left-2 ${getTypeColor(story.type)}`}>
+                        {getTypeIcon(story.type)}
+                        <span className="ml-1 capitalize">{story.type}</span>
+                      </Badge>
+                    </div>
+
+                    <CardContent className="p-6">
+                      <div className="mb-3">
+                        <h3 className="font-semibold text-lg text-dark-brown group-hover:text-cyan-600 transition-colors line-clamp-2">
+                          {story.title}
+                        </h3>
+                        <p className="text-sm text-gray-600 mt-2 line-clamp-3">
+                          {story.description}
+                        </p>
+                      </div>
+
+                      <div className="space-y-2 mb-4">
+                        <div className="flex items-center text-sm text-gray-500">
+                          <Camera className="h-3 w-3 mr-2" />
+                          <span className="font-medium">{story.contributor.name}</span>
+                          {story.contributor.verified && (
+                            <Award className="h-3 w-3 ml-1 text-green-500" />
+                          )}
                         </div>
-                        <p className="text-sm text-gray-600 mb-2">{challenge.description}</p>
-                        <div className="text-xs text-gray-500">Deadline: {challenge.deadline}</div>
+                        <div className="flex items-center text-sm text-gray-500">
+                          <MapPin className="h-3 w-3 mr-2" />
+                          <span>{story.location.town}, {story.location.country}</span>
+                        </div>
+                        <div className="flex items-center text-sm text-gray-500">
+                          <Badge variant="outline" className="text-xs">
+                            {story.tribe}
+                          </Badge>
+                        </div>
                       </div>
-                    ))}
-                  </div>
-                </Card>
-              </div>
 
-              <div className="space-y-6">
-                <Card className="p-6">
-                  <h3 className="text-lg font-bold mb-4">Your Rank</h3>
-                  <div className="text-center">
-                    <div className="text-3xl font-bold text-burnt-orange mb-2">#5</div>
-                    <div className="text-sm text-gray-600 mb-4">out of 1,247 contributors</div>
-                    <Badge className="bg-blue-100 text-blue-800">Explorer</Badge>
-                  </div>
-                  <div className="mt-4 text-center">
-                    <div className="text-sm text-gray-600">Next Badge: Rising Star</div>
-                    <Progress value={60} className="mt-2" />
-                    <div className="text-xs text-gray-500 mt-1">8 more submissions needed</div>
-                  </div>
-                </Card>
+                      <div className="flex items-center justify-between text-sm text-gray-500 mb-4">
+                        <div className="flex items-center space-x-3">
+                          <div className="flex items-center">
+                            <Eye className="h-3 w-3 mr-1" />
+                            {story.views.toLocaleString()}
+                          </div>
+                          <div className="flex items-center">
+                            <Heart className="h-3 w-3 mr-1" />
+                            {story.likes}
+                          </div>
+                          <div className="flex items-center">
+                            <MessageCircle className="h-3 w-3 mr-1" />
+                            {story.comments}
+                          </div>
+                        </div>
+                        <span>{story.publishDate}</span>
+                      </div>
 
-                <Card className="p-6">
-                  <h3 className="text-lg font-bold mb-4">Training Resources</h3>
-                  <div className="space-y-3">
-                    <Button variant="outline" className="w-full justify-start">
-                      📹 Video Production Tips
-                    </Button>
-                    <Button variant="outline" className="w-full justify-start">
-                      📝 Storytelling Workshop
-                    </Button>
-                    <Button variant="outline" className="w-full justify-start">
-                      🎨 Cultural Sensitivity Guide
-                    </Button>
-                    <Button variant="outline" className="w-full justify-start">
-                      💰 Maximizing Earnings
-                    </Button>
-                  </div>
-                </Card>
-
-                <Card className="p-6">
-                  <h3 className="text-lg font-bold mb-4">Community Stats</h3>
-                  <div className="space-y-3">
-                    <div className="flex justify-between">
-                      <span>Active Contributors</span>
-                      <span className="font-semibold">1,247</span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span>Stories Shared</span>
-                      <span className="font-semibold">5,432</span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span>Countries Covered</span>
-                      <span className="font-semibold">34</span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span>Total Earnings Paid</span>
-                      <span className="font-semibold text-green-600">$234K</span>
-                    </div>
-                  </div>
-                </Card>
-              </div>
+                      {isCorrespondent && story.contributor.name === user?.firstName && (
+                        <div className="flex items-center justify-between pt-3 border-t">
+                          <span className="text-sm text-gray-600">Earnings</span>
+                          <span className="font-semibold text-green-600">
+                            ${story.earnings.toFixed(2)}
+                          </span>
+                        </div>
+                      )}
+                    </CardContent>
+                  </Card>
+                </motion.div>
+              ))}
             </div>
-          </TabsContent>
-        </Tabs>
+
+            {filteredStories.length === 0 && (
+              <div className="text-center py-12">
+                <Camera className="h-16 w-16 text-gray-300 mx-auto mb-4" />
+                <h3 className="text-xl font-semibold text-gray-600 mb-2">No stories found</h3>
+                <p className="text-gray-500">Try adjusting your search or filter criteria</p>
+              </div>
+            )}
+
+            {/* Call to Action */}
+            {!isCorrespondent && isAuthenticated && (
+              <Card className="mt-8 bg-gradient-to-r from-cyan-50 to-blue-50 border-cyan-200">
+                <CardContent className="p-8 text-center">
+                  <Camera className="h-12 w-12 text-cyan-600 mx-auto mb-4" />
+                  <h3 className="font-display text-2xl font-bold text-dark-brown mb-4">
+                    Share Your Community's Story
+                  </h3>
+                  <p className="text-gray-600 mb-6 max-w-2xl mx-auto">
+                    Become a MyBlak correspondent and earn money while sharing the beautiful stories, 
+                    traditions, and daily life of your community with the world.
+                  </p>
+                  <Button size="lg" className="bg-cyan-500 hover:bg-cyan-600 text-white">
+                    <Plus className="h-5 w-5 mr-2" />
+                    Apply as Correspondent
+                  </Button>
+                </CardContent>
+              </Card>
+            )}
+          </div>
+        </div>
       </div>
     </div>
   );
 }
-
-export default CorrespondentsPortal;

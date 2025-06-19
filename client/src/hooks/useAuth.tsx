@@ -17,6 +17,7 @@ export interface AuthContextType {
   user: User | null;
   token: string | null;
   isLoading: boolean;
+  isAuthenticated: boolean;
   login: (email: string, password: string) => Promise<void>;
   register: (data: RegisterData) => Promise<void>;
   logout: () => void;
@@ -76,10 +77,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const fetchUser = async (authToken: string) => {
     try {
-      const response = await apiRequest('GET', '/api/auth/me', undefined, {
+      const userData = await apiRequest('GET', '/api/auth/me', undefined, {
         'Authorization': `Bearer ${authToken}`
       });
-      setUser(response);
+      setUser(userData);
     } catch (error) {
       console.error('Failed to fetch user:', error);
       localStorage.removeItem('auth_token');
@@ -92,12 +93,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const login = async (email: string, password: string) => {
     try {
       setIsLoading(true);
-      const response = await apiRequest('POST', '/api/auth/login', {
+      const responseData = await apiRequest('POST', '/api/auth/login', {
         email,
         password
       });
       
-      const { token: newToken, user: userData } = response;
+      const { token: newToken, user: userData } = responseData;
       setToken(newToken);
       setUser(userData);
       localStorage.setItem('auth_token', newToken);
@@ -112,9 +113,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const register = async (registerData: RegisterData) => {
     try {
       setIsLoading(true);
-      const response = await apiRequest('POST', '/api/auth/register', registerData);
+      const responseData = await apiRequest('POST', '/api/auth/register', registerData);
       
-      const { token: newToken, user: userData } = response;
+      const { token: newToken, user: userData } = responseData;
       setToken(newToken);
       setUser(userData);
       localStorage.setItem('auth_token', newToken);
@@ -136,10 +137,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (!token) throw new Error('Not authenticated');
     
     try {
-      const response = await apiRequest('PUT', '/api/auth/me', updates, {
+      const userData = await apiRequest('PUT', '/api/auth/me', updates, {
         'Authorization': `Bearer ${token}`
       });
-      setUser(response);
+      setUser(userData);
     } catch (error) {
       console.error('Profile update failed:', error);
       throw error;
@@ -168,6 +169,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     user,
     token,
     isLoading,
+    isAuthenticated: !!user,
     login,
     register,
     logout,
