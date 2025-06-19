@@ -103,20 +103,6 @@ router.post('/login', async (req, res) => {
     // Generate token
     const token = generateToken(user);
 
-    // Store session for security tracking
-    try {
-      const tokenHash = Buffer.from(token).toString('base64');
-      await storage.createSession({
-        userId: user.id,
-        tokenHash,
-        expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000), // 7 days
-        userAgent: req.headers['user-agent'],
-        ipAddress: req.ip,
-      });
-    } catch (sessionError) {
-      console.log('Session creation failed, continuing with login:', sessionError);
-    }
-
     res.json({
       message: 'Login successful',
       user: {
