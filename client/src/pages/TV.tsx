@@ -109,7 +109,18 @@ export default function TV() {
   const { data: tvContent = [], isLoading, error, refetch } = useQuery({
     queryKey: ["/api/tv/content"],
     retry: 3,
+    refetchInterval: 15000, // Refresh every 15 seconds
+    staleTime: 5000, // Consider data stale after 5 seconds
   });
+
+  // Log content for debugging
+  useEffect(() => {
+    if (tvContent && tvContent.length > 0) {
+      console.log(`TV Platform loaded ${tvContent.length} published content items:`, tvContent.map((c: any) => ({ id: c.id, title: c.title, category: c.category })));
+    } else {
+      console.log('No TV content loaded or empty array');
+    }
+  }, [tvContent]);
 
   const categories = [
     { id: "all", name: "All", color: "bg-gray-500", icon: Grid3X3 },

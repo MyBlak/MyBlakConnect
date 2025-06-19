@@ -4,14 +4,21 @@ import { authenticateToken, requireAdmin } from "./auth";
 import type { AuthenticatedRequest } from "./auth";
 
 export function registerTvRoutes(app: Express) {
-  // Public route - Get TV content for display (all users can see, auth required to play)
+  // Public route - Get TV content for display (only published content)
   app.get("/api/tv/content", async (req, res) => {
     try {
       const limit = parseInt(req.query.limit as string) || 50;
       const offset = parseInt(req.query.offset as string) || 0;
       
-      const content = await storage.getTvContent(limit, offset);
-      res.json(content);
+      const allContent = await storage.getTvContent(limit * 2, offset); // Get more to filter
+      // Filter to only show published content for public TV platform
+      const publishedContent = allContent.filter((content: any) => content.isPublished === true);
+      
+      // Limit to requested amount after filtering
+      const limitedContent = publishedContent.slice(0, limit);
+      
+      console.log(`Serving ${limitedContent.length} published TV content items to public platform`);
+      res.json(limitedContent);
     } catch (error) {
       console.error("Error fetching TV content:", error);
       res.status(500).json({ message: "Failed to fetch TV content" });

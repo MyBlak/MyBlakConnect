@@ -311,19 +311,68 @@ function TvContentCRM() {
                       setEditingContent(content);
                       setIsEditDialogOpen(true);
                     }}
-                    onDelete={(id: string) => {
-                      setLocalTvContents(prev => prev.filter((c: any) => c.id !== id));
-                      toast({
-                        title: "Content deleted",
-                        description: "TV content has been removed successfully"
-                      });
+                    onDelete={async (id: string) => {
+                      try {
+                        const token = localStorage.getItem('adminToken');
+                        const response = await fetch(`/api/admin/tv/content/${id}`, {
+                          method: 'DELETE',
+                          headers: {
+                            'Authorization': `Bearer ${token}`,
+                          },
+                        });
+
+                        if (response.ok) {
+                          setLocalTvContents(prev => prev.filter((c: any) => c.id !== id));
+                          queryClient.invalidateQueries({ queryKey: ["/api/admin/tv/content"] });
+                          queryClient.invalidateQueries({ queryKey: ["/api/tv/content"] });
+                          toast({
+                            title: "Content deleted",
+                            description: "TV content has been removed successfully"
+                          });
+                        } else {
+                          throw new Error('Failed to delete content');
+                        }
+                      } catch (error) {
+                        console.error('Error deleting content:', error);
+                        toast({
+                          title: "Delete failed",
+                          description: "Failed to delete content. Please try again.",
+                          variant: "destructive"
+                        });
+                      }
                     }}
-                    onPublish={(updatedContent: any) => {
-                      setLocalTvContents(prev => prev.map((c: any) => c.id === updatedContent.id ? updatedContent : c));
-                      toast({
-                        title: "Content published",
-                        description: "Content is now live on MyBlak TV"
-                      });
+                    onPublish={async (updatedContent: any) => {
+                      try {
+                        const token = localStorage.getItem('adminToken');
+                        const response = await fetch(`/api/admin/tv/content/${updatedContent.id}`, {
+                          method: 'PUT',
+                          headers: {
+                            'Authorization': `Bearer ${token}`,
+                            'Content-Type': 'application/json'
+                          },
+                          body: JSON.stringify({ ...updatedContent, isPublished: true, status: 'published' })
+                        });
+
+                        if (response.ok) {
+                          const updated = await response.json();
+                          setLocalTvContents(prev => prev.map((c: any) => c.id === updated.id ? updated : c));
+                          queryClient.invalidateQueries({ queryKey: ["/api/admin/tv/content"] });
+                          queryClient.invalidateQueries({ queryKey: ["/api/tv/content"] });
+                          toast({
+                            title: "Content published",
+                            description: "Content is now live on MyBlak TV"
+                          });
+                        } else {
+                          throw new Error('Failed to publish content');
+                        }
+                      } catch (error) {
+                        console.error('Error publishing content:', error);
+                        toast({
+                          title: "Publish failed",
+                          description: "Failed to publish content. Please try again.",
+                          variant: "destructive"
+                        });
+                      }
                     }}
                   />
                 ))}
@@ -693,85 +742,7 @@ function TvContentItem({ content, onEdit, onDelete, onPublish }: TvContentItemPr
   );
 }
 
-// Create TV Content Form Component
-interface CreateTvContentFormProps {
-  onSuccess: (content: any) => void;
-}
-
-function CreateTvContentForm({ onSuccess }: CreateTvContentFormProps) {
-  const [formData, setFormData] = useState({
-    title: '',
-    description: '',
-    category: 'history',
-    author: '',
-    tags: '',
-    quality: 'HD',
-    subtitles: '',
-    featured: false,
-    publishDate: ''
-  });
-  const [videoFile, setVideoFile] = useState<File | null>(null);
-  const [thumbnailFile, setThumbnailFile] = useState<File | null>(null);
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    
-    try {
-      // Create FormData for file upload
-      const uploadData = new FormData();
-      uploadData.append('title', formData.title);
-      uploadData.append('description', formData.description);
-      uploadData.append('category', formData.category);
-      uploadData.append('author', formData.author);
-      uploadData.append('tags', formData.tags);
-      uploadData.append('quality', formData.quality);
-      uploadData.append('subtitles', formData.subtitles);
-      uploadData.append('featured', formData.featured.toString());
-      uploadData.append('publishDate', formData.publishDate);
-      
-      if (videoFile) {
-        uploadData.append('video', videoFile);
-      }
-      if (thumbnailFile) {
-        uploadData.append('thumbnail', thumbnailFile);
-      }
-
-      // Upload content to server
-      const token = localStorage.getItem('adminToken');
-      const response = await fetch('/api/admin/tv/content', {
-        method: 'POST',
-        headers: {
-          'Authorization': `Bearer ${token}`,
-        },
-        body: uploadData,
-      });
-
-      if (!response.ok) {
-        throw new Error('Failed to create content');
-      }
-
-      const newContent = await response.json();
-      onSuccess(newContent);
-    } catch (error) {
-      console.error('Error creating content:', error);
-      // Fallback to local state for now
-      const newContent = {
-        id: Date.now().toString(),
-        ...formData,
-        tags: formData.tags.split(',').map((tag: string) => tag.trim()).filter((tag: string) => tag),
-        subtitles: formData.subtitles.split(',').map((sub: string) => sub.trim()).filter((sub: string) => sub),
-        uploadDate: new Date().toISOString().split('T')[0],
-        status: 'draft',
-        views: 0,
-        likes: 0,
-        duration: "00:00",
-        thumbnail: thumbnailFile ? URL.createObjectURL(thumbnailFile) : "/api/placeholder/320/180",
-        videoUrl: videoFile ? URL.createObjectURL(videoFile) : ""
-      };
-      
-      onSuccess(newContent);
-    }
-  };
+// Placeholder - Use the new CreateTvContentForm component
 
   return (
     <form onSubmit={handleSubmit} className="space-y-6">
