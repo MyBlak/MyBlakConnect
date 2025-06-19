@@ -102,7 +102,7 @@ const dailyStreak = 12;
 const totalXP = 2340;
 const level = 8;
 
-export default function LanguageHub() {
+function LanguageHub() {
   const [selectedLanguage, setSelectedLanguage] = useState(languages[0]);
 
   return (

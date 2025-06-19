@@ -55,7 +55,7 @@ const recommendations = {
   ]
 };
 
-export default function TrueIdentity() {
+function TrueIdentity() {
   const [currentStep, setCurrentStep] = useState(1);
   const [searchTown, setSearchTown] = useState("");
   const [showResults, setShowResults] = useState(false);

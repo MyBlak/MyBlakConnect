@@ -119,7 +119,7 @@ const researchEntries = [
   }
 ];
 
-export default function ResearchPortal() {
+function ResearchPortal() {
   const [selectedCategory, setSelectedCategory] = useState("all");
   const [selectedRegion, setSelectedRegion] = useState("All Regions");
   const [selectedPeriod, setSelectedPeriod] = useState("All Periods");

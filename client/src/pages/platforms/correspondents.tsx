@@ -67,7 +67,7 @@ const leaderboard = [
   { rank: 5, name: "You", location: "Abuja, NG", submissions: 12, earnings: "$580", badge: "Explorer" }
 ];
 
-export default function CorrespondentsPortal() {
+function CorrespondentsPortal() {
   const [uploadType, setUploadType] = useState("video");
   const [selectedCategory, setSelectedCategory] = useState("");
   const [title, setTitle] = useState("");

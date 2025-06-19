@@ -89,7 +89,7 @@ const featuredVideos = [
   }
 ];
 
-export default function TvPlatform() {
+function TvPlatform() {
   const [darkMode, setDarkMode] = useState(true);
   const [selectedCategory, setSelectedCategory] = useState("all");
   const [selectedRegion, setSelectedRegion] = useState("All Regions");
