@@ -27,6 +27,7 @@ function AdminRouter() {
   // Check if user has admin token
   const hasAdminAccess = () => {
     const adminToken = localStorage.getItem("admin_token");
+    console.log("Checking admin access, token exists:", !!adminToken);
     return adminToken !== null;
   };
 

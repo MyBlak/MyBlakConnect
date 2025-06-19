@@ -54,14 +54,12 @@ export default function AdminLoginForm({ onLoginSuccess }: LoginFormProps) {
       // Store auth token
       if (data.token) {
         localStorage.setItem("admin_token", data.token);
+        console.log("Token stored:", data.token.substring(0, 20) + "...");
       }
 
-      // Success callback or redirect
-      if (onLoginSuccess) {
-        onLoginSuccess();
-      } else {
-        setLocation("/admin");
-      }
+      // Force page reload to trigger router re-evaluation
+      console.log("Login successful, reloading to trigger auth check");
+      window.location.href = "/admin/dashboard";
     } catch (error: any) {
       setError(error.message || "Invalid email or password");
     } finally {
