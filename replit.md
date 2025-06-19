@@ -181,6 +181,13 @@ Changelog:
   * Upgraded seller dashboard with detailed sales analytics, product performance tracking, order management, and customer insights
   * Added interactive charts and data visualizations using Recharts for both admin and seller portals
   * Integrated cultural heritage tracking and African vendor-specific analytics throughout both portals
+- June 19, 2025. Enhanced platform menu and featured content showcase:
+  * Transformed platforms section into interactive visual menu with preview images from African cultural assets
+  * Added unique visual placeholders and platform-specific content for each of the 6 platforms
+  * Created platform-specific featured stories section showcasing content from Research Portal, Language Hub, and MyBlak TV
+  * Implemented new tab functionality for featured stories with proper linking to respective platforms
+  * Enhanced cards with platform-specific branding, colors, and call-to-action buttons
+  * Added authentic content examples including Timbuktu libraries research, Yoruba language learning, and Ethiopian coffee ceremony documentary
 ```
 
 ## User Preferences
