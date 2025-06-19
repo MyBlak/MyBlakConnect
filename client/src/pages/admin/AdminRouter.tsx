@@ -10,7 +10,7 @@ import AdminUsers from "./Users";
 import AdminContent from "./Content";
 import AdminAnalytics from "./Analytics";
 import AdminSettings from "./Settings";
-import TvCms from "./TvCms";
+import TvContentCRM from "./TvContent";
 import MarketplaceCms from "./MarketplaceCms";
 import LanguageCms from "./LanguageCms";
 import ResearchCms from "./ResearchCms";
@@ -57,6 +57,7 @@ function AdminRouter() {
         <Route path="/admin/settings" component={AdminSettings} />
         
         {/* Platform CMS Routes */}
+        <Route path="/admin/tv" component={TvContentCRM} />
         <Route path="/admin/tv-cms" component={TvCms} />
         <Route path="/admin/marketplace-cms" component={MarketplaceCms} />
         <Route path="/admin/language-cms" component={LanguageCms} />
