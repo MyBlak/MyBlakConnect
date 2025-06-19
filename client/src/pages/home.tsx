@@ -13,7 +13,8 @@ import {
   ArrowRight,
   Heart,
   Users,
-  Share2
+  Share2,
+  Edit3
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -346,14 +347,14 @@ export default function Home() {
                   </Button>
                 </Link>
               )}
-              <Link href="/media-management">
+              <Link href="/content-management">
                 <Button 
                   size="lg" 
                   variant="outline" 
                   className="border-white text-white hover:bg-white hover:text-dark-brown"
                 >
-                  <Play className="mr-2 h-5 w-5" />
-                  Media Gallery
+                  <Edit3 className="mr-2 h-5 w-5" />
+                  Content Studio
                 </Button>
               </Link>
             </div>
