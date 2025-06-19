@@ -19,8 +19,6 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { useAuth } from "@/hooks/useAuth";
-import { MediaGallery } from "@/components/MediaGallery";
-import { InteractiveMap } from "@/components/InteractiveMap";
 
 interface Platform {
   id: string;
@@ -262,7 +260,8 @@ const mapLocations = [
 ];
 
 export default function Home() {
-  const { user, isAuthenticated } = useAuth();
+  const { user, isLoading } = useAuth();
+  const isAuthenticated = !!user;
   const [currentStory, setCurrentStory] = useState(0);
   const [email, setEmail] = useState("");
   const [isSubscribed, setIsSubscribed] = useState(false);
