@@ -424,7 +424,38 @@ export const userFollows = pgTable("user_follows", {
 });
 
 // Type exports
-
+export type User = typeof users.$inferSelect;
+export type InsertUser = typeof users.$inferInsert;
+export type AdminRole = typeof adminRoles.$inferSelect;
+export type UserSession = typeof userSessions.$inferSelect;
+export type Category = typeof categories.$inferSelect;
+export type Vendor = typeof vendors.$inferSelect;
+export type InsertVendor = typeof vendors.$inferInsert;
+export type Product = typeof products.$inferSelect;
+export type InsertProduct = typeof products.$inferInsert;
+export type Customer = typeof customers.$inferSelect;
+export type InsertCustomer = typeof customers.$inferInsert;
+export type Order = typeof orders.$inferSelect;
+export type InsertOrder = typeof orders.$inferInsert;
+export type OrderItem = typeof orderItems.$inferSelect;
+export type CartItem = typeof cartItems.$inferSelect;
+export type Content = typeof content.$inferSelect;
+export type InsertContent = typeof content.$inferInsert;
+export type TvContent = typeof tvContent.$inferSelect;
+export type InsertTvContent = typeof tvContent.$inferInsert;
+export type Newsletter = typeof newsletters.$inferSelect;
+export type InsertNewsletter = typeof newsletters.$inferInsert;
+export type Platform = typeof platforms.$inferSelect;
+export type Story = typeof stories.$inferSelect;
+export type Location = typeof locations.$inferSelect;
+export type Testimonial = typeof testimonials.$inferSelect;
+export type AdminLog = typeof adminLogs.$inferSelect;
+export type CulturalRegion = typeof culturalRegions.$inferSelect;
+export type InsertCulturalRegion = typeof culturalRegions.$inferInsert;
+export type Post = typeof posts.$inferSelect;
+export type InsertPost = typeof posts.$inferInsert;
+export type PostComment = typeof postComments.$inferSelect;
+export type InsertPostComment = typeof postComments.$inferInsert;
 export type PostLike = typeof postLikes.$inferSelect;
 export type CommentLike = typeof commentLikes.$inferSelect;
 export type UserFollow = typeof userFollows.$inferSelect;

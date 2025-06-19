@@ -3,6 +3,7 @@ import { createServer, type Server } from "http";
 import cookieParser from "cookie-parser";
 import { storage } from "./storage";
 import { authRoutes } from "./auth-routes";
+import { registerTvRoutes } from "./tv-routes";
 import { authenticateToken, requireRole, requireTier, hasFeatureAccess } from "./auth";
 import type { AuthenticatedRequest } from "./auth";
 import { insertNewsletterSchema, insertVendorSchema, insertProductSchema, insertCustomerSchema } from "@shared/schema";
@@ -22,8 +23,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Auth routes
   app.use('/api/auth', authRoutes);
   
-  // Authentication routes
-  app.use('/api/auth', authRoutes);
+  // Register TV routes
+  registerTvRoutes(app);
   // Newsletter subscription
   app.post("/api/newsletter/subscribe", async (req, res) => {
     try {
