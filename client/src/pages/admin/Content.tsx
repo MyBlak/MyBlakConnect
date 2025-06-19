@@ -273,23 +273,21 @@ function AdminContent() {
                       key={content.id} 
                       content={content}
                       onEdit={(content) => {
-                        if (content.status === 'published') {
-                          // Update existing content
-                          setContents(prev => prev.map(c => c.id === content.id ? content : c));
-                          toast({
-                            title: "Content updated",
-                            description: "Content has been updated successfully"
-                          });
-                        } else {
-                          setEditingContent(content);
-                          setIsEditDialogOpen(true);
-                        }
+                        setEditingContent(content);
+                        setIsEditDialogOpen(true);
                       }}
                       onDelete={(id: string) => {
                         setContents(prev => prev.filter(c => c.id !== id));
                         toast({
                           title: "Content deleted",
                           description: "Content has been removed successfully"
+                        });
+                      }}
+                      onPublish={(updatedContent) => {
+                        setContents(prev => prev.map(c => c.id === updatedContent.id ? updatedContent : c));
+                        toast({
+                          title: "Content published",
+                          description: "Content is now live and visible to users"
                         });
                       }}
                     />
@@ -498,9 +496,10 @@ interface ContentItemProps {
   content: any;
   onEdit: (content: any) => void;
   onDelete: (id: string) => void;
+  onPublish?: (content: any) => void;
 }
 
-function ContentItem({ content, onEdit, onDelete }: ContentItemProps) {
+function ContentItem({ content, onEdit, onDelete, onPublish }: ContentItemProps) {
   const getStatusColor = (status: string) => {
     switch(status) {
       case 'published': return 'bg-green-100 text-green-800';
@@ -558,7 +557,9 @@ function ContentItem({ content, onEdit, onDelete }: ContentItemProps) {
               onClick={() => {
                 // Quick publish functionality
                 const updatedContent = { ...content, status: 'published' };
-                onEdit(updatedContent);
+                if (onPublish) {
+                  onPublish(updatedContent);
+                }
               }}
             >
               <Eye className="h-4 w-4 mr-1" />
