@@ -103,7 +103,14 @@ function AdminLayout({ children }: AdminLayoutProps) {
               <Button variant="ghost" size="sm">
                 <Bell className="h-4 w-4" />
               </Button>
-              <Button variant="ghost" size="sm">
+              <Button 
+                variant="ghost" 
+                size="sm"
+                onClick={() => {
+                  localStorage.removeItem("admin_token");
+                  window.location.href = "/admin";
+                }}
+              >
                 <LogOut className="h-4 w-4" />
                 <span className="ml-2">Logout</span>
               </Button>
