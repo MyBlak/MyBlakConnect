@@ -348,6 +348,16 @@ export default function Home() {
                 </Link>
               )}
               <div className="flex space-x-3">
+                <Link href="/profile">
+                  <Button 
+                    size="lg" 
+                    variant="outline" 
+                    className="border-white text-white hover:bg-white hover:text-dark-brown"
+                  >
+                    <Users className="mr-2 h-5 w-5" />
+                    My Profile
+                  </Button>
+                </Link>
                 <Link href="/content-management">
                   <Button 
                     size="lg" 
@@ -356,16 +366,6 @@ export default function Home() {
                   >
                     <Edit3 className="mr-2 h-5 w-5" />
                     Content Studio
-                  </Button>
-                </Link>
-                <Link href="/media-management">
-                  <Button 
-                    size="lg" 
-                    variant="outline" 
-                    className="border-white text-white hover:bg-white hover:text-dark-brown"
-                  >
-                    <Play className="mr-2 h-5 w-5" />
-                    Media Gallery
                   </Button>
                 </Link>
               </div>

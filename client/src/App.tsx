@@ -19,6 +19,7 @@ import TrueIdentity from "@/pages/platforms/true-identity";
 import AdminPortal from "@/pages/admin-portal";
 import ContentManagement from "@/pages/content-management";
 import MediaManagement from "@/pages/media-management";
+import UserProfilePage from "@/pages/user-profile";
 
 function Router() {
   return (
@@ -35,6 +36,7 @@ function Router() {
       <Route path="/admin/:section" component={AdminPortal} />
       <Route path="/content-management" component={ContentManagement} />
       <Route path="/media-management" component={MediaManagement} />
+      <Route path="/profile/:userId?" component={UserProfilePage} />
       <Route path="/auth" component={Auth} />
       <Route component={NotFound} />
     </Switch>
