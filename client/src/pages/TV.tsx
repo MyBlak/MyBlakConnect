@@ -33,8 +33,9 @@ export default function TV() {
   const { isAuthenticated, user } = useAuth();
   const { toast } = useToast();
 
-  const { data: content, isLoading } = useQuery({
-    queryKey: ["/api/admin/tv/content"],
+  const { data: tvContent = [], isLoading } = useQuery({
+    queryKey: ["/api/tv/content"],
+    refetchInterval: 5000, // Refetch every 5 seconds to show new uploads
   });
 
   const handleVideoClick = (video: any) => {
