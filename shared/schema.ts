@@ -226,6 +226,39 @@ export const content = pgTable("content", {
   updatedAt: timestamp("updated_at").defaultNow(),
 });
 
+// TV-specific content schema
+export const tvContent = pgTable("tv_content", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  title: varchar("title", { length: 200 }).notNull(),
+  slug: varchar("slug", { length: 200 }).unique().notNull(),
+  description: text("description"),
+  thumbnailUrl: varchar("thumbnail_url", { length: 500 }),
+  videoUrl: varchar("video_url", { length: 500 }),
+  duration: integer("duration"), // in seconds
+  category: varchar("category", { length: 100 }).notNull(), // Documentary, Series, Film, etc.
+  subcategory: varchar("subcategory", { length: 100 }), // Cultural, Historical, Educational, etc.
+  culturalOrigin: varchar("cultural_origin", { length: 100 }), // Yoruba, Igbo, Swahili, etc.
+  language: varchar("language", { length: 50 }).default("English"),
+  isPublished: boolean("is_published").default(false),
+  isFeatured: boolean("is_featured").default(false),
+  isPremium: boolean("is_premium").default(false),
+  tags: jsonb("tags"),
+  cast: jsonb("cast"),
+  crew: jsonb("crew"),
+  culturalContext: text("cultural_context"),
+  educationalValue: text("educational_value"),
+  ageRating: varchar("age_rating", { length: 10 }).default("PG"),
+  views: integer("views").default(0),
+  likes: integer("likes").default(0),
+  rating: decimal("rating", { precision: 3, scale: 2 }).default("0.00"),
+  ratingCount: integer("rating_count").default(0),
+  releaseYear: integer("release_year"),
+  authorId: uuid("author_id").references(() => users.id),
+  publishedAt: timestamp("published_at"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
 // Newsletter subscriptions
 export const newsletters = pgTable("newsletters", {
   id: uuid("id").primaryKey().defaultRandom(),
@@ -455,6 +488,16 @@ export const insertContentSchema = createInsertSchema(content).omit({
   updatedAt: true,
 });
 
+export const insertTvContentSchema = createInsertSchema(tvContent).omit({
+  id: true,
+  views: true,
+  likes: true,
+  rating: true,
+  ratingCount: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
 export const insertCulturalRegionSchema = createInsertSchema(culturalRegions).omit({
   id: true,
   createdAt: true,
@@ -481,9 +524,21 @@ export type InsertVendorType = z.infer<typeof insertVendorSchema>;
 export type InsertProductType = z.infer<typeof insertProductSchema>;
 export type InsertNewsletterType = z.infer<typeof insertNewsletterSchema>;
 export type InsertContentType = z.infer<typeof insertContentSchema>;
+export type InsertTvContentType = z.infer<typeof insertTvContentSchema>;
 export type InsertCulturalRegionType = z.infer<typeof insertCulturalRegionSchema>;
 export type InsertPostType = z.infer<typeof insertPostSchema>;
 export type InsertPostCommentType = z.infer<typeof insertPostCommentSchema>;
+
+// Type exports
+export type User = typeof users.$inferSelect;
+export type Vendor = typeof vendors.$inferSelect;
+export type Product = typeof products.$inferSelect;
+export type Newsletter = typeof newsletters.$inferSelect;
+export type Content = typeof content.$inferSelect;
+export type TvContent = typeof tvContent.$inferSelect;
+export type CulturalRegion = typeof culturalRegions.$inferSelect;
+export type Post = typeof posts.$inferSelect;
+export type PostComment = typeof postComments.$inferSelect;
 
 // Authentication schemas for validation
 export const loginSchema = createInsertSchema(users).pick({
