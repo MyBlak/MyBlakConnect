@@ -58,7 +58,7 @@ const upload = multer({
 
 export function registerTvAdminRoutes(app: Express) {
   // Get all TV content for admin
-  app.get("/api/admin/tv/content", async (req: AuthenticatedRequest, res) => {
+  app.get("/api/admin/tv/content", authenticateToken, async (req: AuthenticatedRequest, res) => {
     try {
       const limit = parseInt(req.query.limit as string) || 50;
       const offset = parseInt(req.query.offset as string) || 0;
@@ -148,7 +148,7 @@ export function registerTvAdminRoutes(app: Express) {
   );
 
   // Update TV content
-  app.put("/api/admin/tv/content/:id", async (req: AuthenticatedRequest, res) => {
+  app.put("/api/admin/tv/content/:id", authenticateToken, async (req: AuthenticatedRequest, res) => {
     try {
       const { id } = req.params;
       const updates = req.body;
@@ -192,7 +192,7 @@ export function registerTvAdminRoutes(app: Express) {
   });
 
   // Delete TV content
-  app.delete("/api/admin/tv/content/:id", async (req: AuthenticatedRequest, res) => {
+  app.delete("/api/admin/tv/content/:id", authenticateToken, async (req: AuthenticatedRequest, res) => {
     try {
       const { id } = req.params;
       
@@ -215,7 +215,7 @@ export function registerTvAdminRoutes(app: Express) {
   });
 
   // Get TV analytics for admin
-  app.get("/api/admin/tv/analytics", async (req: AuthenticatedRequest, res) => {
+  app.get("/api/admin/tv/analytics", authenticateToken, async (req: AuthenticatedRequest, res) => {
     try {
       const analytics = await storage.getTvAnalytics();
       res.json(analytics);
