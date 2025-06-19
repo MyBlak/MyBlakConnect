@@ -374,3 +374,17 @@ export type InsertVendorType = z.infer<typeof insertVendorSchema>;
 export type InsertProductType = z.infer<typeof insertProductSchema>;
 export type InsertNewsletterType = z.infer<typeof insertNewsletterSchema>;
 export type InsertContentType = z.infer<typeof insertContentSchema>;
+
+// Authentication schemas for validation
+export const loginSchema = createInsertSchema(users).pick({
+  email: true,
+  password: true,
+});
+
+export const registerSchema = createInsertSchema(users).pick({
+  email: true,
+  password: true,
+  firstName: true,
+  lastName: true,
+  role: true,
+});
