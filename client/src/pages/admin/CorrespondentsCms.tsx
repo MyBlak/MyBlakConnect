@@ -36,180 +36,174 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import {
-  MessageSquare,
   Users,
-  TrendingUp,
+  FileText,
+  Eye,
   Plus,
   Edit,
-  Trash2,
-  Eye,
-  DollarSign,
   CheckCircle,
+  XCircle,
+  Clock,
   MapPin,
-  Calendar,
+  Camera,
+  DollarSign,
 } from "lucide-react";
 
 const correspondentSchema = z.object({
-  name: z.string().min(1, "Name is required"),
-  email: z.string().email("Invalid email address"),
+  name: z.string().min(1, "Correspondent name is required"),
+  email: z.string().email("Valid email is required"),
   location: z.string().min(1, "Location is required"),
-  expertise: z.string().min(1, "Expertise area is required"),
-  biography: z.string().min(50, "Biography must be at least 50 characters"),
+  expertise: z.string().min(1, "Area of expertise is required"),
+  bio: z.string().min(50, "Bio must be at least 50 characters"),
+  isVerified: z.boolean().default(false),
   paymentRate: z.string().min(1, "Payment rate is required"),
-  status: z.string().min(1, "Status is required"),
 });
 
-const reportSchema = z.object({
-  title: z.string().min(1, "Title is required"),
-  location: z.string().min(1, "Location is required"),
-  category: z.string().min(1, "Category is required"),
+const storySchema = z.object({
+  title: z.string().min(1, "Story title is required"),
   content: z.string().min(100, "Content must be at least 100 characters"),
-  correspondentId: z.string().min(1, "Correspondent is required"),
-  priority: z.string().min(1, "Priority is required"),
+  correspondentId: z.string().min(1, "Correspondent selection is required"),
+  category: z.string().min(1, "Category is required"),
+  location: z.string().min(1, "Location is required"),
+  culturalTag: z.string().min(1, "Cultural tag is required"),
+  status: z.string().min(1, "Status is required"),
+  paymentStatus: z.string().min(1, "Payment status is required"),
 });
 
 type CorrespondentForm = z.infer<typeof correspondentSchema>;
-type ReportForm = z.infer<typeof reportSchema>;
-
-const expertiseAreas = [
-  "Political Affairs",
-  "Economic Development",
-  "Cultural Events",
-  "Social Issues",
-  "Environmental",
-  "Technology",
-  "Education",
-  "Healthcare",
-  "Agriculture",
-  "Tourism",
-];
-
-const reportCategories = [
-  "Breaking News",
-  "Feature Story",
-  "Cultural Report",
-  "Economic Analysis",
-  "Community Update",
-  "Event Coverage",
-  "Interview",
-  "Investigation",
-];
-
-const priorities = [
-  { value: "urgent", label: "Urgent", color: "destructive" },
-  { value: "high", label: "High", color: "default" },
-  { value: "medium", label: "Medium", color: "secondary" },
-  { value: "low", label: "Low", color: "outline" },
-];
+type StoryForm = z.infer<typeof storySchema>;
 
 function CorrespondentsCms() {
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const [selectedCorrespondent, setSelectedCorrespondent] = useState<any>(null);
-  const [selectedReport, setSelectedReport] = useState<any>(null);
+  const [selectedStory, setSelectedStory] = useState<any>(null);
   const [createCorrespondentDialogOpen, setCreateCorrespondentDialogOpen] = useState(false);
-  const [createReportDialogOpen, setCreateReportDialogOpen] = useState(false);
-  const [editCorrespondentDialogOpen, setEditCorrespondentDialogOpen] = useState(false);
+  const [createStoryDialogOpen, setCreateStoryDialogOpen] = useState(false);
 
   // Mock data - in real implementation, fetch from API
   const correspondents = [
     {
       id: 1,
-      name: "Amara Okafor",
-      email: "amara.okafor@myblak.com",
+      name: "Amara Okonkwo",
+      email: "amara@myblak.com",
       location: "Lagos, Nigeria",
-      expertise: "Political Affairs",
-      status: "active",
-      paymentRate: 150,
-      totalReports: 23,
-      totalEarnings: 3450,
-      joinedAt: "2024-01-15",
-      rating: 4.8,
+      expertise: "Yoruba Culture & Traditions",
+      isVerified: true,
+      totalStories: 15,
+      earnings: "$1,250",
+      rating: 4.9,
+      joinedDate: "2024-01-15",
     },
     {
       id: 2,
       name: "Kwame Asante",
-      email: "kwame.asante@myblak.com",
+      email: "kwame@myblak.com", 
       location: "Accra, Ghana",
-      expertise: "Economic Development",
-      status: "active",
-      paymentRate: 130,
-      totalReports: 18,
-      totalEarnings: 2340,
-      joinedAt: "2024-02-03",
-      rating: 4.6,
+      expertise: "Akan Heritage & Arts",
+      isVerified: true,
+      totalStories: 22,
+      earnings: "$1,890",
+      rating: 4.8,
+      joinedDate: "2023-11-20",
     },
     {
       id: 3,
-      name: "Fatima Hassan",
-      email: "fatima.hassan@myblak.com",
+      name: "Fatima Al-Rashid",
+      email: "fatima@myblak.com",
       location: "Cairo, Egypt",
-      expertise: "Cultural Events",
-      status: "pending",
-      paymentRate: 120,
-      totalReports: 8,
-      totalEarnings: 960,
-      joinedAt: "2024-02-20",
-      rating: 4.4,
+      expertise: "North African History",
+      isVerified: false,
+      totalStories: 8,
+      earnings: "$680",
+      rating: 4.6,
+      joinedDate: "2024-02-28",
+    },
+    {
+      id: 4,
+      name: "Jelani Mkwawa",
+      email: "jelani@myblak.com",
+      location: "Dar es Salaam, Tanzania",
+      expertise: "Swahili Culture & Coast",
+      isVerified: true,
+      totalStories: 18,
+      earnings: "$1,540",
+      rating: 4.7,
+      joinedDate: "2023-12-10",
     },
   ];
 
-  const reports = [
+  const stories = [
     {
       id: 1,
-      title: "Lagos Tech Innovation Hub Opens",
-      location: "Lagos, Nigeria",
-      category: "Breaking News",
-      correspondentId: 1,
-      correspondentName: "Amara Okafor",
-      priority: "high",
+      title: "The Sacred Groves of Osun",
+      correspondent: "Amara Okonkwo",
+      category: "Culture",
+      location: "Osogbo, Nigeria",
+      culturalTag: "Yoruba",
       status: "published",
-      publishedAt: "2024-03-01",
-      views: 1247,
-      earnings: 150,
+      paymentStatus: "paid",
+      views: 2450,
+      earnings: "$85",
+      submittedDate: "2024-03-10",
+      rating: 4.8,
     },
     {
       id: 2,
-      title: "Ghana's New Economic Policy Impact",
-      location: "Accra, Ghana",
-      category: "Economic Analysis",
-      correspondentId: 2,
-      correspondentName: "Kwame Asante",
-      priority: "medium",
-      status: "review",
-      submittedAt: "2024-03-02",
-      views: 0,
-      earnings: 0,
+      title: "Kente Weaving: Threads of Heritage",
+      correspondent: "Kwame Asante",
+      category: "Arts & Crafts",
+      location: "Bonwire, Ghana",
+      culturalTag: "Akan",
+      status: "published",
+      paymentStatus: "paid",
+      views: 1890,
+      earnings: "$95",
+      submittedDate: "2024-03-08",
+      rating: 4.9,
     },
     {
       id: 3,
-      title: "Traditional Festival Celebration",
-      location: "Cairo, Egypt",
-      category: "Cultural Report",
-      correspondentId: 3,
-      correspondentName: "Fatima Hassan",
-      priority: "low",
-      status: "draft",
-      submittedAt: "2024-03-03",
+      title: "Ancient Wisdom of the Pyramids",
+      correspondent: "Fatima Al-Rashid",
+      category: "History",
+      location: "Giza, Egypt",
+      culturalTag: "Egyptian",
+      status: "review",
+      paymentStatus: "pending",
       views: 0,
-      earnings: 0,
+      earnings: "$0",
+      submittedDate: "2024-03-15",
+      rating: 0,
+    },
+    {
+      id: 4,
+      title: "Swahili Maritime Traditions",
+      correspondent: "Jelani Mkwawa",
+      category: "Culture",
+      location: "Stone Town, Zanzibar",
+      culturalTag: "Swahili",
+      status: "draft",
+      paymentStatus: "pending",
+      views: 0,
+      earnings: "$0",
+      submittedDate: "2024-03-12",
+      rating: 0,
     },
   ];
 
   const stats = {
     totalCorrespondents: correspondents.length,
-    activeCorrespondents: correspondents.filter(c => c.status === 'active').length,
-    totalReports: reports.length,
-    totalEarnings: correspondents.reduce((sum, c) => sum + c.totalEarnings, 0),
+    verifiedCorrespondents: correspondents.filter(c => c.isVerified).length,
+    totalStories: stories.length,
+    publishedStories: stories.filter(s => s.status === 'published').length,
+    totalEarnings: correspondents.reduce((sum, c) => sum + parseFloat(c.earnings.replace('$', '').replace(',', '')), 0),
   };
 
   // Create correspondent mutation
   const createCorrespondentMutation = useMutation({
     mutationFn: async (data: CorrespondentForm) => {
-      return apiRequest("POST", "/api/admin/correspondents", {
-        ...data,
-        paymentRate: parseFloat(data.paymentRate),
-      });
+      return apiRequest("POST", "/api/admin/correspondents", data);
     },
     onSuccess: () => {
       toast({
@@ -229,24 +223,24 @@ function CorrespondentsCms() {
     },
   });
 
-  // Create report mutation
-  const createReportMutation = useMutation({
-    mutationFn: async (data: ReportForm) => {
-      return apiRequest("POST", "/api/admin/reports", data);
+  // Create story mutation
+  const createStoryMutation = useMutation({
+    mutationFn: async (data: StoryForm) => {
+      return apiRequest("POST", "/api/admin/stories", data);
     },
     onSuccess: () => {
       toast({
         title: "Success",
-        description: "Report created successfully",
+        description: "Story created successfully",
       });
-      queryClient.invalidateQueries({ queryKey: ['/api/admin/reports'] });
-      setCreateReportDialogOpen(false);
-      reportForm.reset();
+      queryClient.invalidateQueries({ queryKey: ['/api/admin/stories'] });
+      setCreateStoryDialogOpen(false);
+      storyForm.reset();
     },
     onError: (error: any) => {
       toast({
         title: "Error",
-        description: error.message || "Failed to create report",
+        description: error.message || "Failed to create story",
         variant: "destructive",
       });
     },
@@ -260,21 +254,23 @@ function CorrespondentsCms() {
       email: "",
       location: "",
       expertise: "",
-      biography: "",
+      bio: "",
+      isVerified: false,
       paymentRate: "",
-      status: "pending",
     },
   });
 
-  const reportForm = useForm<ReportForm>({
-    resolver: zodResolver(reportSchema),
+  const storyForm = useForm<StoryForm>({
+    resolver: zodResolver(storySchema),
     defaultValues: {
       title: "",
-      location: "",
-      category: "",
       content: "",
       correspondentId: "",
-      priority: "medium",
+      category: "",
+      location: "",
+      culturalTag: "",
+      status: "draft",
+      paymentStatus: "pending",
     },
   });
 
@@ -285,165 +281,22 @@ function CorrespondentsCms() {
         <div>
           <h1 className="text-3xl font-bold tracking-tight">Correspondents CMS</h1>
           <p className="text-muted-foreground">
-            Manage correspondents, reports, and community content
+            Manage community correspondents and their stories
           </p>
         </div>
         <div className="flex space-x-2">
-          <Dialog open={createReportDialogOpen} onOpenChange={setCreateReportDialogOpen}>
-            <DialogTrigger asChild>
-              <Button variant="outline">
-                <Plus className="mr-2 h-4 w-4" />
-                Add Report
-              </Button>
-            </DialogTrigger>
-            <DialogContent className="max-w-2xl">
-              <DialogHeader>
-                <DialogTitle>Create New Report</DialogTitle>
-                <DialogDescription>
-                  Add a new report from correspondents
-                </DialogDescription>
-              </DialogHeader>
-              <Form {...reportForm}>
-                <form onSubmit={reportForm.handleSubmit((data) => createReportMutation.mutate(data))} className="space-y-4">
-                  <FormField
-                    control={reportForm.control}
-                    name="title"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Report Title</FormLabel>
-                        <FormControl>
-                          <Input {...field} />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                  <div className="grid grid-cols-2 gap-4">
-                    <FormField
-                      control={reportForm.control}
-                      name="location"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Location</FormLabel>
-                          <FormControl>
-                            <Input {...field} placeholder="City, Country" />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                    <FormField
-                      control={reportForm.control}
-                      name="category"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Category</FormLabel>
-                          <Select onValueChange={field.onChange} defaultValue={field.value}>
-                            <FormControl>
-                              <SelectTrigger>
-                                <SelectValue placeholder="Select category" />
-                              </SelectTrigger>
-                            </FormControl>
-                            <SelectContent>
-                              {reportCategories.map((category) => (
-                                <SelectItem key={category} value={category}>
-                                  {category}
-                                </SelectItem>
-                              ))}
-                            </SelectContent>
-                          </Select>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                  </div>
-                  <div className="grid grid-cols-2 gap-4">
-                    <FormField
-                      control={reportForm.control}
-                      name="correspondentId"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Correspondent</FormLabel>
-                          <Select onValueChange={field.onChange} defaultValue={field.value}>
-                            <FormControl>
-                              <SelectTrigger>
-                                <SelectValue placeholder="Select correspondent" />
-                              </SelectTrigger>
-                            </FormControl>
-                            <SelectContent>
-                              {correspondents.map((correspondent) => (
-                                <SelectItem key={correspondent.id} value={correspondent.id.toString()}>
-                                  {correspondent.name} - {correspondent.location}
-                                </SelectItem>
-                              ))}
-                            </SelectContent>
-                          </Select>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                    <FormField
-                      control={reportForm.control}
-                      name="priority"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Priority</FormLabel>
-                          <Select onValueChange={field.onChange} defaultValue={field.value}>
-                            <FormControl>
-                              <SelectTrigger>
-                                <SelectValue placeholder="Select priority" />
-                              </SelectTrigger>
-                            </FormControl>
-                            <SelectContent>
-                              {priorities.map((priority) => (
-                                <SelectItem key={priority.value} value={priority.value}>
-                                  {priority.label}
-                                </SelectItem>
-                              ))}
-                            </SelectContent>
-                          </Select>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                  </div>
-                  <FormField
-                    control={reportForm.control}
-                    name="content"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Report Content</FormLabel>
-                        <FormControl>
-                          <Textarea {...field} rows={6} placeholder="Enter report content..." />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                  <div className="flex justify-end space-x-2">
-                    <Button type="button" variant="outline" onClick={() => setCreateReportDialogOpen(false)}>
-                      Cancel
-                    </Button>
-                    <Button type="submit" disabled={createReportMutation.isPending}>
-                      {createReportMutation.isPending ? "Creating..." : "Create Report"}
-                    </Button>
-                  </div>
-                </form>
-              </Form>
-            </DialogContent>
-          </Dialog>
           <Dialog open={createCorrespondentDialogOpen} onOpenChange={setCreateCorrespondentDialogOpen}>
             <DialogTrigger asChild>
-              <Button>
-                <Plus className="mr-2 h-4 w-4" />
+              <Button variant="outline">
+                <Users className="mr-2 h-4 w-4" />
                 Add Correspondent
               </Button>
             </DialogTrigger>
             <DialogContent className="max-w-2xl">
               <DialogHeader>
-                <DialogTitle>Add New Correspondent</DialogTitle>
+                <DialogTitle>Create New Correspondent</DialogTitle>
                 <DialogDescription>
-                  Register a new correspondent for the platform
+                  Add a new community correspondent to the platform
                 </DialogDescription>
               </DialogHeader>
               <Form {...correspondentForm}>
@@ -454,9 +307,9 @@ function CorrespondentsCms() {
                       name="name"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel>Full Name</FormLabel>
+                          <FormLabel>Correspondent Name</FormLabel>
                           <FormControl>
-                            <Input {...field} />
+                            <Input {...field} placeholder="Enter full name" />
                           </FormControl>
                           <FormMessage />
                         </FormItem>
@@ -467,9 +320,9 @@ function CorrespondentsCms() {
                       name="email"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel>Email Address</FormLabel>
+                          <FormLabel>Email</FormLabel>
                           <FormControl>
-                            <Input type="email" {...field} />
+                            <Input {...field} type="email" placeholder="email@example.com" />
                           </FormControl>
                           <FormMessage />
                         </FormItem>
@@ -495,17 +348,134 @@ function CorrespondentsCms() {
                       name="expertise"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel>Expertise Area</FormLabel>
+                          <FormLabel>Area of Expertise</FormLabel>
+                          <FormControl>
+                            <Input {...field} placeholder="e.g., Yoruba Culture & Traditions" />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  </div>
+                  <FormField
+                    control={correspondentForm.control}
+                    name="bio"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Bio</FormLabel>
+                        <FormControl>
+                          <Textarea {...field} rows={3} placeholder="Brief biography and background..." />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={correspondentForm.control}
+                    name="paymentRate"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Payment Rate (per story)</FormLabel>
+                        <FormControl>
+                          <Input {...field} placeholder="$50" />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={correspondentForm.control}
+                    name="isVerified"
+                    render={({ field }) => (
+                      <FormItem className="flex flex-row items-center space-x-3 space-y-0">
+                        <FormControl>
+                          <input
+                            type="checkbox"
+                            checked={field.value}
+                            onChange={field.onChange}
+                            className="rounded border border-input"
+                          />
+                        </FormControl>
+                        <div className="space-y-1 leading-none">
+                          <FormLabel>Verified Correspondent</FormLabel>
+                          <p className="text-xs text-muted-foreground">
+                            Mark as verified correspondent
+                          </p>
+                        </div>
+                      </FormItem>
+                    )}
+                  />
+                  <div className="flex justify-end space-x-2">
+                    <Button type="button" variant="outline" onClick={() => setCreateCorrespondentDialogOpen(false)}>
+                      Cancel
+                    </Button>
+                    <Button type="submit" disabled={createCorrespondentMutation.isPending}>
+                      {createCorrespondentMutation.isPending ? "Creating..." : "Create Correspondent"}
+                    </Button>
+                  </div>
+                </form>
+              </Form>
+            </DialogContent>
+          </Dialog>
+          <Dialog open={createStoryDialogOpen} onOpenChange={setCreateStoryDialogOpen}>
+            <DialogTrigger asChild>
+              <Button>
+                <Plus className="mr-2 h-4 w-4" />
+                Add Story
+              </Button>
+            </DialogTrigger>
+            <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
+              <DialogHeader>
+                <DialogTitle>Create New Story</DialogTitle>
+                <DialogDescription>
+                  Add a new story assignment for correspondents
+                </DialogDescription>
+              </DialogHeader>
+              <Form {...storyForm}>
+                <form onSubmit={storyForm.handleSubmit((data) => createStoryMutation.mutate(data))} className="space-y-4">
+                  <FormField
+                    control={storyForm.control}
+                    name="title"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Story Title</FormLabel>
+                        <FormControl>
+                          <Input {...field} placeholder="Enter story title" />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={storyForm.control}
+                    name="content"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Story Content</FormLabel>
+                        <FormControl>
+                          <Textarea {...field} rows={6} placeholder="Enter the full story content..." />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <div className="grid grid-cols-2 gap-4">
+                    <FormField
+                      control={storyForm.control}
+                      name="correspondentId"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Correspondent</FormLabel>
                           <Select onValueChange={field.onChange} defaultValue={field.value}>
                             <FormControl>
                               <SelectTrigger>
-                                <SelectValue placeholder="Select expertise" />
+                                <SelectValue placeholder="Select correspondent" />
                               </SelectTrigger>
                             </FormControl>
                             <SelectContent>
-                              {expertiseAreas.map((area) => (
-                                <SelectItem key={area} value={area}>
-                                  {area}
+                              {correspondents.map((correspondent) => (
+                                <SelectItem key={correspondent.id} value={correspondent.id.toString()}>
+                                  {correspondent.name}
                                 </SelectItem>
                               ))}
                             </SelectContent>
@@ -514,36 +484,64 @@ function CorrespondentsCms() {
                         </FormItem>
                       )}
                     />
-                  </div>
-                  <FormField
-                    control={correspondentForm.control}
-                    name="biography"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Biography</FormLabel>
-                        <FormControl>
-                          <Textarea {...field} rows={3} placeholder="Brief professional background..." />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                  <div className="grid grid-cols-2 gap-4">
                     <FormField
-                      control={correspondentForm.control}
-                      name="paymentRate"
+                      control={storyForm.control}
+                      name="category"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel>Payment Rate (USD per report)</FormLabel>
+                          <FormLabel>Category</FormLabel>
+                          <Select onValueChange={field.onChange} defaultValue={field.value}>
+                            <FormControl>
+                              <SelectTrigger>
+                                <SelectValue placeholder="Select category" />
+                              </SelectTrigger>
+                            </FormControl>
+                            <SelectContent>
+                              <SelectItem value="culture">Culture</SelectItem>
+                              <SelectItem value="history">History</SelectItem>
+                              <SelectItem value="arts-crafts">Arts & Crafts</SelectItem>
+                              <SelectItem value="food">Food & Cuisine</SelectItem>
+                              <SelectItem value="music">Music & Dance</SelectItem>
+                              <SelectItem value="religion">Religion & Spirituality</SelectItem>
+                              <SelectItem value="community">Community Life</SelectItem>
+                            </SelectContent>
+                          </Select>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  </div>
+                  <div className="grid grid-cols-2 gap-4">
+                    <FormField
+                      control={storyForm.control}
+                      name="location"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Location</FormLabel>
                           <FormControl>
-                            <Input type="number" {...field} placeholder="150" />
+                            <Input {...field} placeholder="Story location" />
                           </FormControl>
                           <FormMessage />
                         </FormItem>
                       )}
                     />
                     <FormField
-                      control={correspondentForm.control}
+                      control={storyForm.control}
+                      name="culturalTag"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Cultural Tag</FormLabel>
+                          <FormControl>
+                            <Input {...field} placeholder="e.g., Yoruba, Akan, Maasai" />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  </div>
+                  <div className="grid grid-cols-2 gap-4">
+                    <FormField
+                      control={storyForm.control}
                       name="status"
                       render={({ field }) => (
                         <FormItem>
@@ -555,9 +553,32 @@ function CorrespondentsCms() {
                               </SelectTrigger>
                             </FormControl>
                             <SelectContent>
-                              <SelectItem value="active">Active</SelectItem>
+                              <SelectItem value="draft">Draft</SelectItem>
+                              <SelectItem value="review">Under Review</SelectItem>
+                              <SelectItem value="published">Published</SelectItem>
+                              <SelectItem value="rejected">Rejected</SelectItem>
+                            </SelectContent>
+                          </Select>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    <FormField
+                      control={storyForm.control}
+                      name="paymentStatus"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Payment Status</FormLabel>
+                          <Select onValueChange={field.onChange} defaultValue={field.value}>
+                            <FormControl>
+                              <SelectTrigger>
+                                <SelectValue placeholder="Select payment status" />
+                              </SelectTrigger>
+                            </FormControl>
+                            <SelectContent>
                               <SelectItem value="pending">Pending</SelectItem>
-                              <SelectItem value="inactive">Inactive</SelectItem>
+                              <SelectItem value="paid">Paid</SelectItem>
+                              <SelectItem value="processing">Processing</SelectItem>
                             </SelectContent>
                           </Select>
                           <FormMessage />
@@ -566,11 +587,11 @@ function CorrespondentsCms() {
                     />
                   </div>
                   <div className="flex justify-end space-x-2">
-                    <Button type="button" variant="outline" onClick={() => setCreateCorrespondentDialogOpen(false)}>
+                    <Button type="button" variant="outline" onClick={() => setCreateStoryDialogOpen(false)}>
                       Cancel
                     </Button>
-                    <Button type="submit" disabled={createCorrespondentMutation.isPending}>
-                      {createCorrespondentMutation.isPending ? "Creating..." : "Add Correspondent"}
+                    <Button type="submit" disabled={createStoryMutation.isPending}>
+                      {createStoryMutation.isPending ? "Creating..." : "Create Story"}
                     </Button>
                   </div>
                 </form>
@@ -581,7 +602,7 @@ function CorrespondentsCms() {
       </div>
 
       {/* Stats Cards */}
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-5">
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Total Correspondents</CardTitle>
@@ -590,19 +611,19 @@ function CorrespondentsCms() {
           <CardContent>
             <div className="text-2xl font-bold">{stats.totalCorrespondents}</div>
             <p className="text-xs text-muted-foreground">
-              {stats.activeCorrespondents} active
+              {stats.verifiedCorrespondents} verified
             </p>
           </CardContent>
         </Card>
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Total Reports</CardTitle>
-            <MessageSquare className="h-4 w-4 text-muted-foreground" />
+            <CardTitle className="text-sm font-medium">Total Stories</CardTitle>
+            <FileText className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{stats.totalReports}</div>
+            <div className="text-2xl font-bold">{stats.totalStories}</div>
             <p className="text-xs text-muted-foreground">
-              Published content
+              {stats.publishedStories} published
             </p>
           </CardContent>
         </Card>
@@ -614,21 +635,33 @@ function CorrespondentsCms() {
           <CardContent>
             <div className="text-2xl font-bold">${stats.totalEarnings.toLocaleString()}</div>
             <p className="text-xs text-muted-foreground">
-              Correspondent payments
+              Paid to correspondents
             </p>
           </CardContent>
         </Card>
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Avg. Rating</CardTitle>
-            <TrendingUp className="h-4 w-4 text-muted-foreground" />
+            <CardTitle className="text-sm font-medium">Avg. Views</CardTitle>
+            <Eye className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">2.1K</div>
+            <p className="text-xs text-muted-foreground">
+              Per published story
+            </p>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Pending Review</CardTitle>
+            <Clock className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">
-              {(correspondents.reduce((sum, c) => sum + c.rating, 0) / correspondents.length).toFixed(1)}
+              {stories.filter(s => s.status === 'review').length}
             </div>
             <p className="text-xs text-muted-foreground">
-              Quality score
+              Stories awaiting review
             </p>
           </CardContent>
         </Card>
@@ -637,7 +670,7 @@ function CorrespondentsCms() {
       <Tabs defaultValue="correspondents" className="w-full">
         <TabsList>
           <TabsTrigger value="correspondents">Correspondents</TabsTrigger>
-          <TabsTrigger value="reports">Reports</TabsTrigger>
+          <TabsTrigger value="stories">Stories</TabsTrigger>
           <TabsTrigger value="payments">Payments</TabsTrigger>
           <TabsTrigger value="analytics">Analytics</TabsTrigger>
         </TabsList>
@@ -647,7 +680,7 @@ function CorrespondentsCms() {
             <CardHeader>
               <CardTitle>Correspondent Management</CardTitle>
               <CardDescription>
-                Manage correspondents and their performance
+                Manage community correspondents and their profiles
               </CardDescription>
             </CardHeader>
             <CardContent>
@@ -657,7 +690,7 @@ function CorrespondentsCms() {
                     <TableHead>Correspondent</TableHead>
                     <TableHead>Location</TableHead>
                     <TableHead>Expertise</TableHead>
-                    <TableHead>Reports</TableHead>
+                    <TableHead>Stories</TableHead>
                     <TableHead>Earnings</TableHead>
                     <TableHead>Rating</TableHead>
                     <TableHead>Status</TableHead>
@@ -682,15 +715,12 @@ function CorrespondentsCms() {
                       <TableCell>
                         <Badge variant="outline">{correspondent.expertise}</Badge>
                       </TableCell>
-                      <TableCell>{correspondent.totalReports}</TableCell>
-                      <TableCell>${correspondent.totalEarnings}</TableCell>
+                      <TableCell>{correspondent.totalStories}</TableCell>
+                      <TableCell className="font-medium">{correspondent.earnings}</TableCell>
                       <TableCell>{correspondent.rating}</TableCell>
                       <TableCell>
-                        <Badge variant={
-                          correspondent.status === 'active' ? 'default' :
-                          correspondent.status === 'pending' ? 'secondary' : 'destructive'
-                        }>
-                          {correspondent.status}
+                        <Badge variant={correspondent.isVerified ? "default" : "secondary"}>
+                          {correspondent.isVerified ? "Verified" : "Pending"}
                         </Badge>
                       </TableCell>
                       <TableCell>
@@ -711,68 +741,78 @@ function CorrespondentsCms() {
           </Card>
         </TabsContent>
 
-        <TabsContent value="reports" className="space-y-4">
+        <TabsContent value="stories" className="space-y-4">
           <Card>
             <CardHeader>
-              <CardTitle>Report Management</CardTitle>
+              <CardTitle>Story Management</CardTitle>
               <CardDescription>
-                Review and manage correspondent reports
+                Manage correspondent stories and submissions
               </CardDescription>
             </CardHeader>
             <CardContent>
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>Report</TableHead>
+                    <TableHead>Story</TableHead>
                     <TableHead>Correspondent</TableHead>
                     <TableHead>Category</TableHead>
-                    <TableHead>Priority</TableHead>
-                    <TableHead>Status</TableHead>
+                    <TableHead>Location</TableHead>
                     <TableHead>Views</TableHead>
                     <TableHead>Earnings</TableHead>
+                    <TableHead>Status</TableHead>
+                    <TableHead>Payment</TableHead>
                     <TableHead>Actions</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {reports.map((report) => (
-                    <TableRow key={report.id}>
+                  {stories.map((story) => (
+                    <TableRow key={story.id}>
                       <TableCell>
                         <div>
-                          <div className="font-medium">{report.title}</div>
-                          <div className="text-sm text-muted-foreground flex items-center">
-                            <MapPin className="mr-1 h-3 w-3" />
-                            {report.location}
+                          <div className="font-medium">{story.title}</div>
+                          <div className="text-sm text-muted-foreground">
+                            <Badge variant="outline" className="text-xs">{story.culturalTag}</Badge>
                           </div>
                         </div>
                       </TableCell>
-                      <TableCell>{report.correspondentName}</TableCell>
+                      <TableCell>{story.correspondent}</TableCell>
                       <TableCell>
-                        <Badge variant="outline">{report.category}</Badge>
+                        <Badge variant="outline">{story.category}</Badge>
                       </TableCell>
+                      <TableCell>{story.location}</TableCell>
+                      <TableCell>{story.views.toLocaleString()}</TableCell>
+                      <TableCell className="font-medium">{story.earnings}</TableCell>
                       <TableCell>
                         <Badge variant={
-                          priorities.find(p => p.value === report.priority)?.color as any
+                          story.status === 'published' ? 'default' :
+                          story.status === 'review' ? 'secondary' :
+                          story.status === 'draft' ? 'outline' : 'destructive'
                         }>
-                          {priorities.find(p => p.value === report.priority)?.label}
+                          {story.status}
                         </Badge>
                       </TableCell>
                       <TableCell>
                         <Badge variant={
-                          report.status === 'published' ? 'default' :
-                          report.status === 'review' ? 'secondary' : 'outline'
+                          story.paymentStatus === 'paid' ? 'default' :
+                          story.paymentStatus === 'processing' ? 'secondary' : 'outline'
                         }>
-                          {report.status}
+                          {story.paymentStatus}
                         </Badge>
                       </TableCell>
-                      <TableCell>{report.views}</TableCell>
-                      <TableCell>${report.earnings}</TableCell>
                       <TableCell>
                         <div className="flex items-center space-x-2">
+                          {story.status === 'review' && (
+                            <>
+                              <Button variant="outline" size="sm">
+                                <CheckCircle className="h-4 w-4 text-green-600" />
+                              </Button>
+                              <Button variant="outline" size="sm">
+                                <XCircle className="h-4 w-4 text-red-600" />
+                              </Button>
+                            </>
+                          )}
                           <Button variant="outline" size="sm">
-                            <Edit className="h-4 w-4" />
-                          </Button>
-                          <Button variant="outline" size="sm">
-                            <CheckCircle className="h-4 w-4" />
+                            <Eye className="h-4 w-4" />
                           </Button>
                         </div>
                       </TableCell>
@@ -793,83 +833,27 @@ function CorrespondentsCms() {
               </CardDescription>
             </CardHeader>
             <CardContent>
-              <div className="space-y-4">
-                {correspondents.map((correspondent) => (
-                  <div key={correspondent.id} className="p-4 border rounded-lg">
-                    <div className="flex justify-between items-center">
-                      <div>
-                        <h4 className="font-medium">{correspondent.name}</h4>
-                        <p className="text-sm text-muted-foreground">{correspondent.location}</p>
-                      </div>
-                      <div className="text-right">
-                        <div className="font-medium">${correspondent.totalEarnings}</div>
-                        <div className="text-sm text-muted-foreground">
-                          {correspondent.totalReports} reports @ ${correspondent.paymentRate}/report
-                        </div>
-                      </div>
-                    </div>
-                    <div className="mt-2 flex justify-between items-center">
-                      <Badge variant="outline">Rate: ${correspondent.paymentRate}/report</Badge>
-                      <Button variant="outline" size="sm">
-                        <DollarSign className="mr-1 h-3 w-3" />
-                        Process Payment
-                      </Button>
-                    </div>
-                  </div>
-                ))}
+              <div className="text-center py-8 text-muted-foreground">
+                Payment management dashboard coming soon...
               </div>
             </CardContent>
           </Card>
         </TabsContent>
 
         <TabsContent value="analytics" className="space-y-4">
-          <div className="grid gap-4 md:grid-cols-2">
-            <Card>
-              <CardHeader>
-                <CardTitle>Top Performing Correspondents</CardTitle>
-                <CardDescription>Based on reports and ratings</CardDescription>
-              </CardHeader>
-              <CardContent>
-                <div className="space-y-3">
-                  {correspondents
-                    .sort((a, b) => b.totalReports - a.totalReports)
-                    .map((correspondent) => (
-                      <div key={correspondent.id} className="flex justify-between items-center">
-                        <div>
-                          <span className="font-medium">{correspondent.name}</span>
-                          <div className="text-sm text-muted-foreground">{correspondent.location}</div>
-                        </div>
-                        <div className="text-right">
-                          <Badge variant="secondary">{correspondent.totalReports} reports</Badge>
-                          <div className="text-sm text-muted-foreground">Rating: {correspondent.rating}</div>
-                        </div>
-                      </div>
-                    ))}
-                </div>
-              </CardContent>
-            </Card>
-            <Card>
-              <CardHeader>
-                <CardTitle>Report Categories</CardTitle>
-                <CardDescription>Distribution by category</CardDescription>
-              </CardHeader>
-              <CardContent>
-                <div className="space-y-3">
-                  {Object.entries(
-                    reports.reduce((acc: any, report) => {
-                      acc[report.category] = (acc[report.category] || 0) + 1;
-                      return acc;
-                    }, {})
-                  ).map(([category, count]) => (
-                    <div key={category} className="flex justify-between items-center">
-                      <span className="font-medium">{category}</span>
-                      <Badge variant="outline">{count} reports</Badge>
-                    </div>
-                  ))}
-                </div>
-              </CardContent>
-            </Card>
-          </div>
+          <Card>
+            <CardHeader>
+              <CardTitle>Correspondents Analytics</CardTitle>
+              <CardDescription>
+                Performance metrics and engagement insights
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <div className="text-center py-8 text-muted-foreground">
+                Analytics dashboard coming soon...
+              </div>
+            </CardContent>
+          </Card>
         </TabsContent>
       </Tabs>
     </div>

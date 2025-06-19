@@ -36,36 +36,37 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import {
-  ShoppingBag,
+  Store,
+  Package,
   Users,
   TrendingUp,
-  DollarSign,
+  Eye,
   Plus,
   Edit,
   Trash2,
-  Eye,
   Star,
-  Package,
+  ShoppingCart,
 } from "lucide-react";
 
 const vendorSchema = z.object({
-  businessName: z.string().min(1, "Business name is required"),
-  email: z.string().email("Invalid email address"),
-  phone: z.string().min(1, "Phone number is required"),
-  description: z.string().min(50, "Description must be at least 50 characters"),
+  name: z.string().min(1, "Vendor name is required"),
+  email: z.string().email("Valid email is required"),
+  description: z.string().min(10, "Description must be at least 10 characters"),
   culturalBackground: z.string().min(1, "Cultural background is required"),
-  specializations: z.string().min(1, "Specializations are required"),
-  status: z.string().min(1, "Status is required"),
+  specialization: z.string().min(1, "Specialization is required"),
+  originStory: z.string().min(50, "Origin story must be at least 50 characters"),
+  isVerified: z.boolean().default(false),
 });
 
 const productSchema = z.object({
   name: z.string().min(1, "Product name is required"),
-  description: z.string().min(20, "Description must be at least 20 characters"),
+  description: z.string().min(10, "Description must be at least 10 characters"),
   price: z.string().min(1, "Price is required"),
-  categoryId: z.string().min(1, "Category is required"),
-  vendorId: z.string().min(1, "Vendor is required"),
-  culturalTags: z.string().optional(),
-  stockQuantity: z.string().min(1, "Stock quantity is required"),
+  category: z.string().min(1, "Category is required"),
+  culturalOrigin: z.string().min(1, "Cultural origin is required"),
+  traditionalUse: z.string().min(10, "Traditional use description is required"),
+  vendorId: z.string().min(1, "Vendor selection is required"),
+  inStock: z.boolean().default(true),
 });
 
 type VendorForm = z.infer<typeof vendorSchema>;
@@ -83,97 +84,83 @@ function MarketplaceCms() {
   const vendors = [
     {
       id: 1,
-      businessName: "Adunni's Authentic Crafts",
-      email: "adunni@crafts.com",
-      phone: "+234-801-234-5678",
+      name: "Adunni Textiles",
+      email: "contact@adunnitextiles.com",
       culturalBackground: "Yoruba",
-      specializations: "Traditional Textiles, Beadwork",
-      totalProducts: 45,
-      totalSales: 12500,
+      specialization: "Traditional Adire Fabrics",
+      isVerified: true,
+      totalProducts: 24,
+      totalSales: 156,
       rating: 4.8,
-      status: "active",
-      joinedAt: "2024-01-15",
     },
     {
       id: 2,
-      businessName: "Kwame's Wood Carvings",
-      email: "kwame@woodcraft.com",
-      phone: "+233-24-567-8901",
+      name: "Kente Masters",
+      email: "info@kentemasters.com",
       culturalBackground: "Akan",
-      specializations: "Wood Sculpture, Masks",
-      totalProducts: 32,
-      totalSales: 8900,
-      rating: 4.6,
-      status: "active",
-      joinedAt: "2024-02-03",
+      specialization: "Authentic Kente Cloth",
+      isVerified: true,
+      totalProducts: 18,
+      totalSales: 89,
+      rating: 4.9,
     },
     {
       id: 3,
-      businessName: "Zara's Spice Collection",
-      email: "zara@spices.com",
-      phone: "+212-6-78-90-12-34",
-      culturalBackground: "Berber",
-      specializations: "Traditional Spices, Herbs",
-      totalProducts: 28,
-      totalSales: 6750,
-      rating: 4.5,
-      status: "pending",
-      joinedAt: "2024-02-20",
+      name: "Maasai Artisans",
+      email: "hello@maasaicraft.com",
+      culturalBackground: "Maasai",
+      specialization: "Beaded Jewelry & Crafts",
+      isVerified: false,
+      totalProducts: 32,
+      totalSales: 67,
+      rating: 4.6,
     },
   ];
 
   const products = [
     {
       id: 1,
-      name: "Handwoven Kente Cloth",
-      vendor: "Adunni's Authentic Crafts",
+      name: "Traditional Adire Wrapper",
       category: "Textiles",
-      price: 150,
-      stock: 12,
-      culturalTags: ["Yoruba", "Traditional", "Handmade"],
-      rating: 4.9,
-      sales: 23,
-      status: "active",
+      price: "$45.00",
+      culturalOrigin: "Yoruba",
+      vendor: "Adunni Textiles",
+      inStock: true,
+      views: 234,
+      sales: 12,
+      rating: 4.7,
     },
     {
       id: 2,
-      name: "Carved African Mask",
-      vendor: "Kwame's Wood Carvings",
-      category: "Art & Crafts",
-      price: 89,
-      stock: 8,
-      culturalTags: ["Akan", "Spiritual", "Ceremonial"],
-      rating: 4.7,
-      sales: 15,
-      status: "active",
+      name: "Royal Kente Stole",
+      category: "Textiles",
+      price: "$120.00",
+      culturalOrigin: "Akan",
+      vendor: "Kente Masters",
+      inStock: true,
+      views: 189,
+      sales: 8,
+      rating: 4.9,
     },
     {
       id: 3,
-      name: "Ras el Hanout Spice Blend",
-      vendor: "Zara's Spice Collection",
-      category: "Food & Spices",
-      price: 25,
-      stock: 45,
-      culturalTags: ["Berber", "Culinary", "Organic"],
-      rating: 4.6,
-      sales: 67,
-      status: "active",
+      name: "Maasai Beaded Necklace",
+      category: "Jewelry",
+      price: "$35.00",
+      culturalOrigin: "Maasai",
+      vendor: "Maasai Artisans",
+      inStock: false,
+      views: 156,
+      sales: 15,
+      rating: 4.5,
     },
-  ];
-
-  const categories = [
-    { id: 1, name: "Textiles", productsCount: 145 },
-    { id: 2, name: "Art & Crafts", productsCount: 98 },
-    { id: 3, name: "Food & Spices", productsCount: 76 },
-    { id: 4, name: "Jewelry", productsCount: 54 },
-    { id: 5, name: "Home Decor", productsCount: 32 },
   ];
 
   const stats = {
     totalVendors: vendors.length,
+    verifiedVendors: vendors.filter(v => v.isVerified).length,
     totalProducts: products.length,
-    totalSales: vendors.reduce((sum, v) => sum + v.totalSales, 0),
-    avgRating: vendors.reduce((sum, v) => sum + v.rating, 0) / vendors.length,
+    totalSales: products.reduce((sum, p) => sum + p.sales, 0),
   };
 
   // Create vendor mutation
@@ -202,12 +189,7 @@ function MarketplaceCms() {
   // Create product mutation
   const createProductMutation = useMutation({
     mutationFn: async (data: ProductForm) => {
-      return apiRequest("POST", "/api/admin/products", {
-        ...data,
-        price: parseFloat(data.price),
-        stockQuantity: parseInt(data.stockQuantity),
-        culturalTags: data.culturalTags ? data.culturalTags.split(',').map(tag => tag.trim()) : [],
-      });
+      return apiRequest("POST", "/api/admin/products", data);
     },
     onSuccess: () => {
       toast({
@@ -231,13 +213,13 @@ function MarketplaceCms() {
   const vendorForm = useForm<VendorForm>({
     resolver: zodResolver(vendorSchema),
     defaultValues: {
-      businessName: "",
+      name: "",
       email: "",
-      phone: "",
       description: "",
       culturalBackground: "",
-      specializations: "",
-      status: "pending",
+      specialization: "",
+      originStory: "",
+      isVerified: false,
     },
   });
 
@@ -247,10 +229,11 @@ function MarketplaceCms() {
       name: "",
       description: "",
       price: "",
-      categoryId: "",
+      category: "",
+      culturalOrigin: "",
+      traditionalUse: "",
       vendorId: "",
-      culturalTags: "",
-      stockQuantity: "",
+      inStock: true,
     },
   });
 
@@ -265,14 +248,144 @@ function MarketplaceCms() {
           </p>
         </div>
         <div className="flex space-x-2">
-          <Dialog open={createProductDialogOpen} onOpenChange={setCreateProductDialogOpen}>
+          <Dialog open={createVendorDialogOpen} onOpenChange={setCreateVendorDialogOpen}>
             <DialogTrigger asChild>
               <Button variant="outline">
+                <Users className="mr-2 h-4 w-4" />
+                Add Vendor
+              </Button>
+            </DialogTrigger>
+            <DialogContent className="max-w-2xl">
+              <DialogHeader>
+                <DialogTitle>Create New Vendor</DialogTitle>
+                <DialogDescription>
+                  Add a new vendor to the marketplace
+                </DialogDescription>
+              </DialogHeader>
+              <Form {...vendorForm}>
+                <form onSubmit={vendorForm.handleSubmit((data) => createVendorMutation.mutate(data))} className="space-y-4">
+                  <FormField
+                    control={vendorForm.control}
+                    name="name"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Vendor Name</FormLabel>
+                        <FormControl>
+                          <Input {...field} placeholder="Enter vendor name" />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={vendorForm.control}
+                    name="email"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Email</FormLabel>
+                        <FormControl>
+                          <Input {...field} type="email" placeholder="vendor@example.com" />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={vendorForm.control}
+                    name="description"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Description</FormLabel>
+                        <FormControl>
+                          <Textarea {...field} placeholder="Brief description of the vendor..." />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <div className="grid grid-cols-2 gap-4">
+                    <FormField
+                      control={vendorForm.control}
+                      name="culturalBackground"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Cultural Background</FormLabel>
+                          <FormControl>
+                            <Input {...field} placeholder="e.g., Yoruba, Akan, Maasai" />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    <FormField
+                      control={vendorForm.control}
+                      name="specialization"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Specialization</FormLabel>
+                          <FormControl>
+                            <Input {...field} placeholder="e.g., Traditional Textiles" />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  </div>
+                  <FormField
+                    control={vendorForm.control}
+                    name="originStory"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Origin Story</FormLabel>
+                        <FormControl>
+                          <Textarea {...field} rows={3} placeholder="Tell the vendor's cultural story and heritage..." />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={vendorForm.control}
+                    name="isVerified"
+                    render={({ field }) => (
+                      <FormItem className="flex flex-row items-center space-x-3 space-y-0">
+                        <FormControl>
+                          <input
+                            type="checkbox"
+                            checked={field.value}
+                            onChange={field.onChange}
+                            className="rounded border border-input"
+                          />
+                        </FormControl>
+                        <div className="space-y-1 leading-none">
+                          <FormLabel>Verified Vendor</FormLabel>
+                          <p className="text-xs text-muted-foreground">
+                            Mark as verified for cultural authenticity
+                          </p>
+                        </div>
+                      </FormItem>
+                    )}
+                  />
+                  <div className="flex justify-end space-x-2">
+                    <Button type="button" variant="outline" onClick={() => setCreateVendorDialogOpen(false)}>
+                      Cancel
+                    </Button>
+                    <Button type="submit" disabled={createVendorMutation.isPending}>
+                      {createVendorMutation.isPending ? "Creating..." : "Create Vendor"}
+                    </Button>
+                  </div>
+                </form>
+              </Form>
+            </DialogContent>
+          </Dialog>
+          <Dialog open={createProductDialogOpen} onOpenChange={setCreateProductDialogOpen}>
+            <DialogTrigger asChild>
+              <Button>
                 <Plus className="mr-2 h-4 w-4" />
                 Add Product
               </Button>
             </DialogTrigger>
-            <DialogContent className="max-w-2xl">
+            <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
               <DialogHeader>
                 <DialogTitle>Create New Product</DialogTitle>
                 <DialogDescription>
@@ -288,7 +401,7 @@ function MarketplaceCms() {
                       <FormItem>
                         <FormLabel>Product Name</FormLabel>
                         <FormControl>
-                          <Input {...field} />
+                          <Input {...field} placeholder="Enter product name" />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
@@ -301,21 +414,21 @@ function MarketplaceCms() {
                       <FormItem>
                         <FormLabel>Description</FormLabel>
                         <FormControl>
-                          <Textarea {...field} rows={3} />
+                          <Textarea {...field} placeholder="Detailed product description..." />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
                     )}
                   />
-                  <div className="grid grid-cols-2 gap-4">
+                  <div className="grid grid-cols-3 gap-4">
                     <FormField
                       control={productForm.control}
                       name="price"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel>Price ($)</FormLabel>
+                          <FormLabel>Price</FormLabel>
                           <FormControl>
-                            <Input type="number" step="0.01" {...field} />
+                            <Input {...field} placeholder="$0.00" />
                           </FormControl>
                           <FormMessage />
                         </FormItem>
@@ -323,22 +436,7 @@ function MarketplaceCms() {
                     />
                     <FormField
                       control={productForm.control}
-                      name="stockQuantity"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Stock Quantity</FormLabel>
-                          <FormControl>
-                            <Input type="number" {...field} />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                  </div>
-                  <div className="grid grid-cols-2 gap-4">
-                    <FormField
-                      control={productForm.control}
-                      name="categoryId"
+                      name="category"
                       render={({ field }) => (
                         <FormItem>
                           <FormLabel>Category</FormLabel>
@@ -349,11 +447,12 @@ function MarketplaceCms() {
                               </SelectTrigger>
                             </FormControl>
                             <SelectContent>
-                              {categories.map((category) => (
-                                <SelectItem key={category.id} value={category.id.toString()}>
-                                  {category.name}
-                                </SelectItem>
-                              ))}
+                              <SelectItem value="textiles">Textiles</SelectItem>
+                              <SelectItem value="jewelry">Jewelry</SelectItem>
+                              <SelectItem value="crafts">Crafts</SelectItem>
+                              <SelectItem value="art">Art</SelectItem>
+                              <SelectItem value="pottery">Pottery</SelectItem>
+                              <SelectItem value="woodwork">Woodwork</SelectItem>
                             </SelectContent>
                           </Select>
                           <FormMessage />
@@ -362,24 +461,13 @@ function MarketplaceCms() {
                     />
                     <FormField
                       control={productForm.control}
-                      name="vendorId"
+                      name="culturalOrigin"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel>Vendor</FormLabel>
-                          <Select onValueChange={field.onChange} defaultValue={field.value}>
-                            <FormControl>
-                              <SelectTrigger>
-                                <SelectValue placeholder="Select vendor" />
-                              </SelectTrigger>
-                            </FormControl>
-                            <SelectContent>
-                              {vendors.map((vendor) => (
-                                <SelectItem key={vendor.id} value={vendor.id.toString()}>
-                                  {vendor.businessName}
-                                </SelectItem>
-                              ))}
-                            </SelectContent>
-                          </Select>
+                          <FormLabel>Cultural Origin</FormLabel>
+                          <FormControl>
+                            <Input {...field} placeholder="e.g., Yoruba" />
+                          </FormControl>
                           <FormMessage />
                         </FormItem>
                       )}
@@ -387,14 +475,60 @@ function MarketplaceCms() {
                   </div>
                   <FormField
                     control={productForm.control}
-                    name="culturalTags"
+                    name="traditionalUse"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Cultural Tags (Optional)</FormLabel>
+                        <FormLabel>Traditional Use</FormLabel>
                         <FormControl>
-                          <Input {...field} placeholder="Yoruba, Traditional, Handmade (comma-separated)" />
+                          <Textarea {...field} placeholder="Describe the traditional use and cultural significance..." />
                         </FormControl>
                         <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={productForm.control}
+                    name="vendorId"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Vendor</FormLabel>
+                        <Select onValueChange={field.onChange} defaultValue={field.value}>
+                          <FormControl>
+                            <SelectTrigger>
+                              <SelectValue placeholder="Select vendor" />
+                            </SelectTrigger>
+                          </FormControl>
+                          <SelectContent>
+                            {vendors.map((vendor) => (
+                              <SelectItem key={vendor.id} value={vendor.id.toString()}>
+                                {vendor.name}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={productForm.control}
+                    name="inStock"
+                    render={({ field }) => (
+                      <FormItem className="flex flex-row items-center space-x-3 space-y-0">
+                        <FormControl>
+                          <input
+                            type="checkbox"
+                            checked={field.value}
+                            onChange={field.onChange}
+                            className="rounded border border-input"
+                          />
+                        </FormControl>
+                        <div className="space-y-1 leading-none">
+                          <FormLabel>In Stock</FormLabel>
+                          <p className="text-xs text-muted-foreground">
+                            Product is available for purchase
+                          </p>
+                        </div>
                       </FormItem>
                     )}
                   />
@@ -410,138 +544,6 @@ function MarketplaceCms() {
               </Form>
             </DialogContent>
           </Dialog>
-          <Dialog open={createVendorDialogOpen} onOpenChange={setCreateVendorDialogOpen}>
-            <DialogTrigger asChild>
-              <Button>
-                <Plus className="mr-2 h-4 w-4" />
-                Add Vendor
-              </Button>
-            </DialogTrigger>
-            <DialogContent className="max-w-2xl">
-              <DialogHeader>
-                <DialogTitle>Add New Vendor</DialogTitle>
-                <DialogDescription>
-                  Register a new vendor for the marketplace
-                </DialogDescription>
-              </DialogHeader>
-              <Form {...vendorForm}>
-                <form onSubmit={vendorForm.handleSubmit((data) => createVendorMutation.mutate(data))} className="space-y-4">
-                  <FormField
-                    control={vendorForm.control}
-                    name="businessName"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Business Name</FormLabel>
-                        <FormControl>
-                          <Input {...field} />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                  <div className="grid grid-cols-2 gap-4">
-                    <FormField
-                      control={vendorForm.control}
-                      name="email"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Email Address</FormLabel>
-                          <FormControl>
-                            <Input type="email" {...field} />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                    <FormField
-                      control={vendorForm.control}
-                      name="phone"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Phone Number</FormLabel>
-                          <FormControl>
-                            <Input {...field} />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                  </div>
-                  <FormField
-                    control={vendorForm.control}
-                    name="description"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Business Description</FormLabel>
-                        <FormControl>
-                          <Textarea {...field} rows={3} />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                  <div className="grid grid-cols-2 gap-4">
-                    <FormField
-                      control={vendorForm.control}
-                      name="culturalBackground"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Cultural Background</FormLabel>
-                          <FormControl>
-                            <Input {...field} placeholder="e.g., Yoruba, Akan, Berber" />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                    <FormField
-                      control={vendorForm.control}
-                      name="specializations"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Specializations</FormLabel>
-                          <FormControl>
-                            <Input {...field} placeholder="e.g., Textiles, Wood Carving" />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                  </div>
-                  <FormField
-                    control={vendorForm.control}
-                    name="status"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Status</FormLabel>
-                        <Select onValueChange={field.onChange} defaultValue={field.value}>
-                          <FormControl>
-                            <SelectTrigger>
-                              <SelectValue placeholder="Select status" />
-                            </SelectTrigger>
-                          </FormControl>
-                          <SelectContent>
-                            <SelectItem value="active">Active</SelectItem>
-                            <SelectItem value="pending">Pending</SelectItem>
-                            <SelectItem value="suspended">Suspended</SelectItem>
-                          </SelectContent>
-                        </Select>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                  <div className="flex justify-end space-x-2">
-                    <Button type="button" variant="outline" onClick={() => setCreateVendorDialogOpen(false)}>
-                      Cancel
-                    </Button>
-                    <Button type="submit" disabled={createVendorMutation.isPending}>
-                      {createVendorMutation.isPending ? "Creating..." : "Add Vendor"}
-                    </Button>
-                  </div>
-                </form>
-              </Form>
-            </DialogContent>
-          </Dialog>
         </div>
       </div>
 
@@ -550,12 +552,12 @@ function MarketplaceCms() {
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Total Vendors</CardTitle>
-            <Users className="h-4 w-4 text-muted-foreground" />
+            <Store className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">{stats.totalVendors}</div>
             <p className="text-xs text-muted-foreground">
-              Active marketplace sellers
+              {stats.verifiedVendors} verified
             </p>
           </CardContent>
         </Card>
@@ -567,31 +569,31 @@ function MarketplaceCms() {
           <CardContent>
             <div className="text-2xl font-bold">{stats.totalProducts}</div>
             <p className="text-xs text-muted-foreground">
-              Available items
+              Active listings
             </p>
           </CardContent>
         </Card>
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Total Sales</CardTitle>
-            <DollarSign className="h-4 w-4 text-muted-foreground" />
+            <ShoppingCart className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">${stats.totalSales.toLocaleString()}</div>
+            <div className="text-2xl font-bold">{stats.totalSales}</div>
             <p className="text-xs text-muted-foreground">
-              Revenue generated
+              Items sold
             </p>
           </CardContent>
         </Card>
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Avg. Rating</CardTitle>
-            <Star className="h-4 w-4 text-muted-foreground" />
+            <CardTitle className="text-sm font-medium">Revenue</CardTitle>
+            <TrendingUp className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{stats.avgRating.toFixed(1)}</div>
+            <div className="text-2xl font-bold">$12,450</div>
             <p className="text-xs text-muted-foreground">
-              Vendor quality
+              This month
             </p>
           </CardContent>
         </Card>
@@ -601,8 +603,8 @@ function MarketplaceCms() {
         <TabsList>
           <TabsTrigger value="vendors">Vendors</TabsTrigger>
           <TabsTrigger value="products">Products</TabsTrigger>
-          <TabsTrigger value="categories">Categories</TabsTrigger>
           <TabsTrigger value="orders">Orders</TabsTrigger>
+          <TabsTrigger value="analytics">Analytics</TabsTrigger>
         </TabsList>
 
         <TabsContent value="vendors" className="space-y-4">
@@ -610,7 +612,7 @@ function MarketplaceCms() {
             <CardHeader>
               <CardTitle>Vendor Management</CardTitle>
               <CardDescription>
-                Manage marketplace vendors and their status
+                Manage marketplace vendors and their verification status
               </CardDescription>
             </CardHeader>
             <CardContent>
@@ -619,7 +621,7 @@ function MarketplaceCms() {
                   <TableRow>
                     <TableHead>Vendor</TableHead>
                     <TableHead>Cultural Background</TableHead>
-                    <TableHead>Specializations</TableHead>
+                    <TableHead>Specialization</TableHead>
                     <TableHead>Products</TableHead>
                     <TableHead>Sales</TableHead>
                     <TableHead>Rating</TableHead>
@@ -632,28 +634,25 @@ function MarketplaceCms() {
                     <TableRow key={vendor.id}>
                       <TableCell>
                         <div>
-                          <div className="font-medium">{vendor.businessName}</div>
+                          <div className="font-medium">{vendor.name}</div>
                           <div className="text-sm text-muted-foreground">{vendor.email}</div>
                         </div>
                       </TableCell>
                       <TableCell>
                         <Badge variant="outline">{vendor.culturalBackground}</Badge>
                       </TableCell>
-                      <TableCell>{vendor.specializations}</TableCell>
+                      <TableCell>{vendor.specialization}</TableCell>
                       <TableCell>{vendor.totalProducts}</TableCell>
-                      <TableCell>${vendor.totalSales.toLocaleString()}</TableCell>
+                      <TableCell>{vendor.totalSales}</TableCell>
                       <TableCell>
                         <div className="flex items-center">
-                          <Star className="mr-1 h-3 w-3 text-yellow-500" />
+                          <Star className="mr-1 h-3 w-3 fill-yellow-400 text-yellow-400" />
                           {vendor.rating}
                         </div>
                       </TableCell>
                       <TableCell>
-                        <Badge variant={
-                          vendor.status === 'active' ? 'default' :
-                          vendor.status === 'pending' ? 'secondary' : 'destructive'
-                        }>
-                          {vendor.status}
+                        <Badge variant={vendor.isVerified ? "default" : "secondary"}>
+                          {vendor.isVerified ? "Verified" : "Pending"}
                         </Badge>
                       </TableCell>
                       <TableCell>
@@ -687,12 +686,13 @@ function MarketplaceCms() {
                 <TableHeader>
                   <TableRow>
                     <TableHead>Product</TableHead>
-                    <TableHead>Vendor</TableHead>
                     <TableHead>Category</TableHead>
                     <TableHead>Price</TableHead>
-                    <TableHead>Stock</TableHead>
-                    <TableHead>Rating</TableHead>
+                    <TableHead>Cultural Origin</TableHead>
+                    <TableHead>Vendor</TableHead>
+                    <TableHead>Views</TableHead>
                     <TableHead>Sales</TableHead>
+                    <TableHead>Status</TableHead>
                     <TableHead>Actions</TableHead>
                   </TableRow>
                 </TableHeader>
@@ -700,72 +700,25 @@ function MarketplaceCms() {
                   {products.map((product) => (
                     <TableRow key={product.id}>
                       <TableCell>
-                        <div>
-                          <div className="font-medium">{product.name}</div>
-                          <div className="flex gap-1 mt-1">
-                            {product.culturalTags.map((tag) => (
-                              <Badge key={tag} variant="outline" className="text-xs">
-                                {tag}
-                              </Badge>
-                            ))}
-                          </div>
-                        </div>
+                        <div className="font-medium">{product.name}</div>
+                      </TableCell>
+                      <TableCell>
+                        <Badge variant="outline">{product.category}</Badge>
+                      </TableCell>
+                      <TableCell className="font-medium">{product.price}</TableCell>
+                      <TableCell>
+                        <Badge variant="secondary">{product.culturalOrigin}</Badge>
                       </TableCell>
                       <TableCell>{product.vendor}</TableCell>
-                      <TableCell>
-                        <Badge variant="secondary">{product.category}</Badge>
-                      </TableCell>
-                      <TableCell>${product.price}</TableCell>
-                      <TableCell>{product.stock}</TableCell>
-                      <TableCell>
-                        <div className="flex items-center">
-                          <Star className="mr-1 h-3 w-3 text-yellow-500" />
-                          {product.rating}
-                        </div>
-                      </TableCell>
+                      <TableCell>{product.views}</TableCell>
                       <TableCell>{product.sales}</TableCell>
                       <TableCell>
-                        <div className="flex items-center space-x-2">
-                          <Button variant="outline" size="sm">
-                            <Edit className="h-4 w-4" />
-                          </Button>
-                          <Button variant="outline" size="sm">
-                            <Trash2 className="h-4 w-4" />
-                          </Button>
-                        </div>
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            </CardContent>
-          </Card>
-        </TabsContent>
-
-        <TabsContent value="categories" className="space-y-4">
-          <Card>
-            <CardHeader>
-              <CardTitle>Category Management</CardTitle>
-              <CardDescription>
-                Manage product categories and organization
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-                {categories.map((category) => (
-                  <Card key={category.id}>
-                    <CardHeader>
-                      <CardTitle className="text-lg">{category.name}</CardTitle>
-                      <CardDescription>
-                        {category.productsCount} products
-                      </CardDescription>
-                    </CardHeader>
-                    <CardContent>
-                      <div className="flex justify-between items-center">
-                        <Badge variant="secondary">
-                          {category.productsCount} items
+                        <Badge variant={product.inStock ? "default" : "destructive"}>
+                          {product.inStock ? "In Stock" : "Out of Stock"}
                         </Badge>
-                        <div className="flex space-x-2">
+                      </TableCell>
+                      <TableCell>
+                        <div className="flex items-center space-x-2">
                           <Button variant="outline" size="sm">
                             <Edit className="h-4 w-4" />
                           </Button>
@@ -773,11 +726,11 @@ function MarketplaceCms() {
                             <Eye className="h-4 w-4" />
                           </Button>
                         </div>
-                      </div>
-                    </CardContent>
-                  </Card>
-                ))}
-              </div>
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
             </CardContent>
           </Card>
         </TabsContent>
@@ -792,8 +745,23 @@ function MarketplaceCms() {
             </CardHeader>
             <CardContent>
               <div className="text-center py-8 text-muted-foreground">
-                <ShoppingBag className="mx-auto h-12 w-12 mb-4" />
-                <p>Order management functionality coming soon</p>
+                Order management functionality coming soon...
+              </div>
+            </CardContent>
+          </Card>
+        </TabsContent>
+
+        <TabsContent value="analytics" className="space-y-4">
+          <Card>
+            <CardHeader>
+              <CardTitle>Marketplace Analytics</CardTitle>
+              <CardDescription>
+                Sales performance and vendor metrics
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <div className="text-center py-8 text-muted-foreground">
+                Analytics dashboard coming soon...
               </div>
             </CardContent>
           </Card>

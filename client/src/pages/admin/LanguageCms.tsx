@@ -37,57 +37,41 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import {
   Languages,
-  Users,
   BookOpen,
-  Award,
+  Users,
+  TrendingUp,
+  Eye,
   Plus,
   Edit,
   Trash2,
-  Eye,
+  Star,
   Play,
-  Volume2,
 } from "lucide-react";
 
 const languageSchema = z.object({
   name: z.string().min(1, "Language name is required"),
   nativeName: z.string().min(1, "Native name is required"),
   region: z.string().min(1, "Region is required"),
-  family: z.string().min(1, "Language family is required"),
-  speakers: z.string().min(1, "Number of speakers is required"),
-  difficulty: z.string().min(1, "Difficulty level is required"),
-  description: z.string().min(50, "Description must be at least 50 characters"),
-  status: z.string().min(1, "Status is required"),
+  speakerCount: z.string().min(1, "Speaker count is required"),
+  description: z.string().min(10, "Description must be at least 10 characters"),
+  difficultyLevel: z.string().min(1, "Difficulty level is required"),
+  writingSystem: z.string().min(1, "Writing system is required"),
+  isActive: z.boolean().default(true),
 });
 
 const lessonSchema = z.object({
   title: z.string().min(1, "Lesson title is required"),
-  languageId: z.string().min(1, "Language is required"),
+  description: z.string().min(10, "Description must be at least 10 characters"),
+  languageId: z.string().min(1, "Language selection is required"),
   level: z.string().min(1, "Level is required"),
   category: z.string().min(1, "Category is required"),
-  content: z.string().min(100, "Content must be at least 100 characters"),
-  audioFile: z.string().optional(),
-  exercises: z.string().optional(),
+  content: z.string().min(50, "Content must be at least 50 characters"),
+  culturalContext: z.string().min(20, "Cultural context is required"),
+  isPublished: z.boolean().default(false),
 });
 
 type LanguageForm = z.infer<typeof languageSchema>;
 type LessonForm = z.infer<typeof lessonSchema>;
-
-const difficultyLevels = [
-  { value: "beginner", label: "Beginner", color: "default" },
-  { value: "intermediate", label: "Intermediate", color: "secondary" },
-  { value: "advanced", label: "Advanced", color: "destructive" },
-];
-
-const lessonCategories = [
-  "Basic Vocabulary",
-  "Grammar Basics",
-  "Pronunciation",
-  "Cultural Context",
-  "Conversation",
-  "Writing System",
-  "Traditional Stories",
-  "Proverbs & Sayings",
-];
 
 function LanguageCms() {
   const { toast } = useToast();
@@ -104,115 +88,111 @@ function LanguageCms() {
       name: "Yoruba",
       nativeName: "Èdè Yorùbá",
       region: "West Africa",
-      family: "Niger-Congo",
-      speakers: "20 million",
-      difficulty: "intermediate",
-      totalLessons: 45,
-      activeLearners: 1250,
-      completionRate: 78,
-      status: "active",
-      description: "One of the most widely spoken languages in Nigeria and West Africa.",
+      speakerCount: "40 million",
+      difficultyLevel: "Intermediate",
+      writingSystem: "Latin script",
+      isActive: true,
+      totalLessons: 24,
+      enrolledUsers: 1250,
+      rating: 4.8,
     },
     {
       id: 2,
       name: "Swahili",
       nativeName: "Kiswahili",
       region: "East Africa",
-      family: "Niger-Congo",
-      speakers: "100 million",
-      difficulty: "beginner",
-      totalLessons: 38,
-      activeLearners: 2100,
-      completionRate: 85,
-      status: "active",
-      description: "A Bantu language widely spoken across East Africa and beyond.",
+      speakerCount: "100 million",
+      difficultyLevel: "Beginner",
+      writingSystem: "Latin script",
+      isActive: true,
+      totalLessons: 32,
+      enrolledUsers: 2100,
+      rating: 4.9,
     },
     {
       id: 3,
       name: "Amharic",
       nativeName: "አማርኛ",
-      region: "Ethiopia",
-      family: "Afroasiatic",
-      speakers: "25 million",
-      difficulty: "advanced",
-      totalLessons: 28,
-      activeLearners: 680,
-      completionRate: 65,
-      status: "active",
-      description: "The official language of Ethiopia with its own unique script.",
+      region: "Horn of Africa",
+      speakerCount: "25 million",
+      difficultyLevel: "Advanced",
+      writingSystem: "Ge'ez script",
+      isActive: true,
+      totalLessons: 18,
+      enrolledUsers: 580,
+      rating: 4.6,
     },
     {
       id: 4,
-      name: "Zulu",
-      nativeName: "isiZulu",
-      region: "Southern Africa",
-      family: "Niger-Congo",
-      speakers: "12 million",
-      difficulty: "intermediate",
-      totalLessons: 22,
-      activeLearners: 450,
-      completionRate: 72,
-      status: "development",
-      description: "A Bantu language spoken primarily in South Africa.",
+      name: "Igbo",
+      nativeName: "Asụsụ Igbo",
+      region: "West Africa",
+      speakerCount: "24 million",
+      difficultyLevel: "Intermediate",
+      writingSystem: "Latin script",
+      isActive: false,
+      totalLessons: 12,
+      enrolledUsers: 340,
+      rating: 4.5,
     },
   ];
 
   const lessons = [
     {
       id: 1,
-      title: "Basic Greetings in Yoruba",
-      languageName: "Yoruba",
-      level: "beginner",
-      category: "Basic Vocabulary",
-      duration: "15 min",
-      completions: 1580,
+      title: "Yoruba Greetings and Introductions",
+      language: "Yoruba",
+      level: "Beginner",
+      category: "Conversation",
+      views: 1245,
+      completions: 890,
       rating: 4.8,
-      hasAudio: true,
-      status: "published",
+      isPublished: true,
+      duration: "15 min",
     },
     {
       id: 2,
-      title: "Swahili Family Terms",
-      languageName: "Swahili",
-      level: "beginner",
-      category: "Basic Vocabulary",
-      duration: "20 min",
-      completions: 2340,
+      title: "Swahili Numbers and Counting",
+      language: "Swahili",
+      level: "Beginner",
+      category: "Vocabulary",
+      views: 2150,
+      completions: 1680,
       rating: 4.9,
-      hasAudio: true,
-      status: "published",
+      isPublished: true,
+      duration: "12 min",
     },
     {
       id: 3,
-      title: "Amharic Script Introduction",
-      languageName: "Amharic",
-      level: "beginner",
-      category: "Writing System",
-      duration: "30 min",
-      completions: 890,
-      rating: 4.6,
-      hasAudio: false,
-      status: "review",
+      title: "Amharic Writing System Basics",
+      language: "Amharic",
+      level: "Beginner",
+      category: "Writing",
+      views: 680,
+      completions: 420,
+      rating: 4.7,
+      isPublished: true,
+      duration: "25 min",
     },
     {
       id: 4,
-      title: "Zulu Click Sounds",
-      languageName: "Zulu",
-      level: "intermediate",
-      category: "Pronunciation",
-      duration: "25 min",
-      completions: 670,
-      rating: 4.7,
-      hasAudio: true,
-      status: "draft",
+      title: "Yoruba Traditional Proverbs",
+      language: "Yoruba",
+      level: "Advanced",
+      category: "Culture",
+      views: 456,
+      completions: 234,
+      rating: 4.6,
+      isPublished: false,
+      duration: "20 min",
     },
   ];
 
   const stats = {
     totalLanguages: languages.length,
+    activeLanguages: languages.filter(l => l.isActive).length,
     totalLessons: lessons.length,
-    activeLearners: languages.reduce((sum, l) => sum + l.activeLearners, 0),
-    avgCompletionRate: languages.reduce((sum, l) => sum + l.completionRate, 0) / languages.length,
+    totalEnrollments: languages.reduce((sum, l) => sum + l.enrolledUsers, 0),
   };
 
   // Create language mutation
@@ -268,11 +248,11 @@ function LanguageCms() {
       name: "",
       nativeName: "",
       region: "",
-      family: "",
-      speakers: "",
-      difficulty: "beginner",
+      speakerCount: "",
       description: "",
-      status: "development",
+      difficultyLevel: "",
+      writingSystem: "",
+      isActive: true,
     },
   });
 
@@ -280,12 +260,13 @@ function LanguageCms() {
     resolver: zodResolver(lessonSchema),
     defaultValues: {
       title: "",
+      description: "",
       languageId: "",
-      level: "beginner",
+      level: "",
       category: "",
       content: "",
-      audioFile: "",
-      exercises: "",
+      culturalContext: "",
+      isPublished: false,
     },
   });
 
@@ -296,174 +277,20 @@ function LanguageCms() {
         <div>
           <h1 className="text-3xl font-bold tracking-tight">Language Hub CMS</h1>
           <p className="text-muted-foreground">
-            Manage languages, lessons, and learning content
+            Manage African languages and learning content
           </p>
         </div>
         <div className="flex space-x-2">
-          <Dialog open={createLessonDialogOpen} onOpenChange={setCreateLessonDialogOpen}>
-            <DialogTrigger asChild>
-              <Button variant="outline">
-                <Plus className="mr-2 h-4 w-4" />
-                Add Lesson
-              </Button>
-            </DialogTrigger>
-            <DialogContent className="max-w-2xl">
-              <DialogHeader>
-                <DialogTitle>Create New Lesson</DialogTitle>
-                <DialogDescription>
-                  Add a new lesson to the language hub
-                </DialogDescription>
-              </DialogHeader>
-              <Form {...lessonForm}>
-                <form onSubmit={lessonForm.handleSubmit((data) => createLessonMutation.mutate(data))} className="space-y-4">
-                  <FormField
-                    control={lessonForm.control}
-                    name="title"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Lesson Title</FormLabel>
-                        <FormControl>
-                          <Input {...field} />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                  <div className="grid grid-cols-2 gap-4">
-                    <FormField
-                      control={lessonForm.control}
-                      name="languageId"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Language</FormLabel>
-                          <Select onValueChange={field.onChange} defaultValue={field.value}>
-                            <FormControl>
-                              <SelectTrigger>
-                                <SelectValue placeholder="Select language" />
-                              </SelectTrigger>
-                            </FormControl>
-                            <SelectContent>
-                              {languages.map((language) => (
-                                <SelectItem key={language.id} value={language.id.toString()}>
-                                  {language.name} ({language.nativeName})
-                                </SelectItem>
-                              ))}
-                            </SelectContent>
-                          </Select>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                    <FormField
-                      control={lessonForm.control}
-                      name="level"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Level</FormLabel>
-                          <Select onValueChange={field.onChange} defaultValue={field.value}>
-                            <FormControl>
-                              <SelectTrigger>
-                                <SelectValue placeholder="Select level" />
-                              </SelectTrigger>
-                            </FormControl>
-                            <SelectContent>
-                              {difficultyLevels.map((level) => (
-                                <SelectItem key={level.value} value={level.value}>
-                                  {level.label}
-                                </SelectItem>
-                              ))}
-                            </SelectContent>
-                          </Select>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                  </div>
-                  <FormField
-                    control={lessonForm.control}
-                    name="category"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Category</FormLabel>
-                        <Select onValueChange={field.onChange} defaultValue={field.value}>
-                          <FormControl>
-                            <SelectTrigger>
-                              <SelectValue placeholder="Select category" />
-                            </SelectTrigger>
-                          </FormControl>
-                          <SelectContent>
-                            {lessonCategories.map((category) => (
-                              <SelectItem key={category} value={category}>
-                                {category}
-                              </SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                  <FormField
-                    control={lessonForm.control}
-                    name="content"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Lesson Content</FormLabel>
-                        <FormControl>
-                          <Textarea {...field} rows={6} placeholder="Enter lesson content..." />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                  <FormField
-                    control={lessonForm.control}
-                    name="audioFile"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Audio File URL (Optional)</FormLabel>
-                        <FormControl>
-                          <Input {...field} placeholder="https://example.com/audio.mp3" />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                  <FormField
-                    control={lessonForm.control}
-                    name="exercises"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Exercises (JSON format, Optional)</FormLabel>
-                        <FormControl>
-                          <Textarea {...field} rows={3} placeholder="Enter exercises in JSON format..." />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                  <div className="flex justify-end space-x-2">
-                    <Button type="button" variant="outline" onClick={() => setCreateLessonDialogOpen(false)}>
-                      Cancel
-                    </Button>
-                    <Button type="submit" disabled={createLessonMutation.isPending}>
-                      {createLessonMutation.isPending ? "Creating..." : "Create Lesson"}
-                    </Button>
-                  </div>
-                </form>
-              </Form>
-            </DialogContent>
-          </Dialog>
           <Dialog open={createLanguageDialogOpen} onOpenChange={setCreateLanguageDialogOpen}>
             <DialogTrigger asChild>
-              <Button>
-                <Plus className="mr-2 h-4 w-4" />
+              <Button variant="outline">
+                <Languages className="mr-2 h-4 w-4" />
                 Add Language
               </Button>
             </DialogTrigger>
             <DialogContent className="max-w-2xl">
               <DialogHeader>
-                <DialogTitle>Add New Language</DialogTitle>
+                <DialogTitle>Create New Language</DialogTitle>
                 <DialogDescription>
                   Add a new African language to the learning platform
                 </DialogDescription>
@@ -476,7 +303,7 @@ function LanguageCms() {
                       name="name"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel>Language Name (English)</FormLabel>
+                          <FormLabel>Language Name</FormLabel>
                           <FormControl>
                             <Input {...field} placeholder="e.g., Yoruba" />
                           </FormControl>
@@ -505,61 +332,34 @@ function LanguageCms() {
                       render={({ field }) => (
                         <FormItem>
                           <FormLabel>Region</FormLabel>
-                          <FormControl>
-                            <Input {...field} placeholder="e.g., West Africa" />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                    <FormField
-                      control={languageForm.control}
-                      name="family"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Language Family</FormLabel>
-                          <FormControl>
-                            <Input {...field} placeholder="e.g., Niger-Congo" />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                  </div>
-                  <div className="grid grid-cols-2 gap-4">
-                    <FormField
-                      control={languageForm.control}
-                      name="speakers"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Number of Speakers</FormLabel>
-                          <FormControl>
-                            <Input {...field} placeholder="e.g., 20 million" />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                    <FormField
-                      control={languageForm.control}
-                      name="difficulty"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Difficulty Level</FormLabel>
                           <Select onValueChange={field.onChange} defaultValue={field.value}>
                             <FormControl>
                               <SelectTrigger>
-                                <SelectValue placeholder="Select difficulty" />
+                                <SelectValue placeholder="Select region" />
                               </SelectTrigger>
                             </FormControl>
                             <SelectContent>
-                              {difficultyLevels.map((level) => (
-                                <SelectItem key={level.value} value={level.value}>
-                                  {level.label}
-                                </SelectItem>
-                              ))}
+                              <SelectItem value="west-africa">West Africa</SelectItem>
+                              <SelectItem value="east-africa">East Africa</SelectItem>
+                              <SelectItem value="central-africa">Central Africa</SelectItem>
+                              <SelectItem value="southern-africa">Southern Africa</SelectItem>
+                              <SelectItem value="north-africa">North Africa</SelectItem>
+                              <SelectItem value="horn-of-africa">Horn of Africa</SelectItem>
                             </SelectContent>
                           </Select>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    <FormField
+                      control={languageForm.control}
+                      name="speakerCount"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Speaker Count</FormLabel>
+                          <FormControl>
+                            <Input {...field} placeholder="e.g., 40 million" />
+                          </FormControl>
                           <FormMessage />
                         </FormItem>
                       )}
@@ -572,31 +372,68 @@ function LanguageCms() {
                       <FormItem>
                         <FormLabel>Description</FormLabel>
                         <FormControl>
-                          <Textarea {...field} rows={3} placeholder="Brief description of the language..." />
+                          <Textarea {...field} placeholder="Brief description of the language and its cultural significance..." />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
                     )}
                   />
+                  <div className="grid grid-cols-2 gap-4">
+                    <FormField
+                      control={languageForm.control}
+                      name="difficultyLevel"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Difficulty Level</FormLabel>
+                          <Select onValueChange={field.onChange} defaultValue={field.value}>
+                            <FormControl>
+                              <SelectTrigger>
+                                <SelectValue placeholder="Select difficulty" />
+                              </SelectTrigger>
+                            </FormControl>
+                            <SelectContent>
+                              <SelectItem value="beginner">Beginner</SelectItem>
+                              <SelectItem value="intermediate">Intermediate</SelectItem>
+                              <SelectItem value="advanced">Advanced</SelectItem>
+                            </SelectContent>
+                          </Select>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    <FormField
+                      control={languageForm.control}
+                      name="writingSystem"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Writing System</FormLabel>
+                          <FormControl>
+                            <Input {...field} placeholder="e.g., Latin script, Arabic script" />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  </div>
                   <FormField
                     control={languageForm.control}
-                    name="status"
+                    name="isActive"
                     render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Status</FormLabel>
-                        <Select onValueChange={field.onChange} defaultValue={field.value}>
-                          <FormControl>
-                            <SelectTrigger>
-                              <SelectValue placeholder="Select status" />
-                            </SelectTrigger>
-                          </FormControl>
-                          <SelectContent>
-                            <SelectItem value="active">Active</SelectItem>
-                            <SelectItem value="development">In Development</SelectItem>
-                            <SelectItem value="planning">Planning</SelectItem>
-                          </SelectContent>
-                        </Select>
-                        <FormMessage />
+                      <FormItem className="flex flex-row items-center space-x-3 space-y-0">
+                        <FormControl>
+                          <input
+                            type="checkbox"
+                            checked={field.value}
+                            onChange={field.onChange}
+                            className="rounded border border-input"
+                          />
+                        </FormControl>
+                        <div className="space-y-1 leading-none">
+                          <FormLabel>Active Language</FormLabel>
+                          <p className="text-xs text-muted-foreground">
+                            Make language available for learning
+                          </p>
+                        </div>
                       </FormItem>
                     )}
                   />
@@ -605,7 +442,182 @@ function LanguageCms() {
                       Cancel
                     </Button>
                     <Button type="submit" disabled={createLanguageMutation.isPending}>
-                      {createLanguageMutation.isPending ? "Creating..." : "Add Language"}
+                      {createLanguageMutation.isPending ? "Creating..." : "Create Language"}
+                    </Button>
+                  </div>
+                </form>
+              </Form>
+            </DialogContent>
+          </Dialog>
+          <Dialog open={createLessonDialogOpen} onOpenChange={setCreateLessonDialogOpen}>
+            <DialogTrigger asChild>
+              <Button>
+                <Plus className="mr-2 h-4 w-4" />
+                Add Lesson
+              </Button>
+            </DialogTrigger>
+            <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
+              <DialogHeader>
+                <DialogTitle>Create New Lesson</DialogTitle>
+                <DialogDescription>
+                  Add a new lesson to the language learning platform
+                </DialogDescription>
+              </DialogHeader>
+              <Form {...lessonForm}>
+                <form onSubmit={lessonForm.handleSubmit((data) => createLessonMutation.mutate(data))} className="space-y-4">
+                  <FormField
+                    control={lessonForm.control}
+                    name="title"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Lesson Title</FormLabel>
+                        <FormControl>
+                          <Input {...field} placeholder="Enter lesson title" />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={lessonForm.control}
+                    name="description"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Description</FormLabel>
+                        <FormControl>
+                          <Textarea {...field} placeholder="Brief description of what students will learn..." />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <div className="grid grid-cols-3 gap-4">
+                    <FormField
+                      control={lessonForm.control}
+                      name="languageId"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Language</FormLabel>
+                          <Select onValueChange={field.onChange} defaultValue={field.value}>
+                            <FormControl>
+                              <SelectTrigger>
+                                <SelectValue placeholder="Select language" />
+                              </SelectTrigger>
+                            </FormControl>
+                            <SelectContent>
+                              {languages.map((language) => (
+                                <SelectItem key={language.id} value={language.id.toString()}>
+                                  {language.name}
+                                </SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    <FormField
+                      control={lessonForm.control}
+                      name="level"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Level</FormLabel>
+                          <Select onValueChange={field.onChange} defaultValue={field.value}>
+                            <FormControl>
+                              <SelectTrigger>
+                                <SelectValue placeholder="Select level" />
+                              </SelectTrigger>
+                            </FormControl>
+                            <SelectContent>
+                              <SelectItem value="beginner">Beginner</SelectItem>
+                              <SelectItem value="intermediate">Intermediate</SelectItem>
+                              <SelectItem value="advanced">Advanced</SelectItem>
+                            </SelectContent>
+                          </Select>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    <FormField
+                      control={lessonForm.control}
+                      name="category"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Category</FormLabel>
+                          <Select onValueChange={field.onChange} defaultValue={field.value}>
+                            <FormControl>
+                              <SelectTrigger>
+                                <SelectValue placeholder="Select category" />
+                              </SelectTrigger>
+                            </FormControl>
+                            <SelectContent>
+                              <SelectItem value="vocabulary">Vocabulary</SelectItem>
+                              <SelectItem value="grammar">Grammar</SelectItem>
+                              <SelectItem value="conversation">Conversation</SelectItem>
+                              <SelectItem value="writing">Writing</SelectItem>
+                              <SelectItem value="culture">Culture</SelectItem>
+                              <SelectItem value="pronunciation">Pronunciation</SelectItem>
+                            </SelectContent>
+                          </Select>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  </div>
+                  <FormField
+                    control={lessonForm.control}
+                    name="content"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Lesson Content</FormLabel>
+                        <FormControl>
+                          <Textarea {...field} rows={6} placeholder="Enter the detailed lesson content..." />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={lessonForm.control}
+                    name="culturalContext"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Cultural Context</FormLabel>
+                        <FormControl>
+                          <Textarea {...field} rows={3} placeholder="Provide cultural context and background for this lesson..." />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={lessonForm.control}
+                    name="isPublished"
+                    render={({ field }) => (
+                      <FormItem className="flex flex-row items-center space-x-3 space-y-0">
+                        <FormControl>
+                          <input
+                            type="checkbox"
+                            checked={field.value}
+                            onChange={field.onChange}
+                            className="rounded border border-input"
+                          />
+                        </FormControl>
+                        <div className="space-y-1 leading-none">
+                          <FormLabel>Publish Lesson</FormLabel>
+                          <p className="text-xs text-muted-foreground">
+                            Make lesson available to students
+                          </p>
+                        </div>
+                      </FormItem>
+                    )}
+                  />
+                  <div className="flex justify-end space-x-2">
+                    <Button type="button" variant="outline" onClick={() => setCreateLessonDialogOpen(false)}>
+                      Cancel
+                    </Button>
+                    <Button type="submit" disabled={createLessonMutation.isPending}>
+                      {createLessonMutation.isPending ? "Creating..." : "Create Lesson"}
                     </Button>
                   </div>
                 </form>
@@ -625,7 +637,7 @@ function LanguageCms() {
           <CardContent>
             <div className="text-2xl font-bold">{stats.totalLanguages}</div>
             <p className="text-xs text-muted-foreground">
-              Available for learning
+              {stats.activeLanguages} active
             </p>
           </CardContent>
         </Card>
@@ -643,25 +655,25 @@ function LanguageCms() {
         </Card>
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Active Learners</CardTitle>
+            <CardTitle className="text-sm font-medium">Total Enrollments</CardTitle>
             <Users className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{stats.activeLearners.toLocaleString()}</div>
+            <div className="text-2xl font-bold">{stats.totalEnrollments.toLocaleString()}</div>
             <p className="text-xs text-muted-foreground">
-              Currently enrolled
+              Active learners
             </p>
           </CardContent>
         </Card>
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Completion Rate</CardTitle>
-            <Award className="h-4 w-4 text-muted-foreground" />
+            <CardTitle className="text-sm font-medium">Avg. Rating</CardTitle>
+            <Star className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{Math.round(stats.avgCompletionRate)}%</div>
+            <div className="text-2xl font-bold">4.7</div>
             <p className="text-xs text-muted-foreground">
-              Average success
+              Course quality
             </p>
           </CardContent>
         </Card>
@@ -680,7 +692,7 @@ function LanguageCms() {
             <CardHeader>
               <CardTitle>Language Management</CardTitle>
               <CardDescription>
-                Manage available languages and their status
+                Manage African languages and their learning modules
               </CardDescription>
             </CardHeader>
             <CardContent>
@@ -692,8 +704,8 @@ function LanguageCms() {
                     <TableHead>Speakers</TableHead>
                     <TableHead>Difficulty</TableHead>
                     <TableHead>Lessons</TableHead>
-                    <TableHead>Learners</TableHead>
-                    <TableHead>Completion</TableHead>
+                    <TableHead>Enrollments</TableHead>
+                    <TableHead>Rating</TableHead>
                     <TableHead>Status</TableHead>
                     <TableHead>Actions</TableHead>
                   </TableRow>
@@ -707,24 +719,29 @@ function LanguageCms() {
                           <div className="text-sm text-muted-foreground">{language.nativeName}</div>
                         </div>
                       </TableCell>
-                      <TableCell>{language.region}</TableCell>
-                      <TableCell>{language.speakers}</TableCell>
+                      <TableCell>
+                        <Badge variant="outline">{language.region}</Badge>
+                      </TableCell>
+                      <TableCell>{language.speakerCount}</TableCell>
                       <TableCell>
                         <Badge variant={
-                          difficultyLevels.find(d => d.value === language.difficulty)?.color as any
+                          language.difficultyLevel === 'Beginner' ? 'default' :
+                          language.difficultyLevel === 'Intermediate' ? 'secondary' : 'destructive'
                         }>
-                          {difficultyLevels.find(d => d.value === language.difficulty)?.label}
+                          {language.difficultyLevel}
                         </Badge>
                       </TableCell>
                       <TableCell>{language.totalLessons}</TableCell>
-                      <TableCell>{language.activeLearners.toLocaleString()}</TableCell>
-                      <TableCell>{language.completionRate}%</TableCell>
+                      <TableCell>{language.enrolledUsers.toLocaleString()}</TableCell>
                       <TableCell>
-                        <Badge variant={
-                          language.status === 'active' ? 'default' :
-                          language.status === 'development' ? 'secondary' : 'outline'
-                        }>
-                          {language.status}
+                        <div className="flex items-center">
+                          <Star className="mr-1 h-3 w-3 fill-yellow-400 text-yellow-400" />
+                          {language.rating}
+                        </div>
+                      </TableCell>
+                      <TableCell>
+                        <Badge variant={language.isActive ? "default" : "secondary"}>
+                          {language.isActive ? "Active" : "Inactive"}
                         </Badge>
                       </TableCell>
                       <TableCell>
@@ -750,7 +767,7 @@ function LanguageCms() {
             <CardHeader>
               <CardTitle>Lesson Management</CardTitle>
               <CardDescription>
-                Manage language lessons and content
+                Manage language lessons and learning content
               </CardDescription>
             </CardHeader>
             <CardContent>
@@ -762,6 +779,7 @@ function LanguageCms() {
                     <TableHead>Level</TableHead>
                     <TableHead>Category</TableHead>
                     <TableHead>Duration</TableHead>
+                    <TableHead>Views</TableHead>
                     <TableHead>Completions</TableHead>
                     <TableHead>Rating</TableHead>
                     <TableHead>Status</TableHead>
@@ -772,50 +790,44 @@ function LanguageCms() {
                   {lessons.map((lesson) => (
                     <TableRow key={lesson.id}>
                       <TableCell>
-                        <div className="flex items-center space-x-2">
-                          <div>
-                            <div className="font-medium">{lesson.title}</div>
-                            <div className="text-sm text-muted-foreground flex items-center">
-                              {lesson.hasAudio && <Volume2 className="mr-1 h-3 w-3" />}
-                              {lesson.duration}
-                            </div>
-                          </div>
-                        </div>
+                        <div className="font-medium">{lesson.title}</div>
                       </TableCell>
-                      <TableCell>{lesson.languageName}</TableCell>
+                      <TableCell>
+                        <Badge variant="outline">{lesson.language}</Badge>
+                      </TableCell>
                       <TableCell>
                         <Badge variant={
-                          difficultyLevels.find(d => d.value === lesson.level)?.color as any
+                          lesson.level === 'Beginner' ? 'default' :
+                          lesson.level === 'Intermediate' ? 'secondary' : 'destructive'
                         }>
-                          {difficultyLevels.find(d => d.value === lesson.level)?.label}
+                          {lesson.level}
                         </Badge>
                       </TableCell>
-                      <TableCell>
-                        <Badge variant="outline">{lesson.category}</Badge>
-                      </TableCell>
+                      <TableCell>{lesson.category}</TableCell>
                       <TableCell>{lesson.duration}</TableCell>
+                      <TableCell>{lesson.views.toLocaleString()}</TableCell>
                       <TableCell>{lesson.completions.toLocaleString()}</TableCell>
                       <TableCell>
                         <div className="flex items-center">
-                          <Award className="mr-1 h-3 w-3 text-yellow-500" />
+                          <Star className="mr-1 h-3 w-3 fill-yellow-400 text-yellow-400" />
                           {lesson.rating}
                         </div>
                       </TableCell>
                       <TableCell>
-                        <Badge variant={
-                          lesson.status === 'published' ? 'default' :
-                          lesson.status === 'review' ? 'secondary' : 'outline'
-                        }>
-                          {lesson.status}
+                        <Badge variant={lesson.isPublished ? "default" : "secondary"}>
+                          {lesson.isPublished ? "Published" : "Draft"}
                         </Badge>
                       </TableCell>
                       <TableCell>
                         <div className="flex items-center space-x-2">
                           <Button variant="outline" size="sm">
+                            <Play className="h-4 w-4" />
+                          </Button>
+                          <Button variant="outline" size="sm">
                             <Edit className="h-4 w-4" />
                           </Button>
                           <Button variant="outline" size="sm">
-                            <Play className="h-4 w-4" />
+                            <Eye className="h-4 w-4" />
                           </Button>
                         </div>
                       </TableCell>
@@ -828,118 +840,35 @@ function LanguageCms() {
         </TabsContent>
 
         <TabsContent value="progress" className="space-y-4">
-          <div className="grid gap-4 md:grid-cols-2">
-            <Card>
-              <CardHeader>
-                <CardTitle>Top Performing Languages</CardTitle>
-                <CardDescription>Based on learner engagement</CardDescription>
-              </CardHeader>
-              <CardContent>
-                <div className="space-y-3">
-                  {languages
-                    .sort((a, b) => b.activeLearners - a.activeLearners)
-                    .map((language) => (
-                      <div key={language.id} className="flex justify-between items-center">
-                        <div>
-                          <span className="font-medium">{language.name}</span>
-                          <div className="text-sm text-muted-foreground">{language.nativeName}</div>
-                        </div>
-                        <div className="text-right">
-                          <Badge variant="secondary">{language.activeLearners} learners</Badge>
-                          <div className="text-sm text-muted-foreground">{language.completionRate}% completion</div>
-                        </div>
-                      </div>
-                    ))}
-                </div>
-              </CardContent>
-            </Card>
-            <Card>
-              <CardHeader>
-                <CardTitle>Lesson Categories</CardTitle>
-                <CardDescription>Distribution by category</CardDescription>
-              </CardHeader>
-              <CardContent>
-                <div className="space-y-3">
-                  {Object.entries(
-                    lessons.reduce((acc: any, lesson) => {
-                      acc[lesson.category] = (acc[lesson.category] || 0) + 1;
-                      return acc;
-                    }, {})
-                  ).map(([category, count]) => (
-                    <div key={category} className="flex justify-between items-center">
-                      <span className="font-medium">{category}</span>
-                      <Badge variant="outline">{count} lessons</Badge>
-                    </div>
-                  ))}
-                </div>
-              </CardContent>
-            </Card>
-          </div>
+          <Card>
+            <CardHeader>
+              <CardTitle>Learning Progress</CardTitle>
+              <CardDescription>
+                Track student progress and completion rates
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <div className="text-center py-8 text-muted-foreground">
+                Progress tracking dashboard coming soon...
+              </div>
+            </CardContent>
+          </Card>
         </TabsContent>
 
         <TabsContent value="analytics" className="space-y-4">
-          <div className="grid gap-4 md:grid-cols-2">
-            <Card>
-              <CardHeader>
-                <CardTitle>Learning Progress Analytics</CardTitle>
-                <CardDescription>Detailed learning statistics</CardDescription>
-              </CardHeader>
-              <CardContent>
-                <div className="space-y-4">
-                  {languages.map((language) => (
-                    <div key={language.id} className="p-4 border rounded-lg">
-                      <div className="flex justify-between items-center mb-2">
-                        <h4 className="font-medium">{language.name}</h4>
-                        <Badge variant={
-                          language.status === 'active' ? 'default' : 'secondary'
-                        }>
-                          {language.status}
-                        </Badge>
-                      </div>
-                      <div className="grid grid-cols-3 gap-4 text-sm">
-                        <div>
-                          <div className="text-muted-foreground">Lessons</div>
-                          <div className="font-medium">{language.totalLessons}</div>
-                        </div>
-                        <div>
-                          <div className="text-muted-foreground">Learners</div>
-                          <div className="font-medium">{language.activeLearners}</div>
-                        </div>
-                        <div>
-                          <div className="text-muted-foreground">Completion</div>
-                          <div className="font-medium">{language.completionRate}%</div>
-                        </div>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </CardContent>
-            </Card>
-            <Card>
-              <CardHeader>
-                <CardTitle>Content Performance</CardTitle>
-                <CardDescription>Lesson engagement metrics</CardDescription>
-              </CardHeader>
-              <CardContent>
-                <div className="space-y-3">
-                  {lessons
-                    .sort((a, b) => b.completions - a.completions)
-                    .map((lesson) => (
-                      <div key={lesson.id} className="flex justify-between items-center">
-                        <div>
-                          <span className="font-medium">{lesson.title}</span>
-                          <div className="text-sm text-muted-foreground">{lesson.languageName}</div>
-                        </div>
-                        <div className="text-right">
-                          <div className="font-medium">{lesson.completions} completions</div>
-                          <div className="text-sm text-muted-foreground">Rating: {lesson.rating}</div>
-                        </div>
-                      </div>
-                    ))}
-                </div>
-              </CardContent>
-            </Card>
-          </div>
+          <Card>
+            <CardHeader>
+              <CardTitle>Language Learning Analytics</CardTitle>
+              <CardDescription>
+                Performance metrics and learning insights
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <div className="text-center py-8 text-muted-foreground">
+                Analytics dashboard coming soon...
+              </div>
+            </CardContent>
+          </Card>
         </TabsContent>
       </Tabs>
     </div>

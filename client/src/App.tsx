@@ -19,6 +19,7 @@ import AdminContent from "@/pages/admin/Content";
 import AdminAnalytics from "@/pages/admin/Analytics";
 import AdminSettings from "@/pages/admin/Settings";
 import TvCms from "@/pages/admin/TvCms";
+import AdminRouter from "@/pages/admin/AdminRouter";
 
 // Seller Portal Pages
 import SellerDashboard from "@/pages/seller/Dashboard";
