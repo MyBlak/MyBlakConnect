@@ -17,19 +17,38 @@ import {
   User,
   Settings,
   Moon,
-  Sun
+  Sun,
+  Lock,
+  LogIn
 } from "lucide-react";
 import { useTheme } from "@/components/ThemeProvider";
+import { useAuth } from "@/hooks/useAuth";
+import { useToast } from "@/hooks/use-toast";
 import myBlakLogo from "@assets/Blak logo _1750303556251.png";
 
 export default function TV() {
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("all");
   const { theme, setTheme } = useTheme();
+  const { isAuthenticated, user } = useAuth();
+  const { toast } = useToast();
 
   const { data: content, isLoading } = useQuery({
-    queryKey: ["/api/content", "tv"],
+    queryKey: ["/api/tv/content"],
   });
+
+  const handleVideoClick = (video: any) => {
+    if (!isAuthenticated) {
+      toast({
+        title: "Authentication Required",
+        description: "Please sign in to watch videos on MyBlak TV.",
+        variant: "destructive",
+      });
+      return;
+    }
+    // Handle authenticated video playback
+    console.log("Playing video:", video.title);
+  };
 
   const categories = [
     { id: "all", name: "All", color: "bg-gray-500" },

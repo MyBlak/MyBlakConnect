@@ -63,6 +63,7 @@ function App() {
             
             {/* Admin Portal Routes */}
             <Route path="/admin" component={AdminDashboard} />
+          <Route path="/admin/:path*" component={AdminRouter} />
             <Route path="/admin/users" component={AdminUsers} />
             <Route path="/admin/content" component={AdminContent} />
             <Route path="/admin/analytics" component={AdminAnalytics} />

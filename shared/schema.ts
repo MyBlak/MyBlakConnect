@@ -529,16 +529,9 @@ export type InsertCulturalRegionType = z.infer<typeof insertCulturalRegionSchema
 export type InsertPostType = z.infer<typeof insertPostSchema>;
 export type InsertPostCommentType = z.infer<typeof insertPostCommentSchema>;
 
-// Type exports
-export type User = typeof users.$inferSelect;
-export type Vendor = typeof vendors.$inferSelect;
-export type Product = typeof products.$inferSelect;
-export type Newsletter = typeof newsletters.$inferSelect;
-export type Content = typeof content.$inferSelect;
+// Type exports for TV content
 export type TvContent = typeof tvContent.$inferSelect;
-export type CulturalRegion = typeof culturalRegions.$inferSelect;
-export type Post = typeof posts.$inferSelect;
-export type PostComment = typeof postComments.$inferSelect;
+export type InsertTvContent = typeof tvContent.$inferInsert;
 
 // Authentication schemas for validation
 export const loginSchema = createInsertSchema(users).pick({

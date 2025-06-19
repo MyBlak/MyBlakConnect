@@ -34,7 +34,7 @@ import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
-import { MediaUpload } from "@/components/MediaUpload";
+// import { MediaUpload } from "@/components/MediaUpload";
 
 interface TvContentItem {
   id: string;
@@ -170,7 +170,7 @@ export default function TvCms() {
 
   const ageRatings = ["G", "PG", "PG-13", "R", "NC-17"];
 
-  const filteredContent = tvContent?.filter((item: TvContentItem) => {
+  const filteredContent = Array.isArray(tvContent) ? tvContent.filter((item: TvContentItem) => {
     const matchesSearch = item.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
                          item.description?.toLowerCase().includes(searchQuery.toLowerCase());
     const matchesCategory = selectedCategory === "all" || item.category === selectedCategory;
@@ -179,7 +179,7 @@ export default function TvCms() {
                          (selectedStatus === "draft" && !item.isPublished);
     
     return matchesSearch && matchesCategory && matchesStatus;
-  }) || [];
+  }) : [];
 
   const ContentForm = ({ content, onSubmit, onCancel }: { 
     content?: TvContentItem | null; 
