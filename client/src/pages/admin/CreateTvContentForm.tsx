@@ -119,10 +119,25 @@ export function CreateTvContentForm({ onSuccess }: CreateTvContentFormProps) {
 
       // Submit to server
       const token = localStorage.getItem('adminToken');
-      const response = await apiRequest('POST', '/api/admin/tv/content', contentData, {
-        'Authorization': `Bearer ${token}`,
-        'Content-Type': 'application/json'
+      if (!token) {
+        throw new Error('Authentication required. Please log in again.');
+      }
+      
+      const response = await fetch('/api/admin/tv/content', {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(contentData)
       });
+
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.message || `Failed to create content: ${response.status}`);
+      }
+
+      const responseData = await response.json();
 
       clearInterval(progressInterval);
       setUploadProgress(100);
@@ -135,7 +150,7 @@ export function CreateTvContentForm({ onSuccess }: CreateTvContentFormProps) {
           : "Content saved as draft",
       });
 
-      onSuccess(response);
+      onSuccess(responseData);
       
       // Reset form
       setFormData({

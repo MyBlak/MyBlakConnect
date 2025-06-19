@@ -186,9 +186,18 @@ function TvContentCRM() {
             </DialogHeader>
             <CreateTvContentForm 
               onSuccess={(newContent: any) => {
+                // Update local state immediately
                 setLocalTvContents(prev => [...prev, newContent]);
+                
+                // Force refresh of both admin and public TV content
                 queryClient.invalidateQueries({ queryKey: ["/api/admin/tv/content"] });
                 queryClient.invalidateQueries({ queryKey: ["/api/tv/content"] });
+                
+                // Force immediate refetch
+                setTimeout(() => {
+                  queryClient.refetchQueries({ queryKey: ["/api/tv/content"] });
+                }, 1000);
+                
                 setIsCreateDialogOpen(false);
                 toast({
                   title: "Content Created Successfully",
@@ -196,6 +205,8 @@ function TvContentCRM() {
                     ? "Content is now live on MyBlak TV platform" 
                     : "Content saved as draft",
                 });
+                
+                console.log('Content created and caches invalidated:', newContent);
               }}
             />
           </DialogContent>
