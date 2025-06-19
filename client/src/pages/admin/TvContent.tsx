@@ -326,12 +326,27 @@ function TvContentCRM() {
                     onDelete={async (id: string) => {
                       try {
                         const token = localStorage.getItem('adminToken');
+                        if (!token) {
+                          toast({
+                            title: "Authentication required",
+                            description: "Please log in again to perform this action.",
+                            variant: "destructive"
+                          });
+                          return;
+                        }
+
+                        console.log('Attempting to delete content with ID:', id, 'Token exists:', !!token);
+                        
                         const response = await fetch(`/api/admin/tv/content/${id}`, {
                           method: 'DELETE',
                           headers: {
                             'Authorization': `Bearer ${token}`,
+                            'Content-Type': 'application/json',
                           },
                         });
+
+                        const responseText = await response.text();
+                        console.log('Delete response status:', response.status, 'Response:', responseText);
 
                         if (response.ok) {
                           setLocalTvContents(prev => prev.filter((c: any) => c.id !== id));
@@ -342,13 +357,21 @@ function TvContentCRM() {
                             description: "TV content has been removed successfully"
                           });
                         } else {
-                          throw new Error('Failed to delete content');
+                          if (response.status === 401 || response.status === 403) {
+                            toast({
+                              title: "Authentication failed",
+                              description: "Your session has expired. Please log in again.",
+                              variant: "destructive"
+                            });
+                          } else {
+                            throw new Error(`Failed to delete content: ${responseText}`);
+                          }
                         }
                       } catch (error) {
                         console.error('Error deleting content:', error);
                         toast({
                           title: "Delete failed",
-                          description: "Failed to delete content. Please try again.",
+                          description: error instanceof Error ? error.message : "Failed to delete content. Please try again.",
                           variant: "destructive"
                         });
                       }
@@ -356,6 +379,17 @@ function TvContentCRM() {
                     onPublish={async (updatedContent: any) => {
                       try {
                         const token = localStorage.getItem('adminToken');
+                        if (!token) {
+                          toast({
+                            title: "Authentication required",
+                            description: "Please log in again to perform this action.",
+                            variant: "destructive"
+                          });
+                          return;
+                        }
+
+                        console.log('Attempting to publish content with ID:', updatedContent.id, 'Token exists:', !!token);
+                        
                         const response = await fetch(`/api/admin/tv/content/${updatedContent.id}`, {
                           method: 'PUT',
                           headers: {
@@ -364,6 +398,8 @@ function TvContentCRM() {
                           },
                           body: JSON.stringify({ ...updatedContent, isPublished: true, status: 'published' })
                         });
+
+                        console.log('Publish response status:', response.status);
 
                         if (response.ok) {
                           const updated = await response.json();
@@ -375,13 +411,22 @@ function TvContentCRM() {
                             description: "Content is now live on MyBlak TV"
                           });
                         } else {
-                          throw new Error('Failed to publish content');
+                          if (response.status === 401 || response.status === 403) {
+                            toast({
+                              title: "Authentication failed",
+                              description: "Your session has expired. Please log in again.",
+                              variant: "destructive"
+                            });
+                          } else {
+                            const responseText = await response.text();
+                            throw new Error(`Failed to publish content: ${responseText}`);
+                          }
                         }
                       } catch (error) {
                         console.error('Error publishing content:', error);
                         toast({
                           title: "Publish failed",
-                          description: "Failed to publish content. Please try again.",
+                          description: error instanceof Error ? error.message : "Failed to publish content. Please try again.",
                           variant: "destructive"
                         });
                       }
