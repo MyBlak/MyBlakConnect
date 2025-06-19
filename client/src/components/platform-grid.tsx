@@ -105,9 +105,12 @@ export default function PlatformGrid() {
                   </h3>
                 </div>
                 <p className="text-gray-600 mb-4">{platform.description}</p>
-                <button className="text-burnt-orange font-semibold hover:text-firebrick transition-colors flex items-center gap-1">
+                <a 
+                  href={platform.link}
+                  className="text-burnt-orange font-semibold hover:text-firebrick transition-colors flex items-center gap-1"
+                >
                   Explore <ArrowRight className="h-4 w-4" />
-                </button>
+                </a>
               </div>
             </motion.div>
           ))}
