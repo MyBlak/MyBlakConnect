@@ -169,7 +169,7 @@ function AdminContent() {
                   <div className="flex items-center justify-between">
                     <div>
                       <p className="text-sm font-medium text-orange-600">Total Content</p>
-                      <p className="text-2xl font-bold text-orange-900">7</p>
+                      <p className="text-2xl font-bold text-orange-900">{contents.length}</p>
                     </div>
                     <FileText className="h-8 w-8 text-orange-500" />
                   </div>
@@ -178,7 +178,7 @@ function AdminContent() {
                   <div className="flex items-center justify-between">
                     <div>
                       <p className="text-sm font-medium text-green-600">Published</p>
-                      <p className="text-2xl font-bold text-green-900">4</p>
+                      <p className="text-2xl font-bold text-green-900">{contents.filter(c => c.status === 'published').length}</p>
                     </div>
                     <Eye className="h-8 w-8 text-green-500" />
                   </div>
@@ -187,7 +187,7 @@ function AdminContent() {
                   <div className="flex items-center justify-between">
                     <div>
                       <p className="text-sm font-medium text-blue-600">Total Views</p>
-                      <p className="text-2xl font-bold text-blue-900">13,520</p>
+                      <p className="text-2xl font-bold text-blue-900">{contents.reduce((sum, c) => sum + (c.views || 0), 0).toLocaleString()}</p>
                     </div>
                     <BarChart3 className="h-8 w-8 text-blue-500" />
                   </div>
@@ -196,7 +196,7 @@ function AdminContent() {
                   <div className="flex items-center justify-between">
                     <div>
                       <p className="text-sm font-medium text-purple-600">Featured</p>
-                      <p className="text-2xl font-bold text-purple-900">3</p>
+                      <p className="text-2xl font-bold text-purple-900">{contents.filter(c => c.featured).length}</p>
                     </div>
                     <Star className="h-8 w-8 text-purple-500" />
                   </div>
@@ -245,7 +245,10 @@ function AdminContent() {
                       </DialogDescription>
                     </DialogHeader>
                     <CreateContentForm 
-                      onSuccess={() => {
+                      onSuccess={(newContent) => {
+                        if (newContent) {
+                          setContents(prev => [...prev, newContent]);
+                        }
                         setIsCreateDialogOpen(false);
                         toast({
                           title: "Success",
@@ -268,7 +271,19 @@ function AdminContent() {
                     <ContentItem 
                       key={content.id} 
                       content={content}
-                      onEdit={setEditingContent}
+                      onEdit={(content) => {
+                        if (content.status === 'published') {
+                          // Update existing content
+                          setContents(prev => prev.map(c => c.id === content.id ? content : c));
+                          toast({
+                            title: "Content updated",
+                            description: "Content has been updated successfully"
+                          });
+                        } else {
+                          setEditingContent(content);
+                          setIsEditDialogOpen(true);
+                        }
+                      }}
                       onDelete={(id: string) => {
                         setContents(prev => prev.filter(c => c.id !== id));
                         toast({
@@ -443,6 +458,36 @@ function AdminContent() {
           </Card>
         </TabsContent>
       </Tabs>
+
+      {/* Edit Content Dialog */}
+      <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
+        <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>Edit Content</DialogTitle>
+            <DialogDescription>
+              Update content details and publish to frontend
+            </DialogDescription>
+          </DialogHeader>
+          {editingContent && (
+            <EditContentForm 
+              content={editingContent}
+              onSuccess={(updatedContent) => {
+                setContents(prev => prev.map(c => c.id === updatedContent.id ? updatedContent : c));
+                setIsEditDialogOpen(false);
+                setEditingContent(null);
+                toast({
+                  title: "Content updated",
+                  description: `Content has been ${updatedContent.status === 'published' ? 'published' : 'saved'} successfully`
+                });
+              }}
+              onCancel={() => {
+                setIsEditDialogOpen(false);
+                setEditingContent(null);
+              }}
+            />
+          )}
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
@@ -504,6 +549,21 @@ function ContentItem({ content, onEdit, onDelete }: ContentItemProps) {
           <Button variant="ghost" size="sm" onClick={() => onEdit(content)}>
             <Edit className="h-4 w-4" />
           </Button>
+          {content.status !== 'published' && (
+            <Button 
+              variant="outline" 
+              size="sm" 
+              className="text-green-600 hover:text-green-700 border-green-200"
+              onClick={() => {
+                // Quick publish functionality
+                const updatedContent = { ...content, status: 'published' };
+                onEdit(updatedContent);
+              }}
+            >
+              <Eye className="h-4 w-4 mr-1" />
+              Publish
+            </Button>
+          )}
           <Button variant="ghost" size="sm" onClick={() => onDelete(content.id)} className="text-red-600 hover:text-red-700">
             <Trash2 className="h-4 w-4" />
           </Button>
@@ -576,7 +636,7 @@ function TestimonialItem({ testimonial, onEdit, onDelete }: TestimonialItemProps
 
 // Create Content Form Component
 interface CreateContentFormProps {
-  onSuccess: () => void;
+  onSuccess: (content?: any) => void;
 }
 
 function CreateContentForm({ onSuccess }: CreateContentFormProps) {
@@ -606,15 +666,22 @@ function CreateContentForm({ onSuccess }: CreateContentFormProps) {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    const contentData = {
+    const newContent = {
+      id: Date.now().toString(),
       ...formData,
       contentType,
       mediaType: contentType === 'media' ? mediaType : undefined,
-      files: uploadedFiles,
-      articleContent: contentType === 'article' ? articleContent : undefined
+      files: uploadedFiles.map(f => f.name),
+      articleContent: contentType === 'article' ? articleContent : undefined,
+      createdAt: new Date().toLocaleDateString(),
+      views: 0,
+      likes: 0
     };
-    console.log('Creating content:', contentData);
-    onSuccess();
+    
+    // Add to parent component's content list
+    if (typeof onSuccess === 'function') {
+      onSuccess(newContent);
+    }
   };
 
   return (
@@ -957,6 +1024,373 @@ function CreateContentForm({ onSuccess }: CreateContentFormProps) {
       <DialogFooter>
         <Button type="submit" className="bg-orange-600 hover:bg-orange-700">
           Create {contentType === 'media' ? 'Media' : 'Article'} Content
+        </Button>
+      </DialogFooter>
+    </form>
+  );
+}
+
+// Edit Content Form Component
+interface EditContentFormProps {
+  content: any;
+  onSuccess: (updatedContent: any) => void;
+  onCancel: () => void;
+}
+
+function EditContentForm({ content, onSuccess, onCancel }: EditContentFormProps) {
+  const [contentType, setContentType] = useState<'media' | 'article'>(content.contentType || 'media');
+  const [mediaType, setMediaType] = useState<'video' | 'image' | 'slideshow'>(content.mediaType || 'video');
+  const [uploadedFiles, setUploadedFiles] = useState<File[]>([]);
+  const [articleContent, setArticleContent] = useState(content.articleContent || '');
+  const [formData, setFormData] = useState({
+    title: content.title || '',
+    description: content.description || '',
+    type: content.type || 'story',
+    platform: content.platform || 'research',
+    status: content.status || 'draft',
+    author: content.author || '',
+    location: content.location || '',
+    featured: content.featured || false
+  });
+
+  const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = Array.from(e.target.files || []);
+    setUploadedFiles(prev => [...prev, ...files]);
+  };
+
+  const removeFile = (index: number) => {
+    setUploadedFiles(prev => prev.filter((_, i) => i !== index));
+  };
+
+  const handleSubmit = (e: React.FormEvent, publishNow = false) => {
+    e.preventDefault();
+    const updatedContent = {
+      ...content,
+      ...formData,
+      status: publishNow ? 'published' : formData.status,
+      contentType,
+      mediaType: contentType === 'media' ? mediaType : undefined,
+      files: uploadedFiles.length > 0 ? uploadedFiles.map(f => f.name) : content.files,
+      articleContent: contentType === 'article' ? articleContent : undefined,
+      updatedAt: new Date().toLocaleDateString()
+    };
+    
+    onSuccess(updatedContent);
+  };
+
+  return (
+    <form onSubmit={(e) => handleSubmit(e)} className="space-y-6">
+      {/* Content Type Selection */}
+      <div className="space-y-4">
+        <Label className="text-lg font-semibold">Content Type</Label>
+        <div className="grid grid-cols-2 gap-4">
+          <div 
+            className={`p-4 border-2 rounded-lg cursor-pointer transition-all ${
+              contentType === 'media' 
+                ? 'border-orange-500 bg-orange-50' 
+                : 'border-gray-200 hover:border-gray-300'
+            }`}
+            onClick={() => setContentType('media')}
+          >
+            <div className="flex items-center gap-3">
+              <Video className="h-6 w-6 text-orange-500" />
+              <div>
+                <h3 className="font-semibold">Media Content</h3>
+                <p className="text-sm text-gray-600">Videos, images, or slideshows</p>
+              </div>
+            </div>
+          </div>
+          <div 
+            className={`p-4 border-2 rounded-lg cursor-pointer transition-all ${
+              contentType === 'article' 
+                ? 'border-orange-500 bg-orange-50' 
+                : 'border-gray-200 hover:border-gray-300'
+            }`}
+            onClick={() => setContentType('article')}
+          >
+            <div className="flex items-center gap-3">
+              <FileText className="h-6 w-6 text-orange-500" />
+              <div>
+                <h3 className="font-semibold">Article Content</h3>
+                <p className="text-sm text-gray-600">Rich text with embedded media</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Basic Information */}
+      <div className="grid grid-cols-2 gap-4">
+        <div className="space-y-2">
+          <Label htmlFor="title">Title</Label>
+          <Input
+            id="title"
+            value={formData.title}
+            onChange={(e) => setFormData(prev => ({ ...prev, title: e.target.value }))}
+            placeholder="Content title"
+            required
+          />
+        </div>
+        <div className="space-y-2">
+          <Label htmlFor="author">Author</Label>
+          <Input
+            id="author"
+            value={formData.author}
+            onChange={(e) => setFormData(prev => ({ ...prev, author: e.target.value }))}
+            placeholder="Author name"
+            required
+          />
+        </div>
+      </div>
+      
+      <div className="space-y-2">
+        <Label htmlFor="description">Description</Label>
+        <Textarea
+          id="description"
+          value={formData.description}
+          onChange={(e) => setFormData(prev => ({ ...prev, description: e.target.value }))}
+          placeholder="Content description"
+          rows={3}
+          required
+        />
+      </div>
+
+      {/* Media Type Selection (only for media content) */}
+      {contentType === 'media' && (
+        <div className="space-y-4">
+          <Label className="text-base font-semibold">Media Type</Label>
+          <div className="grid grid-cols-3 gap-3">
+            <div 
+              className={`p-3 border-2 rounded-lg cursor-pointer transition-all ${
+                mediaType === 'video' 
+                  ? 'border-purple-500 bg-purple-50' 
+                  : 'border-gray-200 hover:border-gray-300'
+              }`}
+              onClick={() => setMediaType('video')}
+            >
+              <div className="text-center">
+                <Video className="h-8 w-8 mx-auto mb-2 text-purple-500" />
+                <p className="font-medium">Video</p>
+                <p className="text-xs text-gray-600">Single video file</p>
+              </div>
+            </div>
+            <div 
+              className={`p-3 border-2 rounded-lg cursor-pointer transition-all ${
+                mediaType === 'image' 
+                  ? 'border-purple-500 bg-purple-50' 
+                  : 'border-gray-200 hover:border-gray-300'
+              }`}
+              onClick={() => setMediaType('image')}
+            >
+              <div className="text-center">
+                <Image className="h-8 w-8 mx-auto mb-2 text-purple-500" />
+                <p className="font-medium">Image</p>
+                <p className="text-xs text-gray-600">Single image</p>
+              </div>
+            </div>
+            <div 
+              className={`p-3 border-2 rounded-lg cursor-pointer transition-all ${
+                mediaType === 'slideshow' 
+                  ? 'border-purple-500 bg-purple-50' 
+                  : 'border-gray-200 hover:border-gray-300'
+              }`}
+              onClick={() => setMediaType('slideshow')}
+            >
+              <div className="text-center">
+                <Image className="h-8 w-8 mx-auto mb-2 text-purple-500" />
+                <p className="font-medium">Slideshow</p>
+                <p className="text-xs text-gray-600">Multiple images</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Current Files Display */}
+      {content.files && content.files.length > 0 && (
+        <div className="space-y-2">
+          <Label>Current Files</Label>
+          <div className="grid grid-cols-2 gap-2 p-3 bg-gray-50 rounded-lg">
+            {content.files.map((fileName: string, index: number) => (
+              <div key={index} className="flex items-center gap-2 text-sm">
+                <FileText className="h-4 w-4 text-gray-500" />
+                <span className="truncate">{fileName}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Replace Files Section */}
+      {contentType === 'media' && (
+        <div className="space-y-4">
+          <Label className="text-base font-semibold">
+            Replace {mediaType === 'video' ? 'Video' : mediaType === 'slideshow' ? 'Images' : 'Image'}
+          </Label>
+          <div className="border-2 border-dashed border-gray-300 rounded-lg p-6">
+            <div className="text-center">
+              <PlusCircle className="h-8 w-8 mx-auto text-gray-400 mb-2" />
+              <div className="mb-4">
+                <label className="cursor-pointer text-orange-600 hover:text-orange-700 font-medium">
+                  Choose new files to upload
+                  <input
+                    type="file"
+                    className="hidden"
+                    multiple={mediaType === 'slideshow'}
+                    accept={mediaType === 'video' ? 'video/*' : 'image/*'}
+                    onChange={handleFileUpload}
+                  />
+                </label>
+                <p className="text-sm text-gray-500 mt-1">
+                  Leave empty to keep existing files
+                </p>
+              </div>
+            </div>
+          </div>
+          
+          {/* New Uploaded Files Preview */}
+          {uploadedFiles.length > 0 && (
+            <div className="space-y-2">
+              <Label>New Files to Upload</Label>
+              <div className="grid grid-cols-2 gap-2">
+                {uploadedFiles.map((file, index) => (
+                  <div key={index} className="flex items-center justify-between p-2 border rounded-lg bg-green-50">
+                    <span className="text-sm truncate">{file.name}</span>
+                    <Button 
+                      type="button" 
+                      variant="ghost" 
+                      size="sm"
+                      onClick={() => removeFile(index)}
+                      className="text-red-600 hover:text-red-700"
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </Button>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Article Content Editor */}
+      {contentType === 'article' && (
+        <div className="space-y-4">
+          <Label className="text-base font-semibold">Article Content</Label>
+          <div className="border rounded-lg">
+            {/* Rich Text Editor Toolbar */}
+            <div className="border-b p-3 bg-gray-50 rounded-t-lg">
+              <div className="flex items-center gap-2 flex-wrap">
+                <Button type="button" variant="outline" size="sm">
+                  <Image className="h-4 w-4 mr-1" />
+                  Insert Image
+                </Button>
+                <Button type="button" variant="outline" size="sm">
+                  <Video className="h-4 w-4 mr-1" />
+                  Insert Video
+                </Button>
+                <div className="border-l h-6 mx-2"></div>
+                <Button type="button" variant="outline" size="sm">Bold</Button>
+                <Button type="button" variant="outline" size="sm">Italic</Button>
+                <Button type="button" variant="outline" size="sm">Link</Button>
+                <Button type="button" variant="outline" size="sm">Quote</Button>
+                <Button type="button" variant="outline" size="sm">List</Button>
+              </div>
+            </div>
+            <Textarea
+              value={articleContent}
+              onChange={(e) => setArticleContent(e.target.value)}
+              placeholder="Edit your article content here..."
+              rows={12}
+              className="border-0 resize-none focus:ring-0"
+            />
+          </div>
+        </div>
+      )}
+
+      {/* Metadata */}
+      <div className="grid grid-cols-3 gap-4">
+        <div className="space-y-2">
+          <Label htmlFor="type">Content Type</Label>
+          <Select value={formData.type} onValueChange={(value) => setFormData(prev => ({ ...prev, type: value }))}>
+            <SelectTrigger>
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="story">Story</SelectItem>
+              <SelectItem value="platform">Platform</SelectItem>
+              <SelectItem value="testimonial">Testimonial</SelectItem>
+              <SelectItem value="announcement">Announcement</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+        
+        <div className="space-y-2">
+          <Label htmlFor="platform">Platform</Label>
+          <Select value={formData.platform} onValueChange={(value) => setFormData(prev => ({ ...prev, platform: value }))}>
+            <SelectTrigger>
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="tv">MyBlak TV</SelectItem>
+              <SelectItem value="marketplace">Marketplace</SelectItem>
+              <SelectItem value="research">Research Portal</SelectItem>
+              <SelectItem value="language">Language Hub</SelectItem>
+              <SelectItem value="correspondents">Correspondents</SelectItem>
+              <SelectItem value="identity">True Identity</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+        
+        <div className="space-y-2">
+          <Label htmlFor="status">Status</Label>
+          <Select value={formData.status} onValueChange={(value) => setFormData(prev => ({ ...prev, status: value }))}>
+            <SelectTrigger>
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="draft">Draft</SelectItem>
+              <SelectItem value="review">Under Review</SelectItem>
+              <SelectItem value="published">Published</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-2 gap-4">
+        <div className="space-y-2">
+          <Label htmlFor="location">Location</Label>
+          <Input
+            id="location"
+            value={formData.location}
+            onChange={(e) => setFormData(prev => ({ ...prev, location: e.target.value }))}
+            placeholder="Location (optional)"
+          />
+        </div>
+        <div className="flex items-center space-x-2 pt-6">
+          <Switch
+            id="featured"
+            checked={formData.featured}
+            onCheckedChange={(checked) => setFormData(prev => ({ ...prev, featured: checked }))}
+          />
+          <Label htmlFor="featured">Featured content</Label>
+        </div>
+      </div>
+
+      <DialogFooter className="gap-2">
+        <Button type="button" variant="outline" onClick={onCancel}>
+          Cancel
+        </Button>
+        <Button type="submit" variant="outline">
+          Save Changes
+        </Button>
+        <Button 
+          type="button" 
+          className="bg-green-600 hover:bg-green-700"
+          onClick={(e) => handleSubmit(e, true)}
+        >
+          <Eye className="h-4 w-4 mr-2" />
+          Publish Now
         </Button>
       </DialogFooter>
     </form>
