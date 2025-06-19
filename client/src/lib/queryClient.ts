@@ -13,12 +13,20 @@ export async function apiRequest(
   data?: unknown | undefined,
   headers?: Record<string, string>,
 ): Promise<any> {
+  const token = localStorage.getItem('adminToken');
+  const requestHeaders: Record<string, string> = {
+    ...(data ? { "Content-Type": "application/json" } : {}),
+    ...(headers || {}),
+  };
+  
+  // Add authorization header for admin routes
+  if (url.includes('/admin/') && token) {
+    requestHeaders.Authorization = `Bearer ${token}`;
+  }
+  
   const res = await fetch(url, {
     method,
-    headers: {
-      ...(data ? { "Content-Type": "application/json" } : {}),
-      ...(headers || {}),
-    },
+    headers: requestHeaders,
     body: data ? JSON.stringify(data) : undefined,
     credentials: "include",
   });
@@ -33,8 +41,18 @@ export const getQueryFn: <T>(options: {
 }) => QueryFunction<T> =
   ({ on401: unauthorizedBehavior }) =>
   async ({ queryKey }) => {
-    const res = await fetch(queryKey[0] as string, {
+    const [url] = queryKey as [string];
+    const token = localStorage.getItem('adminToken');
+    const headers: Record<string, string> = {};
+    
+    // Add authorization header for admin routes
+    if (url.includes('/admin/') && token) {
+      headers.Authorization = `Bearer ${token}`;
+    }
+    
+    const res = await fetch(url, {
       credentials: "include",
+      headers,
     });
 
     if (unauthorizedBehavior === "returnNull" && res.status === 401) {

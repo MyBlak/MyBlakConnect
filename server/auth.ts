@@ -57,23 +57,28 @@ export const authenticateToken = async (req: AuthenticatedRequest, res: Response
   const token = authHeader && authHeader.split(' ')[1]; // Bearer TOKEN
 
   if (!token) {
+    console.log("No token provided in request");
     return res.status(401).json({ message: 'Access token required' });
   }
 
   const payload = verifyToken(token);
   if (!payload) {
+    console.log("Token verification failed");
     return res.status(403).json({ message: 'Invalid or expired token' });
   }
 
   try {
     const user = await storage.getUserById(payload.userId);
-    if (!user || !user.isActive) {
+    if (!user) {
+      console.log("User not found for ID:", payload.userId);
       return res.status(403).json({ message: 'User not found or inactive' });
     }
 
+    console.log("Token authenticated for user:", user.email, "Role:", user.role);
     req.user = user;
     next();
   } catch (error) {
+    console.error("Authentication error:", error);
     return res.status(500).json({ message: 'Authentication error' });
   }
 };
