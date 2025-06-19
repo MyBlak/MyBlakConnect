@@ -1,0 +1,234 @@
+MyBlak Marketplace Platform (Public-Facing Site)
+Prompt:
+
+Design and build a mobile-first, Afro-modern Marketplace Platform for MyBlak that connects buyers across the world to African vendors. The marketplace must be integrated with the main MyBlak account database, so users can log in once and access all sub-platforms, including the Marketplace.
+
+✅ Core Features:
+🔐 User Authentication System
+Single Sign-On (SSO) integration with MyBlak central portal
+
+Login/signup toggle for Buyers and Sellers
+
+Social login options (Google, Facebook, WhatsApp if viable)
+
+OTP/email/mobile verification system
+
+User dashboard redirect based on role (Buyer vs Seller)
+
+Admin panel to control access
+
+🛍️ 2. Product Category Architecture
+Design product discovery around authentic African goods, grouped by both commercial category and cultural roots.
+
+🧵 Primary Categories & Subcategories:
+Fashion & Clothing
+
+Traditional Attire (e.g. Agbada, Kente, Dashiki)
+
+Urban African Wear
+
+Headwear & Caps
+
+Footwear & Sandals
+
+Accessories (Anklets, Beads, etc.)
+
+Beauty & Wellness
+
+Shea Butter Products
+
+Natural Oils & Soaps
+
+Skincare Kits
+
+Hair Products (loc care, black soap shampoos, etc.)
+
+Food & Spices
+
+Packaged African Foods (e.g. Garri, Fufu, Dried Fish)
+
+Spices & Condiments (e.g. Suya Spice, Ugba, Berbere)
+
+Herbal Teas
+
+Grains & Roots
+
+Art & Craft
+
+Paintings
+
+Woodwork
+
+Sculpture & Ceramics
+
+Cultural Decor Items
+
+Jewelry & Adornments
+
+Beaded Necklaces
+
+Tribal Rings
+
+Copper/Bronze Jewelry
+
+Custom Ethnic Jewelry
+
+Books & Literature
+
+African Folktales
+
+Historical Literature
+
+Language Books
+
+Cookbooks
+
+Cultural Instruments & Tools
+
+Drums (e.g. Djembe, Talking Drum)
+
+Masks (e.g. Mukishi, Yoruba Masks)
+
+Cultural Utensils
+
+Home & Lifestyle
+
+Handmade Fabrics
+
+African-themed Home Decor
+
+Furniture
+
+Bed & Table Linens
+
+Gift Sets & Bundles
+
+Afro Wellness Boxes
+
+Heritage Kits
+
+Bridal & Baby Cultural Gifts
+
+Digital Products (Optional)
+
+Cultural Fonts
+
+E-books
+
+Printable Art
+
+💳 Buyer Features
+Cart & Wishlist
+
+Checkout (Paystack, Flutterwave, PayPal, Stripe)
+
+Product filters (by region, language, tribe, country)
+
+Ratings and verified reviews
+
+Region-specific shipping options
+
+Secure payment gateway & escrow model (optional)
+
+🧾 3. MyBlak Sellers Backend Portal (Expanded Prompt)
+Prompt:
+
+Create a comprehensive backend dashboard for sellers on MyBlak Marketplace, connected to the unified MyBlak account system. The seller portal must allow vendors to manage their store, upload products by category, fulfill orders, receive payouts, and track performance metrics.
+
+🔐 Authentication & Access
+Login via main MyBlak database (SSO-enabled)
+
+User role = “Seller”
+
+Onboarding checklist for new sellers (ID verification, business info, payment setup)
+
+🛠️ Seller Dashboard Modules
+1. Store Setup & Settings
+Upload store name, bio, logo, cover image
+
+Connect cultural identity (e.g., “Igbo Traditional Weaving” or “Tuareg Silverwork”)
+
+Choose shop category focus (e.g., Fashion + Food)
+
+Link bank or mobile wallet for payouts
+
+Choose shipping zones and pricing
+
+2. Product Management (Category-Specific Fields)
+Upload form tailored to product type
+
+Fashion: Size options, fabric type, care instructions
+
+Food: Expiry date, weight, storage instructions
+
+Beauty: Ingredients, skin type suitability
+
+Art: Medium, size, year created
+
+Jewelry: Material, origin story (optional)
+
+Bulk upload options (CSV or multi-upload)
+
+Toggle products active/inactive
+
+Assign tags by culture, region, tribe, and tradition
+
+Link storytelling: “Tell the history of this item” (text or video block)
+
+3. Order & Fulfillment
+View, manage, and update order statuses
+
+Download invoice
+
+Integrated print shipping label option
+
+Order filter by region/product type
+
+4. Payments & Earnings
+View sales per week/month
+
+Export payout history
+
+Request payout or set auto-payout
+
+Track pending balances
+
+Receive commission breakdown (MyBlak share vs. seller share)
+
+5. Messages & Notifications
+Customer inquiries
+
+Admin alerts (new feature rollouts, stock warnings)
+
+Order updates
+
+Message center inbox
+
+6. Analytics & Performance
+Most-viewed products
+
+Best-selling items
+
+Cart abandonment reports
+
+Category-based performance
+
+Regional demand trends
+
+7. Cultural Story Tools
+Optional cultural info per product (linked to MyBlak Research & TV)
+
+“Featured Origin Story” for vendors with exceptional history
+
+Auto-suggested hashtags and tags based on product region
+
+🎨 Design Direction:
+Afro-modern UI, light/dark switch for visibility
+
+Dashboard icons inspired by tribal motifs
+
+Easy tab navigation (mobile-first)
+
+Tutorial overlay for first-time sellers
+
+Embedded video help + WhatsApp support link
