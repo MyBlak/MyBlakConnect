@@ -237,7 +237,7 @@ function AdminContent() {
                       Create Content
                     </Button>
                   </DialogTrigger>
-                  <DialogContent className="max-w-2xl">
+                  <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
                     <DialogHeader>
                       <DialogTitle>Create New Content</DialogTitle>
                       <DialogDescription>
@@ -580,6 +580,10 @@ interface CreateContentFormProps {
 }
 
 function CreateContentForm({ onSuccess }: CreateContentFormProps) {
+  const [contentType, setContentType] = useState<'media' | 'article'>('media');
+  const [mediaType, setMediaType] = useState<'video' | 'image' | 'slideshow'>('video');
+  const [uploadedFiles, setUploadedFiles] = useState<File[]>([]);
+  const [articleContent, setArticleContent] = useState('');
   const [formData, setFormData] = useState({
     title: '',
     description: '',
@@ -591,15 +595,70 @@ function CreateContentForm({ onSuccess }: CreateContentFormProps) {
     featured: false
   });
 
+  const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = Array.from(e.target.files || []);
+    setUploadedFiles(prev => [...prev, ...files]);
+  };
+
+  const removeFile = (index: number) => {
+    setUploadedFiles(prev => prev.filter((_, i) => i !== index));
+  };
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    // Here you would normally make an API call to create the content
-    console.log('Creating content:', formData);
+    const contentData = {
+      ...formData,
+      contentType,
+      mediaType: contentType === 'media' ? mediaType : undefined,
+      files: uploadedFiles,
+      articleContent: contentType === 'article' ? articleContent : undefined
+    };
+    console.log('Creating content:', contentData);
     onSuccess();
   };
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-4">
+    <form onSubmit={handleSubmit} className="space-y-6">
+      {/* Content Type Selection */}
+      <div className="space-y-4">
+        <Label className="text-lg font-semibold">Content Type</Label>
+        <div className="grid grid-cols-2 gap-4">
+          <div 
+            className={`p-4 border-2 rounded-lg cursor-pointer transition-all ${
+              contentType === 'media' 
+                ? 'border-orange-500 bg-orange-50' 
+                : 'border-gray-200 hover:border-gray-300'
+            }`}
+            onClick={() => setContentType('media')}
+          >
+            <div className="flex items-center gap-3">
+              <Video className="h-6 w-6 text-orange-500" />
+              <div>
+                <h3 className="font-semibold">Media Content</h3>
+                <p className="text-sm text-gray-600">Videos, images, or slideshows</p>
+              </div>
+            </div>
+          </div>
+          <div 
+            className={`p-4 border-2 rounded-lg cursor-pointer transition-all ${
+              contentType === 'article' 
+                ? 'border-orange-500 bg-orange-50' 
+                : 'border-gray-200 hover:border-gray-300'
+            }`}
+            onClick={() => setContentType('article')}
+          >
+            <div className="flex items-center gap-3">
+              <FileText className="h-6 w-6 text-orange-500" />
+              <div>
+                <h3 className="font-semibold">Article Content</h3>
+                <p className="text-sm text-gray-600">Rich text with embedded media</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Basic Information */}
       <div className="grid grid-cols-2 gap-4">
         <div className="space-y-2">
           <Label htmlFor="title">Title</Label>
@@ -635,9 +694,201 @@ function CreateContentForm({ onSuccess }: CreateContentFormProps) {
         />
       </div>
 
+      {/* Media Type Selection (only for media content) */}
+      {contentType === 'media' && (
+        <div className="space-y-4">
+          <Label className="text-base font-semibold">Media Type</Label>
+          <div className="grid grid-cols-3 gap-3">
+            <div 
+              className={`p-3 border-2 rounded-lg cursor-pointer transition-all ${
+                mediaType === 'video' 
+                  ? 'border-purple-500 bg-purple-50' 
+                  : 'border-gray-200 hover:border-gray-300'
+              }`}
+              onClick={() => setMediaType('video')}
+            >
+              <div className="text-center">
+                <Video className="h-8 w-8 mx-auto mb-2 text-purple-500" />
+                <p className="font-medium">Video</p>
+                <p className="text-xs text-gray-600">Single video file</p>
+              </div>
+            </div>
+            <div 
+              className={`p-3 border-2 rounded-lg cursor-pointer transition-all ${
+                mediaType === 'image' 
+                  ? 'border-purple-500 bg-purple-50' 
+                  : 'border-gray-200 hover:border-gray-300'
+              }`}
+              onClick={() => setMediaType('image')}
+            >
+              <div className="text-center">
+                <Image className="h-8 w-8 mx-auto mb-2 text-purple-500" />
+                <p className="font-medium">Image</p>
+                <p className="text-xs text-gray-600">Single image</p>
+              </div>
+            </div>
+            <div 
+              className={`p-3 border-2 rounded-lg cursor-pointer transition-all ${
+                mediaType === 'slideshow' 
+                  ? 'border-purple-500 bg-purple-50' 
+                  : 'border-gray-200 hover:border-gray-300'
+              }`}
+              onClick={() => setMediaType('slideshow')}
+            >
+              <div className="text-center">
+                <Image className="h-8 w-8 mx-auto mb-2 text-purple-500" />
+                <p className="font-medium">Slideshow</p>
+                <p className="text-xs text-gray-600">Multiple images</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* File Upload Section */}
+      {contentType === 'media' && (
+        <div className="space-y-4">
+          <Label className="text-base font-semibold">
+            Upload {mediaType === 'video' ? 'Video' : mediaType === 'slideshow' ? 'Images' : 'Image'}
+          </Label>
+          <div className="border-2 border-dashed border-gray-300 rounded-lg p-6">
+            <div className="text-center">
+              <PlusCircle className="h-8 w-8 mx-auto text-gray-400 mb-2" />
+              <div className="mb-4">
+                <label className="cursor-pointer text-orange-600 hover:text-orange-700 font-medium">
+                  Choose files to upload
+                  <input
+                    type="file"
+                    className="hidden"
+                    multiple={mediaType === 'slideshow'}
+                    accept={mediaType === 'video' ? 'video/*' : 'image/*'}
+                    onChange={handleFileUpload}
+                  />
+                </label>
+                <p className="text-sm text-gray-500 mt-1">
+                  {mediaType === 'video' 
+                    ? 'MP4, WebM, AVI files up to 100MB' 
+                    : 'PNG, JPG, GIF files up to 10MB each'
+                  }
+                </p>
+              </div>
+            </div>
+          </div>
+          
+          {/* Uploaded Files Preview */}
+          {uploadedFiles.length > 0 && (
+            <div className="space-y-2">
+              <Label>Uploaded Files</Label>
+              <div className="grid grid-cols-2 gap-2">
+                {uploadedFiles.map((file, index) => (
+                  <div key={index} className="flex items-center justify-between p-2 border rounded-lg">
+                    <span className="text-sm truncate">{file.name}</span>
+                    <Button 
+                      type="button" 
+                      variant="ghost" 
+                      size="sm"
+                      onClick={() => removeFile(index)}
+                      className="text-red-600 hover:text-red-700"
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </Button>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* Media Testing Section */}
+          <div className="bg-gray-50 p-4 rounded-lg">
+            <Label className="text-base font-semibold mb-2 block">Preview & Testing</Label>
+            <div className="space-y-2">
+              <Button type="button" variant="outline" size="sm" className="mr-2">
+                <Eye className="h-4 w-4 mr-2" />
+                Preview Media
+              </Button>
+              <Button type="button" variant="outline" size="sm">
+                Test Playback
+              </Button>
+            </div>
+            <p className="text-sm text-gray-600 mt-2">
+              Test your media files before publishing to ensure proper formatting and playback.
+            </p>
+          </div>
+        </div>
+      )}
+
+      {/* Article Content Editor */}
+      {contentType === 'article' && (
+        <div className="space-y-4">
+          <Label className="text-base font-semibold">Article Content</Label>
+          <div className="border rounded-lg">
+            {/* Rich Text Editor Toolbar */}
+            <div className="border-b p-3 bg-gray-50 rounded-t-lg">
+              <div className="flex items-center gap-2 flex-wrap">
+                <Button type="button" variant="outline" size="sm">
+                  <Image className="h-4 w-4 mr-1" />
+                  Insert Image
+                </Button>
+                <Button type="button" variant="outline" size="sm">
+                  <Video className="h-4 w-4 mr-1" />
+                  Insert Video
+                </Button>
+                <div className="border-l h-6 mx-2"></div>
+                <Button type="button" variant="outline" size="sm">Bold</Button>
+                <Button type="button" variant="outline" size="sm">Italic</Button>
+                <Button type="button" variant="outline" size="sm">Link</Button>
+                <Button type="button" variant="outline" size="sm">Quote</Button>
+                <Button type="button" variant="outline" size="sm">List</Button>
+              </div>
+            </div>
+            <Textarea
+              value={articleContent}
+              onChange={(e) => setArticleContent(e.target.value)}
+              placeholder="Write your article content here... You can insert images and videos using the toolbar above."
+              rows={12}
+              className="border-0 resize-none focus:ring-0"
+            />
+          </div>
+          
+          {/* Image Upload for Articles */}
+          <div className="grid grid-cols-2 gap-4">
+            <div className="border-2 border-dashed border-gray-300 rounded-lg p-4">
+              <div className="text-center">
+                <Image className="h-6 w-6 mx-auto text-gray-400 mb-2" />
+                <label className="cursor-pointer text-sm text-orange-600 hover:text-orange-700">
+                  Upload Images
+                  <input
+                    type="file"
+                    className="hidden"
+                    multiple
+                    accept="image/*"
+                    onChange={handleFileUpload}
+                  />
+                </label>
+              </div>
+            </div>
+            <div className="border-2 border-dashed border-gray-300 rounded-lg p-4">
+              <div className="text-center">
+                <Video className="h-6 w-6 mx-auto text-gray-400 mb-2" />
+                <label className="cursor-pointer text-sm text-orange-600 hover:text-orange-700">
+                  Upload Videos
+                  <input
+                    type="file"
+                    className="hidden"
+                    accept="video/*"
+                    onChange={handleFileUpload}
+                  />
+                </label>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Metadata */}
       <div className="grid grid-cols-3 gap-4">
         <div className="space-y-2">
-          <Label htmlFor="type">Type</Label>
+          <Label htmlFor="type">Content Type</Label>
           <Select value={formData.type} onValueChange={(value) => setFormData(prev => ({ ...prev, type: value }))}>
             <SelectTrigger>
               <SelectValue />
@@ -704,7 +955,9 @@ function CreateContentForm({ onSuccess }: CreateContentFormProps) {
       </div>
 
       <DialogFooter>
-        <Button type="submit">Create Content</Button>
+        <Button type="submit" className="bg-orange-600 hover:bg-orange-700">
+          Create {contentType === 'media' ? 'Media' : 'Article'} Content
+        </Button>
       </DialogFooter>
     </form>
   );
