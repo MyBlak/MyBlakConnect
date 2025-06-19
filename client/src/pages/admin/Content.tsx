@@ -32,6 +32,7 @@ function AdminContent() {
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedPlatform, setSelectedPlatform] = useState("all");
   const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
+  const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
   const [editingContent, setEditingContent] = useState(null);
   const { toast } = useToast();
 
@@ -471,7 +472,7 @@ function AdminContent() {
           {editingContent && (
             <EditContentForm 
               content={editingContent}
-              onSuccess={(updatedContent) => {
+              onSuccess={(updatedContent: any) => {
                 setContents(prev => prev.map(c => c.id === updatedContent.id ? updatedContent : c));
                 setIsEditDialogOpen(false);
                 setEditingContent(null);
@@ -500,7 +501,7 @@ interface ContentItemProps {
 }
 
 function ContentItem({ content, onEdit, onDelete }: ContentItemProps) {
-  const getStatusColor = (status) => {
+  const getStatusColor = (status: string) => {
     switch(status) {
       case 'published': return 'bg-green-100 text-green-800';
       case 'draft': return 'bg-yellow-100 text-yellow-800';
@@ -509,7 +510,7 @@ function ContentItem({ content, onEdit, onDelete }: ContentItemProps) {
     }
   };
 
-  const getPlatformColor = (platform) => {
+  const getPlatformColor = (platform: string) => {
     switch(platform) {
       case 'tv': return 'bg-purple-100 text-purple-800';
       case 'marketplace': return 'bg-orange-100 text-orange-800';
