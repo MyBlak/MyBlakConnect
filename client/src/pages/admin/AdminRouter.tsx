@@ -24,20 +24,11 @@ function AdminRouter() {
   const { user, isLoading, isAuthenticated } = useAuth();
   const { toast } = useToast();
 
-  // Redirect to login if not authenticated
-  useEffect(() => {
-    if (!isLoading && !isAuthenticated) {
-      toast({
-        title: "Access Denied",
-        description: "You must be logged in to access the admin portal.",
-        variant: "destructive",
-      });
-      setTimeout(() => {
-        window.location.href = "/api/auth/login";
-      }, 1000);
-      return;
-    }
-  }, [isAuthenticated, isLoading, toast]);
+  // Check if user has admin token
+  const hasAdminAccess = () => {
+    const adminToken = localStorage.getItem("admin_token");
+    return adminToken !== null;
+  };
 
   // Check admin role
   useEffect(() => {
