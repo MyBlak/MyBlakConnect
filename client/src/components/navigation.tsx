@@ -68,6 +68,11 @@ export default function Navigation() {
                 Sign In
               </Button>
             </Link>
+            <Link href="/admin" className="ml-2">
+              <Button variant="outline" size="sm">
+                Admin
+              </Button>
+            </Link>
           </div>
 
           {/* Mobile Menu Button */}

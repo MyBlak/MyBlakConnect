@@ -1,0 +1,20 @@
+Prompt: Tiered User Access System for MyBlak Platforms
+Implement a centralized user role and tier system across the MyBlak ecosystem, where users (referred to as “Users” rather than “Buyers”) are assigned a membership tier — Free, Basic, Premium, or Legacy+. These tiers control what content, tools, and platform features each user can access. This tier system must be tightly integrated into the SSO-based authentication, and enforced across all major MyBlak sub-platforms: Marketplace, MyBlak TV, Research & Archives, Language Hub, Correspondents, and True Identity.
+
+🧑‍💻 User Types & Roles
+All users (except Sellers, Correspondents, and Admins) are classified under the User role.
+
+On registration, users are assigned the Free Tier by default.
+
+Users can upgrade their tier via a subscription model.
+
+Sellers, Correspondents, and Admins retain their own role-based dashboards and do not fall under these tiers unless they register separately as users.
+
+🏷️ Tier Definitions and Feature Access Matrix
+Platform	Free Tier Access	Basic Tier Access	Premium Tier Access	Legacy+ Tier Access
+Marketplace	Browse products, view seller bios	Can review, wishlist, and follow stores	Early access to new product drops	Premium-only collections & cultural bundles
+MyBlak TV	3 videos per week (low-res)	Full HD access to general library	Full HD + exclusive documentaries	4K + behind-the-scenes + live sessions
+Research Archive	5 free entries/month	Unlimited reading	Downloadable research packs	Exclusive legacy oral history entries
+Language Hub	1 language, up to beginner level	Multiple languages, up to intermediate	Advanced lessons + voice exercises	Native speaker Q&As + certification badges
+Correspondents	View published stories only	Save/comment on correspondent content	Behind-the-scenes clips from the field	Submit suggestions and request coverage
+True Identity	Basic ancestral overview by town	Deeper historical dive with family prompts	Full interactive cultural journey	Custom ancestry maps + family story builder

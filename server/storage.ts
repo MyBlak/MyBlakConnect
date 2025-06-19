@@ -11,6 +11,33 @@ import {
 } from "@shared/schema";
 
 export interface IStorage {
+  // User authentication operations
+  createUser(user: InsertUser): Promise<User>;
+  getUserById(id: string): Promise<User | undefined>;
+  getUserByEmail(email: string): Promise<User | undefined>;
+  updateUser(id: string, updates: Partial<InsertUser>): Promise<User>;
+  updateUserTier(id: string, tier: string): Promise<User>;
+  
+  // Admin operations
+  createAdminRole(adminRole: { userId: string; adminType: string; assignedRegions?: string[] }): Promise<AdminRole>;
+  getAdminRole(userId: string): Promise<AdminRole | undefined>;
+  updateAdminRole(userId: string, updates: Partial<{ adminType: string; assignedRegions: string[]; isActive: boolean }>): Promise<AdminRole>;
+  
+  // Session management
+  createSession(session: { userId: string; tokenHash: string; expiresAt: Date; userAgent?: string; ipAddress?: string }): Promise<UserSession>;
+  getValidSession(tokenHash: string): Promise<UserSession | undefined>;
+  invalidateSession(tokenHash: string): Promise<void>;
+  invalidateUserSessions(userId: string): Promise<void>;
+  
+  // Subscription management
+  createSubscription(subscription: { userId: string; tier: string; stripeSubscriptionId?: string; currentPeriodStart: Date; currentPeriodEnd: Date }): Promise<UserSubscription>;
+  getUserSubscription(userId: string): Promise<UserSubscription | undefined>;
+  updateSubscription(userId: string, updates: Partial<{ tier: string; status: string; currentPeriodEnd: Date }>): Promise<UserSubscription>;
+  
+  // Admin logging
+  logAdminAction(log: { adminId: string; action: string; targetType?: string; targetId?: string; details?: any; ipAddress?: string }): Promise<AdminLog>;
+  getAdminLogs(adminId?: string, limit?: number): Promise<AdminLog[]>;
+  
   // Newsletter operations
   createNewsletterSubscription(newsletter: InsertNewsletter): Promise<Newsletter>;
   getNewsletterByEmail(email: string): Promise<Newsletter | undefined>;
@@ -75,6 +102,133 @@ import { db } from "./db";
 import { eq, and, or, ilike, inArray } from "drizzle-orm";
 
 export class DatabaseStorage implements IStorage {
+  // User authentication operations
+  async createUser(user: InsertUser): Promise<User> {
+    const [newUser] = await db.insert(users).values({
+      id: crypto.randomUUID(),
+      ...user,
+    }).returning();
+    return newUser;
+  }
+
+  async getUserById(id: string): Promise<User | undefined> {
+    const [user] = await db.select().from(users).where(eq(users.id, id));
+    return user;
+  }
+
+  async getUserByEmail(email: string): Promise<User | undefined> {
+    const [user] = await db.select().from(users).where(eq(users.email, email));
+    return user;
+  }
+
+  async updateUser(id: string, updates: Partial<InsertUser>): Promise<User> {
+    const [user] = await db
+      .update(users)
+      .set({ ...updates, updatedAt: new Date() })
+      .where(eq(users.id, id))
+      .returning();
+    return user;
+  }
+
+  async updateUserTier(id: string, tier: string): Promise<User> {
+    const [user] = await db
+      .update(users)
+      .set({ tier, updatedAt: new Date() })
+      .where(eq(users.id, id))
+      .returning();
+    return user;
+  }
+
+  // Admin operations
+  async createAdminRole(adminRole: { userId: string; adminType: string; assignedRegions?: string[] }): Promise<AdminRole> {
+    const [newAdminRole] = await db.insert(adminRoles).values({
+      id: crypto.randomUUID(),
+      ...adminRole,
+    }).returning();
+    return newAdminRole;
+  }
+
+  async getAdminRole(userId: string): Promise<AdminRole | undefined> {
+    const [adminRole] = await db.select().from(adminRoles).where(eq(adminRoles.userId, userId));
+    return adminRole;
+  }
+
+  async updateAdminRole(userId: string, updates: Partial<{ adminType: string; assignedRegions: string[]; isActive: boolean }>): Promise<AdminRole> {
+    const [adminRole] = await db
+      .update(adminRoles)
+      .set({ ...updates, updatedAt: new Date() })
+      .where(eq(adminRoles.userId, userId))
+      .returning();
+    return adminRole;
+  }
+
+  // Session management
+  async createSession(session: { userId: string; tokenHash: string; expiresAt: Date; userAgent?: string; ipAddress?: string }): Promise<UserSession> {
+    const [newSession] = await db.insert(userSessions).values({
+      id: crypto.randomUUID(),
+      ...session,
+    }).returning();
+    return newSession;
+  }
+
+  async getValidSession(tokenHash: string): Promise<UserSession | undefined> {
+    const [session] = await db
+      .select()
+      .from(userSessions)
+      .where(and(eq(userSessions.tokenHash, tokenHash), gt(userSessions.expiresAt, new Date())));
+    return session;
+  }
+
+  async invalidateSession(tokenHash: string): Promise<void> {
+    await db.delete(userSessions).where(eq(userSessions.tokenHash, tokenHash));
+  }
+
+  async invalidateUserSessions(userId: string): Promise<void> {
+    await db.delete(userSessions).where(eq(userSessions.userId, userId));
+  }
+
+  // Subscription management
+  async createSubscription(subscription: { userId: string; tier: string; stripeSubscriptionId?: string; currentPeriodStart: Date; currentPeriodEnd: Date }): Promise<UserSubscription> {
+    const [newSubscription] = await db.insert(userSubscriptions).values({
+      id: crypto.randomUUID(),
+      ...subscription,
+    }).returning();
+    return newSubscription;
+  }
+
+  async getUserSubscription(userId: string): Promise<UserSubscription | undefined> {
+    const [subscription] = await db.select().from(userSubscriptions).where(eq(userSubscriptions.userId, userId));
+    return subscription;
+  }
+
+  async updateSubscription(userId: string, updates: Partial<{ tier: string; status: string; currentPeriodEnd: Date }>): Promise<UserSubscription> {
+    const [subscription] = await db
+      .update(userSubscriptions)
+      .set({ ...updates, updatedAt: new Date() })
+      .where(eq(userSubscriptions.userId, userId))
+      .returning();
+    return subscription;
+  }
+
+  // Admin logging
+  async logAdminAction(log: { adminId: string; action: string; targetType?: string; targetId?: string; details?: any; ipAddress?: string }): Promise<AdminLog> {
+    const [newLog] = await db.insert(adminLogs).values({
+      id: crypto.randomUUID(),
+      ...log,
+    }).returning();
+    return newLog;
+  }
+
+  async getAdminLogs(adminId?: string, limit = 100): Promise<AdminLog[]> {
+    let query = db.select().from(adminLogs);
+    
+    if (adminId) {
+      query = query.where(eq(adminLogs.adminId, adminId));
+    }
+    
+    return query.orderBy(desc(adminLogs.createdAt)).limit(limit);
+  }
+
   async createNewsletterSubscription(insertNewsletter: InsertNewsletter): Promise<Newsletter> {
     const [newsletter] = await db.insert(newsletters).values(insertNewsletter).returning();
     return newsletter;

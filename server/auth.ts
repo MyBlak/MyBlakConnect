@@ -1,0 +1,169 @@
+import jwt from 'jsonwebtoken';
+import bcrypt from 'bcryptjs';
+import { Request, Response, NextFunction } from 'express';
+import { storage } from './storage';
+import { User } from '@shared/schema';
+
+const JWT_SECRET = process.env.JWT_SECRET || 'myblak-super-secret-key-change-in-production';
+const JWT_EXPIRES_IN = '7d';
+
+export interface AuthenticatedRequest extends Request {
+  user?: User;
+}
+
+export interface JWTPayload {
+  userId: string;
+  email: string;
+  role: string;
+  tier: string;
+  iat: number;
+  exp: number;
+}
+
+// Hash password
+export async function hashPassword(password: string): Promise<string> {
+  return bcrypt.hash(password, 12);
+}
+
+// Compare password
+export async function comparePassword(password: string, hashedPassword: string): Promise<boolean> {
+  return bcrypt.compare(password, hashedPassword);
+}
+
+// Generate JWT token
+export function generateToken(user: User): string {
+  const payload: Omit<JWTPayload, 'iat' | 'exp'> = {
+    userId: user.id,
+    email: user.email!,
+    role: user.role!,
+    tier: user.tier!,
+  };
+  
+  return jwt.sign(payload, JWT_SECRET, { expiresIn: JWT_EXPIRES_IN });
+}
+
+// Verify JWT token
+export function verifyToken(token: string): JWTPayload | null {
+  try {
+    return jwt.verify(token, JWT_SECRET) as JWTPayload;
+  } catch (error) {
+    return null;
+  }
+}
+
+// Authentication middleware
+export const authenticateToken = async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
+  const authHeader = req.headers.authorization;
+  const token = authHeader && authHeader.split(' ')[1]; // Bearer TOKEN
+
+  if (!token) {
+    return res.status(401).json({ message: 'Access token required' });
+  }
+
+  const payload = verifyToken(token);
+  if (!payload) {
+    return res.status(403).json({ message: 'Invalid or expired token' });
+  }
+
+  try {
+    const user = await storage.getUserById(payload.userId);
+    if (!user || !user.isActive) {
+      return res.status(403).json({ message: 'User not found or inactive' });
+    }
+
+    req.user = user;
+    next();
+  } catch (error) {
+    return res.status(500).json({ message: 'Authentication error' });
+  }
+};
+
+// Role-based authorization middleware
+export const requireRole = (allowedRoles: string[]) => {
+  return (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
+    if (!req.user) {
+      return res.status(401).json({ message: 'Authentication required' });
+    }
+
+    if (!allowedRoles.includes(req.user.role!)) {
+      return res.status(403).json({ message: 'Insufficient permissions' });
+    }
+
+    next();
+  };
+};
+
+// Tier-based authorization middleware
+export const requireTier = (minimumTier: string) => {
+  const tierHierarchy = { free: 0, basic: 1, premium: 2, legacy: 3 };
+  
+  return (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
+    if (!req.user) {
+      return res.status(401).json({ message: 'Authentication required' });
+    }
+
+    const userTierLevel = tierHierarchy[req.user.tier as keyof typeof tierHierarchy] || 0;
+    const requiredTierLevel = tierHierarchy[minimumTier as keyof typeof tierHierarchy] || 0;
+
+    if (userTierLevel < requiredTierLevel) {
+      return res.status(403).json({ 
+        message: 'Upgrade required', 
+        requiredTier: minimumTier,
+        currentTier: req.user.tier 
+      });
+    }
+
+    next();
+  };
+};
+
+// Admin authorization middleware
+export const requireAdmin = (adminTypes?: string[]) => {
+  return async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
+    if (!req.user || req.user.role !== 'admin') {
+      return res.status(403).json({ message: 'Admin access required' });
+    }
+
+    if (adminTypes) {
+      try {
+        const adminRole = await storage.getAdminRole(req.user.id);
+        if (!adminRole || !adminTypes.includes(adminRole.adminType)) {
+          return res.status(403).json({ message: 'Insufficient admin permissions' });
+        }
+      } catch (error) {
+        return res.status(500).json({ message: 'Authorization error' });
+      }
+    }
+
+    next();
+  };
+};
+
+// Helper function to check feature access based on tier
+export function hasFeatureAccess(userTier: string, feature: string): boolean {
+  const featureMatrix: Record<string, string[]> = {
+    marketplace_reviews: ['basic', 'premium', 'legacy'],
+    marketplace_wishlist: ['basic', 'premium', 'legacy'],
+    marketplace_early_access: ['premium', 'legacy'],
+    marketplace_premium_collections: ['legacy'],
+    tv_hd_access: ['basic', 'premium', 'legacy'],
+    tv_exclusive_docs: ['premium', 'legacy'],
+    tv_4k_access: ['legacy'],
+    tv_live_sessions: ['legacy'],
+    research_unlimited: ['basic', 'premium', 'legacy'],
+    research_downloads: ['premium', 'legacy'],
+    research_legacy_entries: ['legacy'],
+    language_multiple: ['basic', 'premium', 'legacy'],
+    language_advanced: ['premium', 'legacy'],
+    language_certification: ['legacy'],
+    correspondent_comments: ['basic', 'premium', 'legacy'],
+    correspondent_behind_scenes: ['premium', 'legacy'],
+    correspondent_suggestions: ['legacy'],
+    identity_deep_dive: ['basic', 'premium', 'legacy'],
+    identity_interactive: ['premium', 'legacy'],
+    identity_custom_maps: ['legacy'],
+  };
+
+  const allowedTiers = featureMatrix[feature] || [];
+  return allowedTiers.includes(userTier);
+}

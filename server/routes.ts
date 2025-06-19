@@ -1,6 +1,10 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
+import cookieParser from "cookie-parser";
 import { storage } from "./storage";
+import { authRoutes } from "./auth-routes";
+import { authenticateToken, requireRole, requireTier, hasFeatureAccess } from "./auth";
+import type { AuthenticatedRequest } from "./auth";
 import { insertNewsletterSchema, insertVendorSchema, insertProductSchema, insertCustomerSchema } from "@shared/schema";
 import { z } from "zod";
 import Stripe from "stripe";
@@ -12,6 +16,11 @@ if (!process.env.STRIPE_SECRET_KEY) {
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
 
 export async function registerRoutes(app: Express): Promise<Server> {
+  // Add cookie parser middleware
+  app.use(cookieParser());
+  
+  // Authentication routes
+  app.use('/api/auth', authRoutes);
   // Newsletter subscription
   app.post("/api/newsletter/subscribe", async (req, res) => {
     try {

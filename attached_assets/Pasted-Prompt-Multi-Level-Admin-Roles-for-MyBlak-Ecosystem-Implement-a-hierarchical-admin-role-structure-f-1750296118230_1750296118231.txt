@@ -1,0 +1,58 @@
+Prompt: Multi-Level Admin Roles for MyBlak Ecosystem
+Implement a hierarchical admin role structure for the MyBlak web platform. Admin accounts must be restricted to clearly defined scopes based on their role type, and only have access to the sections of the platform they’re responsible for. All admin roles should be part of the centralized authentication system and enforce permissions through role-based access control (RBAC).
+
+🔑 Admin Roles and Permissions
+Role	Key Responsibilities	Access Scope
+Super Admin	Full control of the MyBlak ecosystem. Can manage all users, platforms, content, and settings.	Full access to all dashboards and systems
+Marketplace Admin	Manages sellers, product listings, approvals, disputes, and earnings.	Seller backend, product DB, order records
+TV Content Admin	Uploads, schedules, and moderates TV content. Manages video tags and subscriptions.	MyBlak TV CMS, video library, subscription plans
+Research Admin	Reviews submitted research, publishes verified entries, and manages contributor access.	Research CMS, contributor profiles
+Language Admin	Approves and manages language content, quizzes, and instructor contributions.	Language Hub dashboard and content editor
+Correspondent Admin	Reviews story/media submissions, verifies contributor accounts, and processes payouts.	Correspondent platform backend
+True Identity Admin	Curates and approves content tied to town/village profiles, local monarchies, and migration histories.	True Identity CMS and journey builder
+Finance Admin	Manages payouts, subscription plans, vendor withdrawals, and payment gateway settings.	Payment logs, seller withdrawals, user subscriptions
+Support/Admin Agent	Has limited access to handle flagged content, resolve disputes, and assist users.	Support console only, limited user profile views
+
+🗄️ Suggested Schema Update
+sql
+Copy
+Edit
+admins {
+  id,
+  user_id,
+  role: enum('super_admin', 'marketplace_admin', 'tv_admin', 'research_admin', 'language_admin', 'correspondent_admin', 'true_identity_admin', 'finance_admin', 'support_agent'),
+  assigned_regions, -- optional for geo-based control
+  last_login,
+  active
+}
+⚙️ Permissions & Middleware
+Middleware should restrict routes by admin role:
+
+js
+Copy
+Edit
+if (admin.role === 'tv_admin') {
+  grantAccess(['upload_video', 'schedule_premiere']);
+}
+Super Admin has override rights and can assign or revoke admin roles.
+
+Logs should be kept for actions like approvals, deletions, or payouts (audit trail).
+
+🔐 Access Controls by Role
+Platform-specific admin dashboards
+
+Admin menu only shows tools relevant to the assigned role
+
+Admins cannot see user/subscriber data outside of their platform unless explicitly allowed
+
+Internal ticket or flagging system routed to correct admin team
+
+🖥️ UX/UI Suggestions
+Role badge displayed on dashboard
+
+Role-specific notification center
+
+Contextual tips for tasks (e.g., “Approve 3 pending vendor listings”)
+
+“Request escalation” feature for Support Agents to Super Admins
+
