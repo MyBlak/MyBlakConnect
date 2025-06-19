@@ -19,7 +19,9 @@ import {
   Moon,
   Sun,
   Lock,
-  LogIn
+  LogIn,
+  Video,
+  Heart
 } from "lucide-react";
 import { useTheme } from "@/components/ThemeProvider";
 import { useAuth } from "@/hooks/useAuth";
@@ -278,69 +280,120 @@ export default function TV() {
         </div>
       </section>
 
-      {/* Featured Content */}
+      {/* Main Content Section */}
       <section className="py-8">
         <div className="container mx-auto px-4">
-          <h2 className="text-2xl font-bold mb-6">Latest Content</h2>
-          <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-6">
-            {filteredContent.map((item: any, index: number) => (
-              <motion.div
-                key={item.id}
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5, delay: index * 0.1 }}
-              >
-                <Card className="bg-gray-900 border-gray-800 hover:bg-gray-800 transition-all duration-300 cursor-pointer group">
-                  <div className="aspect-video bg-gray-800 rounded-t-lg overflow-hidden relative">
-                    <img
-                      src={item.thumbnail || "/api/placeholder/400/225"}
-                      alt={item.title}
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                    />
-                    <div className="absolute inset-0 bg-black/0 group-hover:bg-black/30 transition-colors flex items-center justify-center">
-                      <Play className="h-12 w-12 text-white opacity-0 group-hover:opacity-100 transition-opacity" />
-                    </div>
-                    {item.isNew && (
-                      <Badge className="absolute top-2 left-2 bg-red-600 text-white">
-                        New
-                      </Badge>
-                    )}
-                    <div className="absolute bottom-2 right-2">
-                      <Badge variant="secondary" className="bg-black/70 text-white border-none">
-                        {item.duration}
-                      </Badge>
-                    </div>
+          <h2 className="text-2xl font-bold mb-6">Browse Content</h2>
+          
+          {/* Search and Filter Controls */}
+          <div className="flex flex-wrap gap-4 mb-6">
+            <select 
+              value={selectedCategory} 
+              onChange={(e) => setSelectedCategory(e.target.value)}
+              className="bg-gray-800 text-white px-4 py-2 rounded-lg border border-gray-700 focus:border-amber-500 focus:outline-none"
+            >
+              <option value="all">All Categories</option>
+              <option value="history">History</option>
+              <option value="folklore">Folklore</option>
+              <option value="documentaries">Documentaries</option>
+              <option value="interviews">Interviews</option>
+              <option value="culture">Culture & Rituals</option>
+              <option value="music">Music & Arts</option>
+            </select>
+            
+            <div className="relative flex-1 max-w-md">
+              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
+              <Input
+                type="text"
+                placeholder="Search content..."
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                className="pl-10 bg-gray-800 border-gray-700 text-white placeholder-gray-400 focus:border-amber-500"
+              />
+            </div>
+          </div>
+
+          {/* Content Grid */}
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+            {isLoading ? (
+              [...Array(8)].map((_, i) => (
+                <div key={i} className="bg-gray-800 rounded-lg animate-pulse">
+                  <div className="aspect-video bg-gray-700 rounded-t-lg"></div>
+                  <div className="p-4 space-y-2">
+                    <div className="h-4 bg-gray-700 rounded w-3/4"></div>
+                    <div className="h-3 bg-gray-700 rounded w-1/2"></div>
                   </div>
-                  <CardContent className="p-4">
-                    <div className="flex items-center gap-2 mb-2">
-                      <Badge variant="outline" className="border-amber-500 text-amber-500">
-                        {item.category}
-                      </Badge>
-                      <div className="flex items-center text-gray-400">
-                        <Eye className="h-3 w-3 mr-1" />
-                        <span className="text-xs">{item.views}</span>
+                </div>
+              ))
+            ) : filteredContent.length > 0 ? (
+              filteredContent.map((content: any, index: number) => (
+                <motion.div
+                  key={content.id}
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.5, delay: index * 0.1 }}
+                >
+                  <Card className="bg-gray-900 border-gray-800 hover:bg-gray-800 transition-colors cursor-pointer group" onClick={() => handleVideoClick(content)}>
+                    <div className="aspect-video bg-gray-800 rounded-t-lg overflow-hidden relative">
+                      <img 
+                        src={content.thumbnailUrl || "/api/placeholder/320/180"} 
+                        alt={content.title}
+                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                      />
+                      <div className="absolute inset-0 bg-black/0 group-hover:bg-black/30 transition-colors flex items-center justify-center">
+                        <Play className="h-8 w-8 text-white opacity-0 group-hover:opacity-100 transition-opacity" />
                       </div>
-                    </div>
-                    <h3 className="font-semibold text-white group-hover:text-amber-500 transition-colors mb-2">
-                      {item.title}
-                    </h3>
-                    <p className="text-sm text-gray-400 mb-3 line-clamp-2">
-                      {item.description}
-                    </p>
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center">
-                        <Star className="h-4 w-4 fill-current text-yellow-500 mr-1" />
-                        <span className="text-sm text-gray-300">{item.rating}</span>
+                      <div className="absolute top-2 right-2 flex gap-1">
+                        <Eye className="h-4 w-4 text-white" />
+                        <span className="text-xs text-white">{content.views?.toLocaleString() || '0'}</span>
                       </div>
-                      <Button size="sm" variant="outline" className="border-amber-500 text-amber-500 hover:bg-amber-500 hover:text-black">
-                        <Plus className="h-4 w-4 mr-1" />
-                        Add to List
-                      </Button>
+                      {content.isFeatured && (
+                        <div className="absolute top-2 left-2">
+                          <Badge className="bg-red-600 text-white">Featured</Badge>
+                        </div>
+                      )}
                     </div>
-                  </CardContent>
-                </Card>
-              </motion.div>
-            ))}
+                    <CardContent className="p-4">
+                      <div className="flex items-center gap-2 mb-2">
+                        <Badge variant="secondary" className="bg-orange-100 text-orange-800">
+                          {content.category}
+                        </Badge>
+                        <span className="text-xs text-gray-400">{content.duration ? `${Math.floor(content.duration / 60)}m` : '30m'}</span>
+                      </div>
+                      <h3 className="font-semibold text-white group-hover:text-amber-500 transition-colors mb-2 line-clamp-2">
+                        {content.title}
+                      </h3>
+                      <p className="text-sm text-gray-400 mb-3 line-clamp-2">
+                        {content.description}
+                      </p>
+                      <div className="flex items-center justify-between">
+                        <div className="flex items-center gap-4">
+                          <div className="flex items-center">
+                            <Star className="h-4 w-4 fill-current text-yellow-500 mr-1" />
+                            <span className="text-sm text-gray-300">{content.rating || '4.5'}</span>
+                          </div>
+                          <div className="flex items-center text-gray-400">
+                            <span className="text-xs">By {content.author}</span>
+                          </div>
+                        </div>
+                        <Button size="sm" variant="outline" className="border-amber-500 text-amber-500 hover:bg-amber-500 hover:text-black">
+                          <Play className="h-3 w-3 mr-1" />
+                          Watch
+                        </Button>
+                      </div>
+                    </CardContent>
+                  </Card>
+                </motion.div>
+              ))
+            ) : (
+              <div className="col-span-full text-center py-12">
+                <div className="text-gray-400 mb-4">
+                  <Video className="h-12 w-12 mx-auto mb-4 opacity-50" />
+                  <p>No content found matching your criteria</p>
+                  <p className="text-sm mt-2">Try adjusting your search or category filter</p>
+                </div>
+              </div>
+            )}
           </div>
         </div>
       </section>
