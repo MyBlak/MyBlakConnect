@@ -18,6 +18,7 @@ import {
   Globe,
   Heart
 } from "lucide-react";
+import InteractiveCulturalMap from "@/components/InteractiveCulturalMap";
 import myBlakLogo from "@assets/Blak logo _1750303556251.png";
 import heroImage1 from "@assets/pexels-ali-drabo-10956272-13670802_1750303465033.jpg";
 import heroImage2 from "@assets/pexels-bestbe-models-975242-2045018_1750303465035.jpg";
@@ -735,8 +736,8 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Interactive Map Section */}
-      <section className="py-20 bg-muted/50">
+      {/* Interactive Cultural Map Section */}
+      <section className="py-20 bg-gradient-to-br from-slate-50 via-amber-50 to-orange-50 dark:from-slate-900 dark:via-amber-900/10 dark:to-orange-900/10">
         <div className="container mx-auto px-4">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
@@ -745,26 +746,102 @@ export default function Home() {
             viewport={{ once: true }}
             className="text-center mb-16"
           >
-            <h2 className="text-3xl md:text-4xl font-bold mb-4">Explore by Region</h2>
-            <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
-              Discover content and vendors from across the African continent
+            <div className="inline-flex items-center gap-2 bg-amber-100 dark:bg-amber-900/30 px-4 py-2 rounded-full mb-6">
+              <Globe className="w-4 h-4 text-amber-600" />
+              <span className="text-amber-700 dark:text-amber-300 font-medium text-sm">CULTURAL EXPLORATION</span>
+            </div>
+            <h2 className="text-4xl md:text-5xl font-bold mb-6 bg-gradient-to-r from-amber-600 via-orange-600 to-red-600 bg-clip-text text-transparent">
+              African Cultural Map
+            </h2>
+            <p className="text-xl text-muted-foreground max-w-3xl mx-auto leading-relaxed">
+              Explore the rich tapestry of African cultures, tribes, ethnicities, and livelihoods across all regions of the continent. 
+              Click on any region to discover their unique heritage, traditions, and way of life.
             </p>
           </motion.div>
 
-          <div className="bg-background rounded-lg p-8 shadow-lg">
-            <div className="aspect-video bg-muted rounded-lg flex items-center justify-center">
-              <div className="text-center">
-                <Globe className="h-16 w-16 text-amber-600 mx-auto mb-4" />
-                <h3 className="text-xl font-semibold mb-2">Interactive Map</h3>
-                <p className="text-muted-foreground">
-                  Explore African cultures by region, country, and community
-                </p>
-                <Button className="mt-4 bg-amber-600 hover:bg-amber-700">
-                  Launch Map
-                </Button>
+          <motion.div
+            initial={{ opacity: 0, y: 30 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8, delay: 0.2 }}
+            viewport={{ once: true }}
+            className="bg-white dark:bg-gray-900 rounded-2xl shadow-2xl overflow-hidden border border-amber-200 dark:border-amber-800"
+          >
+            <div className="p-6 border-b border-gray-200 dark:border-gray-700">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                  <div className="w-3 h-3 bg-green-500 rounded-full animate-pulse"></div>
+                  <span className="text-sm font-medium text-muted-foreground">Interactive Cultural Explorer</span>
+                </div>
+                <div className="flex items-center gap-4 text-xs text-muted-foreground">
+                  <span className="flex items-center gap-1">
+                    <Users className="h-3 w-3" />
+                    1.3B+ People
+                  </span>
+                  <span className="flex items-center gap-1">
+                    <Globe className="h-3 w-3" />
+                    54 Countries
+                  </span>
+                  <span className="flex items-center gap-1">
+                    <Heart className="h-3 w-3" />
+                    2000+ Languages
+                  </span>
+                </div>
               </div>
             </div>
-          </div>
+            
+            <InteractiveCulturalMap />
+            
+            <div className="p-6 bg-gradient-to-r from-amber-50 to-orange-50 dark:from-amber-900/20 dark:to-orange-900/20 border-t border-gray-200 dark:border-gray-700">
+              <div className="grid grid-cols-2 md:grid-cols-5 gap-4 text-center">
+                <div className="space-y-1">
+                  <div className="text-2xl font-bold text-orange-600">5</div>
+                  <div className="text-xs text-muted-foreground">Major Regions</div>
+                </div>
+                <div className="space-y-1">
+                  <div className="text-2xl font-bold text-green-600">1000+</div>
+                  <div className="text-xs text-muted-foreground">Ethnic Groups</div>
+                </div>
+                <div className="space-y-1">
+                  <div className="text-2xl font-bold text-blue-600">2000+</div>
+                  <div className="text-xs text-muted-foreground">Languages</div>
+                </div>
+                <div className="space-y-1">
+                  <div className="text-2xl font-bold text-purple-600">100+</div>
+                  <div className="text-xs text-muted-foreground">Traditional Crafts</div>
+                </div>
+                <div className="space-y-1">
+                  <div className="text-2xl font-bold text-red-600">∞</div>
+                  <div className="text-xs text-muted-foreground">Cultural Practices</div>
+                </div>
+              </div>
+            </div>
+          </motion.div>
+
+          {/* Additional Cultural Insights */}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8, delay: 0.4 }}
+            viewport={{ once: true }}
+            className="mt-12 text-center"
+          >
+            <div className="inline-flex items-center gap-6 bg-white/50 dark:bg-gray-900/50 backdrop-blur-sm px-8 py-4 rounded-full border border-amber-200 dark:border-amber-800">
+              <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                <div className="w-2 h-2 bg-orange-500 rounded-full animate-pulse"></div>
+                <span>Click regions to explore cultures</span>
+              </div>
+              <div className="w-px h-4 bg-gray-300 dark:bg-gray-600"></div>
+              <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
+                <span>Discover tribal heritage</span>
+              </div>
+              <div className="w-px h-4 bg-gray-300 dark:bg-gray-600"></div>
+              <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                <div className="w-2 h-2 bg-blue-500 rounded-full animate-pulse"></div>
+                <span>Learn traditional livelihoods</span>
+              </div>
+            </div>
+          </motion.div>
         </div>
       </section>
 
