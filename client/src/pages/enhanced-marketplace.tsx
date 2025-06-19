@@ -9,6 +9,7 @@ import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
+import Navigation from "@/components/navigation";
 import type { Product, Category, Vendor } from "@shared/schema";
 
 export default function EnhancedMarketplace() {
@@ -104,6 +105,7 @@ export default function EnhancedMarketplace() {
 
   return (
     <div className="min-h-screen bg-white">
+      <Navigation />
       {/* Enhanced Header with Cultural Context */}
       <div className="bg-gradient-to-r from-burnt-orange via-firebrick to-dark-brown text-white py-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">

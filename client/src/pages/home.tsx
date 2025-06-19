@@ -1,3 +1,4 @@
+import Navigation from "@/components/navigation";
 import HeroSection from "@/components/hero-section";
 import PlatformGrid from "@/components/platform-grid";
 import StoriesCarousel from "@/components/stories-carousel";
