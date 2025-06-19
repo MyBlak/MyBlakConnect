@@ -609,3 +609,5 @@ export default function CorrespondentsPortal() {
     </div>
   );
 }
+
+export default CorrespondentsPortal;

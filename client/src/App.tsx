@@ -14,6 +14,7 @@ import ResearchPortal from "@/pages/platforms/research";
 import LanguageHub from "@/pages/platforms/language-hub";
 import CorrespondentsPortal from "@/pages/platforms/correspondents";
 import TrueIdentity from "@/pages/platforms/true-identity";
+import AdminPortal from "@/pages/admin-portal";
 
 function Router() {
   return (
@@ -26,6 +27,8 @@ function Router() {
       <Route path="/language-hub" component={LanguageHub} />
       <Route path="/correspondents" component={CorrespondentsPortal} />
       <Route path="/true-identity" component={TrueIdentity} />
+      <Route path="/admin" component={AdminPortal} />
+      <Route path="/admin/:section" component={AdminPortal} />
       <Route path="/auth" component={Auth} />
       <Route component={NotFound} />
     </Switch>

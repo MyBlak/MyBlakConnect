@@ -314,3 +314,5 @@ export default function TvPlatform() {
     </div>
   );
 }
+
+export default TvPlatform;

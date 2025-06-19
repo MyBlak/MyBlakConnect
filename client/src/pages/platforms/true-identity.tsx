@@ -462,3 +462,5 @@ export default function TrueIdentity() {
     </div>
   );
 }
+
+export default TrueIdentity;

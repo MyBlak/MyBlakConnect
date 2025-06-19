@@ -487,3 +487,5 @@ export default function LanguageHub() {
     </div>
   );
 }
+
+export default LanguageHub;

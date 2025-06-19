@@ -355,3 +355,5 @@ export default function ResearchPortal() {
     </div>
   );
 }
+
+export default ResearchPortal;
