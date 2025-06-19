@@ -346,14 +346,16 @@ export default function Home() {
                   </Button>
                 </Link>
               )}
-              <Button 
-                size="lg" 
-                variant="outline" 
-                className="border-white text-white hover:bg-white hover:text-dark-brown"
-              >
-                <Play className="mr-2 h-5 w-5" />
-                Watch Our Story
-              </Button>
+              <Link href="/media-management">
+                <Button 
+                  size="lg" 
+                  variant="outline" 
+                  className="border-white text-white hover:bg-white hover:text-dark-brown"
+                >
+                  <Play className="mr-2 h-5 w-5" />
+                  Media Gallery
+                </Button>
+              </Link>
             </div>
           </motion.div>
         </div>
