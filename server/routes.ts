@@ -1,8 +1,17 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { insertNewsletterSchema } from "@shared/schema";
+import { insertNewsletterSchema, insertVendorSchema, insertProductSchema, insertCustomerSchema } from "@shared/schema";
 import { z } from "zod";
+import Stripe from "stripe";
+
+if (!process.env.STRIPE_SECRET_KEY) {
+  throw new Error('Missing required Stripe secret: STRIPE_SECRET_KEY');
+}
+
+const stripe = new Stripe(process.env.STRIPE_SECRET_KEY, {
+  apiVersion: "2023-10-16",
+});
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Newsletter subscription
@@ -63,6 +72,149 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json(testimonials);
     } catch (error) {
       res.status(500).json({ message: "Failed to fetch testimonials" });
+    }
+  });
+
+  // Marketplace API Routes
+  
+  // Vendors
+  app.post("/api/vendors", async (req, res) => {
+    try {
+      const validatedData = insertVendorSchema.parse(req.body);
+      const vendor = await storage.createVendor(validatedData);
+      res.json(vendor);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Invalid vendor data", errors: error.errors });
+      }
+      res.status(500).json({ message: "Failed to create vendor" });
+    }
+  });
+
+  app.get("/api/vendors", async (req, res) => {
+    try {
+      const { limit, offset } = req.query;
+      const vendors = await storage.getVendors(
+        limit ? parseInt(limit as string) : undefined,
+        offset ? parseInt(offset as string) : undefined
+      );
+      res.json(vendors);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch vendors" });
+    }
+  });
+
+  app.get("/api/vendors/:id", async (req, res) => {
+    try {
+      const vendor = await storage.getVendor(req.params.id);
+      if (!vendor) {
+        return res.status(404).json({ message: "Vendor not found" });
+      }
+      res.json(vendor);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch vendor" });
+    }
+  });
+
+  // Categories
+  app.get("/api/categories", async (req, res) => {
+    try {
+      const categories = await storage.getCategories();
+      res.json(categories);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch categories" });
+    }
+  });
+
+  // Products
+  app.post("/api/products", async (req, res) => {
+    try {
+      const validatedData = insertProductSchema.parse(req.body);
+      const product = await storage.createProduct(validatedData);
+      res.json(product);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Invalid product data", errors: error.errors });
+      }
+      res.status(500).json({ message: "Failed to create product" });
+    }
+  });
+
+  app.get("/api/products", async (req, res) => {
+    try {
+      const { vendorId, categoryId, featured, search, culturalTags, limit, offset } = req.query;
+      const filters = {
+        vendorId: vendorId as string,
+        categoryId: categoryId ? parseInt(categoryId as string) : undefined,
+        featured: featured === 'true',
+        search: search as string,
+        culturalTags: culturalTags ? (culturalTags as string).split(',') : undefined,
+        limit: limit ? parseInt(limit as string) : undefined,
+        offset: offset ? parseInt(offset as string) : undefined,
+      };
+      
+      const products = await storage.getProducts(filters);
+      res.json(products);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch products" });
+    }
+  });
+
+  app.get("/api/products/:id", async (req, res) => {
+    try {
+      const product = await storage.getProduct(req.params.id);
+      if (!product) {
+        return res.status(404).json({ message: "Product not found" });
+      }
+      res.json(product);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch product" });
+    }
+  });
+
+  // Cart operations
+  app.post("/api/cart", async (req, res) => {
+    try {
+      const { customerId, productId, quantity, sessionId } = req.body;
+      const cartItem = await storage.addToCart({ customerId, productId, quantity, sessionId });
+      res.json(cartItem);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to add item to cart" });
+    }
+  });
+
+  app.get("/api/cart", async (req, res) => {
+    try {
+      const { customerId, sessionId } = req.query;
+      const cartItems = await storage.getCartItems(customerId as string, sessionId as string);
+      res.json(cartItems);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch cart items" });
+    }
+  });
+
+  // Payment processing
+  app.post("/api/create-payment-intent", async (req, res) => {
+    try {
+      const { amount } = req.body;
+      const paymentIntent = await stripe.paymentIntents.create({
+        amount: Math.round(amount * 100), // Convert to cents
+        currency: "usd",
+      });
+      res.json({ clientSecret: paymentIntent.client_secret });
+    } catch (error: any) {
+      res.status(500).json({ message: "Error creating payment intent: " + error.message });
+    }
+  });
+
+  // Orders
+  app.post("/api/orders", async (req, res) => {
+    try {
+      const orderData = req.body;
+      const order = await storage.createOrder(orderData);
+      res.json(order);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to create order" });
     }
   });
 
