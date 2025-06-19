@@ -229,5 +229,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     hasFeatureAccess,
   };
 
-  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+  return (
+    <AuthContext.Provider value={value}>
+      {children}
+    </AuthContext.Provider>
+  );
 }

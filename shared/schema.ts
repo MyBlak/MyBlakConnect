@@ -27,14 +27,16 @@ export const sessions = pgTable(
   (table) => [index("IDX_session_expire").on(table.expire)],
 );
 
-// Enhanced User storage table with role-based access
+// Enhanced User storage table with JWT authentication support
 export const users = pgTable("users", {
-  id: varchar("id").primaryKey().notNull(),
-  email: varchar("email").unique(),
+  id: varchar("id").primaryKey().notNull().default(sql`gen_random_uuid()`),
+  email: varchar("email").unique().notNull(),
+  password: varchar("password"), // For local auth
   firstName: varchar("first_name"),
   lastName: varchar("last_name"),
   profileImageUrl: varchar("profile_image_url"),
-  role: varchar("role").default("buyer"), // buyer, seller, admin
+  role: varchar("role", { enum: ["user", "seller", "correspondent", "admin"] }).default("user").notNull(),
+  tier: varchar("tier", { enum: ["free", "basic", "premium", "legacy"] }).default("free").notNull(),
   phone: varchar("phone"),
   country: varchar("country"),
   region: varchar("region"),
@@ -43,12 +45,69 @@ export const users = pgTable("users", {
   isEmailVerified: boolean("is_email_verified").default(false),
   isPhoneVerified: boolean("is_phone_verified").default(false),
   isActive: boolean("is_active").default(true),
+  lastLogin: timestamp("last_login"),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });
 
+// Admin roles table for detailed admin permissions
+export const adminRoles = pgTable("admin_roles", {
+  id: varchar("id").primaryKey().notNull().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").references(() => users.id).notNull(),
+  adminType: varchar("admin_type", { 
+    enum: ["super_admin", "marketplace_admin", "tv_admin", "research_admin", 
+           "language_admin", "correspondent_admin", "true_identity_admin", 
+           "finance_admin", "support_agent"] 
+  }).notNull(),
+  assignedRegions: text("assigned_regions").array(),
+  isActive: boolean("is_active").default(true).notNull(),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// User subscriptions for tier management
+export const userSubscriptions = pgTable("user_subscriptions", {
+  id: varchar("id").primaryKey().notNull().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").references(() => users.id).notNull(),
+  tier: varchar("tier", { enum: ["basic", "premium", "legacy"] }).notNull(),
+  stripeSubscriptionId: varchar("stripe_subscription_id"),
+  status: varchar("status", { enum: ["active", "canceled", "past_due", "unpaid"] }).default("active"),
+  currentPeriodStart: timestamp("current_period_start"),
+  currentPeriodEnd: timestamp("current_period_end"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// User sessions for JWT token management
+export const userSessions = pgTable("user_sessions", {
+  id: varchar("id").primaryKey().notNull().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").references(() => users.id).notNull(),
+  tokenHash: varchar("token_hash").notNull(),
+  expiresAt: timestamp("expires_at").notNull(),
+  userAgent: text("user_agent"),
+  ipAddress: varchar("ip_address"),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+// Admin action logs for audit trail
+export const adminLogs = pgTable("admin_logs", {
+  id: varchar("id").primaryKey().notNull().default(sql`gen_random_uuid()`),
+  adminId: varchar("admin_id").references(() => users.id).notNull(),
+  action: varchar("action").notNull(),
+  targetType: varchar("target_type"), // user, product, content, etc.
+  targetId: varchar("target_id"),
+  details: jsonb("details"),
+  ipAddress: varchar("ip_address"),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
 export type UpsertUser = typeof users.$inferInsert;
 export type User = typeof users.$inferSelect;
+export type InsertUser = typeof users.$inferInsert;
+export type AdminRole = typeof adminRoles.$inferSelect;
+export type UserSubscription = typeof userSubscriptions.$inferSelect;
+export type UserSession = typeof userSessions.$inferSelect;
+export type AdminLog = typeof adminLogs.$inferSelect;
 
 // Newsletter subscriptions
 export const newsletters = pgTable("newsletters", {
