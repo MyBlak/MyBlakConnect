@@ -9,6 +9,11 @@ import EnhancedMarketplace from "@/pages/enhanced-marketplace";
 import VendorDashboard from "@/pages/vendor-dashboard";
 import Auth from "@/pages/auth";
 import NotFound from "@/pages/not-found";
+import TvPlatform from "@/pages/platforms/tv";
+import ResearchPortal from "@/pages/platforms/research";
+import LanguageHub from "@/pages/platforms/language-hub";
+import CorrespondentsPortal from "@/pages/platforms/correspondents";
+import TrueIdentity from "@/pages/platforms/true-identity";
 
 function Router() {
   return (
@@ -16,6 +21,11 @@ function Router() {
       <Route path="/" component={Home} />
       <Route path="/marketplace" component={EnhancedMarketplace} />
       <Route path="/vendor-dashboard" component={VendorDashboard} />
+      <Route path="/tv" component={TvPlatform} />
+      <Route path="/research" component={ResearchPortal} />
+      <Route path="/language-hub" component={LanguageHub} />
+      <Route path="/correspondents" component={CorrespondentsPortal} />
+      <Route path="/true-identity" component={TrueIdentity} />
       <Route path="/auth" component={Auth} />
       <Route component={NotFound} />
     </Switch>

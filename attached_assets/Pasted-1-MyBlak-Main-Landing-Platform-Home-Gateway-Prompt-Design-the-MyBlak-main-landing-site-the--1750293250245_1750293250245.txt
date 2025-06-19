@@ -1,0 +1,196 @@
+1. MyBlak Main Landing Platform (Home + Gateway)
+Prompt:
+
+Design the MyBlak main landing site — the digital front door and centralized portal into all sub-platforms (Marketplace, TV, Research, Language Hub, Correspondents, and True Identity). This page should be both a navigational gateway and a brand story canvas that introduces MyBlak’s mission to connect Africa to the world through commerce, content, and community.
+
+✳️ Key Features:
+Unified login/register system (SSO for buyers, sellers, researchers, correspondents, learners)
+
+Dynamic homepage hero section with rotating banners (highlighting cultural moments, featured vendors, stories, etc.)
+
+Interactive map interface — lets users explore content by region/town/country
+
+Featured platform tiles with call-to-action: “Shop African,” “Watch Stories,” “Learn Your Language,” etc.
+
+"What's Your Town?" prompt (feeds into True Identity)
+
+Quick access to MyBlak TV trailers or latest uploads
+
+Newsletter signup
+
+Testimonials & cultural endorsements
+
+🖥️ Design Direction:
+Afro-modern, scroll-based journey
+
+Use of tribal textures as backgrounds
+
+Bright but balanced colors with deep contrast
+
+Icons or animations for each platform gateway
+
+🛍️ 2. MyBlak Marketplace (Public + Backend Portal)
+📍Public-Facing Buyer Platform
+(Already Provided — see earlier prompt)
+
+🛒 Seller Backend Portal
+(Already Provided — see earlier prompt with product categories)
+
+📺 3. MyBlak TV (Content Platform)
+Prompt:
+
+Build a streaming-style platform for MyBlak TV, where users across the world can explore African folktales, documentaries, animations, interviews, and cultural shorts. The platform should allow browsing by region, language, and genre, while integrating subscription tiers and user accounts from the MyBlak central login system.
+
+✳️ Key Features:
+Video-on-demand interface with autoplay previews
+
+Categories: History, Folklore, Warrior Queens, Origin Stories, Interviews, Culture & Rituals
+
+Region filter (e.g. Ghana, Benin, Congo, etc.)
+
+Subtitles + voiceover selector (English, French, Yoruba, Swahili, etc.)
+
+Comment & reaction features
+
+Download/save for offline viewing (subscription feature)
+
+Light/dark theme toggle
+
+“Continue Watching” and “My List” section
+
+Admin backend for content upload, tagging, and scheduling
+
+🖥️ Design Direction:
+Dark-themed cinematic interface (like Netflix)
+
+African motifs as category icons
+
+Floating preview cards
+
+Interactive story map linking to research or marketplace where relevant
+
+📚 4. MyBlak Research & Archives Portal
+Prompt:
+
+Build a searchable, categorized knowledge base of African cultural history, oral traditions, kingdoms, festivals, clans, and monarchies. Users should be able to explore, contribute, and reference verified data, with a scholarly and cultural lens.
+
+✳️ Key Features:
+Category filters: Regions, Ethnic Groups, Time Periods, Kingdoms, Migration Paths, Rituals
+
+Article-style entries with citations
+
+Contributor dashboard for verified researchers
+
+Review and approval workflow
+
+Flagging system for unverified info
+
+Ability to link entries with videos (from TV), vendors (from Marketplace), or towns (from True Identity)
+
+Bookmark and download citations
+
+Audio narrations for select entries
+
+🖥️ Design Direction:
+Clean white background
+
+African texture watermark
+
+Museum/archival visual cues
+
+Interactive glossary of terms
+
+🗣️ 5. MyBlak Language & Linguistics Hub
+Prompt:
+
+Develop a gamified learning platform where users can explore, learn, and practice African languages. The platform should integrate native speakers, audio/visual elements, quizzes, and cultural context.
+
+✳️ Key Features:
+Multi-language course library (Yoruba, Hausa, Swahili, Wolof, Twi, Amharic, etc.)
+
+Modules: Vocabulary, Phrases, Grammar, Proverbs, Rituals
+
+Daily challenges, badges, and streak system
+
+Native audio pronunciation
+
+Voice recognition for practice
+
+Stories, songs, and games in local languages
+
+“Translate this cultural object” exercises (linking with Marketplace items)
+
+Learner progress dashboard
+
+User forum per language group
+
+🖥️ Design Direction:
+Friendly, colorful, kid-and-adult-friendly interface
+
+Cultural background illustrations (e.g. market scenes, folktales)
+
+Simple UX like Duolingo, but rooted in African symbolism
+
+📸 6. MyBlak Correspondents Platform (Contributor Portal)
+Prompt:
+
+Build a contributor-friendly portal where independent field correspondents from villages, towns, and cities across Africa can upload videos, photos, and articles about local traditions, festivals, untold histories, and everyday life. The portal should emphasize low bandwidth support, mobile-first design, and simple workflows.
+
+✳️ Key Features:
+Unified login via main MyBlak system
+
+Mobile upload: Video, Image, Text
+
+GPS tagging of location
+
+Auto-fill tribe/ethnic metadata from GPS
+
+Approval workflow with feedback from MyBlak editors
+
+Payout tracking for approved contributions
+
+Storytelling training resources
+
+WhatsApp or Telegram submission backup
+
+Contributor leaderboard and badge system
+
+Story categories: “Local Festival,” “Daily Life,” “Ancestral Story,” “Craft in Action,” etc.
+
+🖥️ Design Direction:
+Clean interface with large upload buttons
+
+Compress images/videos automatically
+
+Upload draft → preview → submit
+
+Regional color themes or badge designs
+
+🧭 7. MyBlak True Identity Platform
+Prompt:
+
+Create an immersive, personalized cultural journey platform called "True Identity" — where users input their town/village of origin and embark on a discovery path revealing their history, ancestry, language, traditions, festivals, monarchy, and more. The system should pull from Research, TV, Marketplace, and Language platforms for a unified identity experience.
+
+✳️ Key Features:
+Sign-in using unified MyBlak login
+
+User inputs hometown → system generates a cultural profile
+
+Profile sections: History, Notable People, Monarchs, Rituals, Foods, Proverbs, Clan Names
+
+Add family name and lineage builder (optional)
+
+Visual journey from Town → LGA → State → Country → African Region
+
+Recommended content from other MyBlak platforms per level (e.g. language lesson, local vendor, folktale)
+
+Shareable journey card
+
+Email storytelling journey as part of onboarding drip campaign
+
+🖥️ Design Direction:
+Interactive scroll or map-based storytelling
+
+Personal feel: “This is Your People” language
+
+Warm tone, textured backgrounds, ancestral design cues

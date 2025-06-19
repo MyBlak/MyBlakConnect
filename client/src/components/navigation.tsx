@@ -12,9 +12,11 @@ export default function Navigation() {
   const navItems = [
     { href: "/", label: "Home", active: location === "/" },
     { href: "/marketplace", label: "Marketplace", active: location === "/marketplace" },
-    { href: "/vendor-dashboard", label: "Sell", active: location === "/vendor-dashboard" },
-    { href: "#", label: "TV", active: false },
-    { href: "#", label: "Research", active: false },
+    { href: "/tv", label: "TV", active: location === "/tv" },
+    { href: "/research", label: "Research", active: location === "/research" },
+    { href: "/language-hub", label: "Language Hub", active: location === "/language-hub" },
+    { href: "/correspondents", label: "Correspondents", active: location === "/correspondents" },
+    { href: "/true-identity", label: "True Identity", active: location === "/true-identity" }
   ];
 
   return (
