@@ -723,8 +723,12 @@ function CreateTvContentForm({ onSuccess }: CreateTvContentFormProps) {
       }
 
       // Upload content to server
+      const token = localStorage.getItem('adminToken');
       const response = await fetch('/api/admin/tv/content', {
         method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${token}`,
+        },
         body: uploadData,
       });
 
