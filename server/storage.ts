@@ -130,6 +130,14 @@ export interface IStorage {
   updateContent(id: string, updates: Partial<InsertContent>): Promise<Content>;
   deleteContent(id: string): Promise<void>;
   
+  // TV Content management
+  createTvContent(content: InsertTvContent): Promise<TvContent>;
+  getTvContent(limit?: number, offset?: number): Promise<TvContent[]>;
+  getTvContentById(id: string): Promise<TvContent | undefined>;
+  updateTvContent(id: string, updates: Partial<InsertTvContent>): Promise<TvContent>;
+  deleteTvContent(id: string): Promise<void>;
+  getTvAnalytics(): Promise<any>;
+  
   // Admin logging
   logAdminAction(log: { adminId: string; action: string; targetType?: string; targetId?: string; details?: any; ipAddress?: string }): Promise<AdminLog>;
   getAdminLogs(adminId?: string, limit?: number): Promise<AdminLog[]>;
@@ -609,6 +617,63 @@ export class DatabaseStorage implements IStorage {
 
   async deleteContent(id: string): Promise<void> {
     await db.delete(content).where(eq(content.id, id));
+  }
+
+  // TV Content operations
+  async createTvContent(tvContentData: InsertTvContent): Promise<TvContent> {
+    const [newTvContent] = await db
+      .insert(tvContent)
+      .values({
+        ...tvContentData,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      })
+      .returning();
+    return newTvContent;
+  }
+
+  async getTvContent(limit = 50, offset = 0): Promise<TvContent[]> {
+    return await db
+      .select()
+      .from(tvContent)
+      .orderBy(desc(tvContent.createdAt))
+      .limit(limit)
+      .offset(offset);
+  }
+
+  async getTvContentById(id: string): Promise<TvContent | undefined> {
+    const [tvContentItem] = await db.select().from(tvContent).where(eq(tvContent.id, id));
+    return tvContentItem;
+  }
+
+  async updateTvContent(id: string, updates: Partial<InsertTvContent>): Promise<TvContent> {
+    const [updatedTvContent] = await db
+      .update(tvContent)
+      .set({
+        ...updates,
+        updatedAt: new Date(),
+      })
+      .where(eq(tvContent.id, id))
+      .returning();
+    return updatedTvContent;
+  }
+
+  async deleteTvContent(id: string): Promise<void> {
+    await db.delete(tvContent).where(eq(tvContent.id, id));
+  }
+
+  async getTvAnalytics(): Promise<any> {
+    const totalVideos = await db.select({ count: sql`count(*)` }).from(tvContent);
+    const publishedCount = await db.select({ count: sql`count(*)` }).from(tvContent).where(eq(tvContent.isPublished, true));
+    const totalViews = await db.select({ sum: sql`sum(${tvContent.views})` }).from(tvContent);
+    const avgRating = await db.select({ avg: sql`avg(${tvContent.rating})` }).from(tvContent);
+
+    return {
+      totalVideos: totalVideos[0]?.count || 0,
+      publishedCount: publishedCount[0]?.count || 0,
+      totalViews: totalViews[0]?.sum || 0,
+      avgRating: parseFloat(avgRating[0]?.avg || "0").toFixed(1),
+    };
   }
 
   async logAdminAction(log: { adminId: string; action: string; targetType?: string; targetId?: string; details?: any; ipAddress?: string }): Promise<AdminLog> {
