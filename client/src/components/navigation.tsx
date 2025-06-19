@@ -33,9 +33,9 @@ export default function Navigation() {
 
           {/* Desktop Navigation */}
           <div className="hidden md:flex items-center space-x-8">
-            {navItems.map((item) => (
+            {navItems.map((item, index) => (
               <Link
-                key={item.href}
+                key={`${item.href}-${index}`}
                 href={item.href}
                 className={`font-medium transition-colors ${
                   item.active
@@ -89,9 +89,9 @@ export default function Navigation() {
             className="md:hidden py-4 border-t border-gray-200"
           >
             <div className="flex flex-col space-y-4">
-              {navItems.map((item) => (
+              {navItems.map((item, index) => (
                 <Link
-                  key={item.href}
+                  key={`mobile-${item.href}-${index}`}
                   href={item.href}
                   className={`font-medium py-2 px-4 rounded-lg transition-colors ${
                     item.active
