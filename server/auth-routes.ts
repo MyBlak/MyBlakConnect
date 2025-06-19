@@ -74,26 +74,22 @@ router.post('/register', async (req, res) => {
 // Login endpoint
 router.post('/login', async (req, res) => {
   try {
-    const validation = loginSchema.safeParse(req.body);
-    if (!validation.success) {
-      return res.status(400).json({ 
-        message: 'Validation failed', 
-        errors: validation.error.errors 
-      });
-    }
+    const { email, password } = req.body;
 
-    const { email, password } = validation.data;
+    if (!email || !password) {
+      return res.status(400).json({ message: 'Email and password are required' });
+    }
 
     // Find user
     const user = await storage.getUserByEmail(email);
     if (!user || !user.password) {
-      return res.status(401).json({ message: 'Invalid credentials' });
+      return res.status(401).json({ message: 'Invalid email or password' });
     }
 
     // Check password
     const isValidPassword = await comparePassword(password, user.password);
     if (!isValidPassword) {
-      return res.status(401).json({ message: 'Invalid credentials' });
+      return res.status(401).json({ message: 'Invalid email or password' });
     }
 
     // Check if user is active
@@ -102,20 +98,24 @@ router.post('/login', async (req, res) => {
     }
 
     // Update last login
-    await storage.updateUser(user.id, { lastLogin: new Date() });
+    await storage.updateUser(user.id, { lastLoginAt: new Date() });
 
     // Generate token
     const token = generateToken(user);
 
-    // Store session
-    const tokenHash = Buffer.from(token).toString('base64');
-    await storage.createSession({
-      userId: user.id,
-      tokenHash,
-      expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000), // 7 days
-      userAgent: req.headers['user-agent'],
-      ipAddress: req.ip,
-    });
+    // Store session for security tracking
+    try {
+      const tokenHash = Buffer.from(token).toString('base64');
+      await storage.createSession({
+        userId: user.id,
+        tokenHash,
+        expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000), // 7 days
+        userAgent: req.headers['user-agent'],
+        ipAddress: req.ip,
+      });
+    } catch (sessionError) {
+      console.log('Session creation failed, continuing with login:', sessionError);
+    }
 
     res.json({
       message: 'Login successful',
@@ -126,6 +126,7 @@ router.post('/login', async (req, res) => {
         lastName: user.lastName,
         role: user.role,
         tier: user.tier,
+        isVerified: user.isVerified
       },
       token,
     });

@@ -30,34 +30,18 @@ function AdminRouter() {
     return adminToken !== null;
   };
 
-  // Check admin role
-  useEffect(() => {
-    if (!isLoading && isAuthenticated && user) {
-      const hasAdminRole = user.role && ['admin', 'super_admin'].includes(user.role);
-      if (!hasAdminRole) {
-        toast({
-          title: "Access Denied",
-          description: "You don't have permission to access the admin portal.",
-          variant: "destructive",
-        });
-        setTimeout(() => {
-          window.location.href = "/";
-        }, 1000);
-        return;
-      }
-    }
-  }, [user, isAuthenticated, isLoading, toast]);
-
+  // Show loading state
   if (isLoading) {
     return (
-      <div className="h-screen flex items-center justify-center">
+      <div className="min-h-screen flex items-center justify-center">
         <div className="animate-spin w-8 h-8 border-4 border-primary border-t-transparent rounded-full" />
       </div>
     );
   }
 
-  if (!isAuthenticated || !user) {
-    return null;
+  // Show login page if no admin access
+  if (!hasAdminAccess()) {
+    return <AdminLogin />;
   }
 
   return (
