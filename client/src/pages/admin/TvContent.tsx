@@ -188,10 +188,13 @@ function TvContentCRM() {
               onSuccess={(newContent: any) => {
                 setLocalTvContents(prev => [...prev, newContent]);
                 queryClient.invalidateQueries({ queryKey: ["/api/admin/tv/content"] });
+                queryClient.invalidateQueries({ queryKey: ["/api/tv/content"] });
                 setIsCreateDialogOpen(false);
                 toast({
-                  title: "Content created",
-                  description: "New TV content has been created successfully"
+                  title: "Content Created Successfully",
+                  description: newContent.isPublished 
+                    ? "Content is now live on MyBlak TV platform" 
+                    : "Content saved as draft",
                 });
               }}
             />
