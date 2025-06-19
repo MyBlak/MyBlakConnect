@@ -16,9 +16,12 @@ import {
   Star,
   ArrowRight,
   Globe,
-  Heart
+  Heart,
+  MessageSquare,
+  UserPlus
 } from "lucide-react";
 import InteractiveCulturalMap from "@/components/InteractiveCulturalMap";
+import CommunityFeed from "@/components/community/CommunityFeed";
 import myBlakLogo from "@assets/Blak logo _1750303556251.png";
 import heroImage1 from "@assets/pexels-ali-drabo-10956272-13670802_1750303465033.jpg";
 import heroImage2 from "@assets/pexels-bestbe-models-975242-2045018_1750303465035.jpg";
@@ -36,6 +39,10 @@ export default function Home() {
   const { data: testimonials, isLoading: testimonialsLoading } = useQuery({
     queryKey: ["/api/testimonials"],
   });
+
+  // Mock authentication state for demo - replace with actual auth
+  const isAuthenticated = false; // This would come from your auth system
+  const user = null; // This would come from your auth system
 
   // Fallback platform data with visual placeholders
   const fallbackPlatforms = [
@@ -845,8 +852,8 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Testimonials Section */}
-      <section className="py-20">
+      {/* MyBlak Community Section */}
+      <section className="py-20 bg-gradient-to-b from-slate-50 to-white dark:from-slate-900 dark:to-background">
         <div className="container mx-auto px-4">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
@@ -855,54 +862,104 @@ export default function Home() {
             viewport={{ once: true }}
             className="text-center mb-16"
           >
-            <h2 className="text-3xl md:text-4xl font-bold mb-4">Community Voices</h2>
-            <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
-              Hear from our community members across the African diaspora
+            <div className="inline-flex items-center gap-2 bg-amber-100 dark:bg-amber-900/30 px-4 py-2 rounded-full mb-6">
+              <MessageSquare className="w-4 h-4 text-amber-600" />
+              <span className="text-amber-700 dark:text-amber-300 font-medium text-sm">SOCIAL COMMUNITY</span>
+            </div>
+            <h2 className="text-4xl md:text-5xl font-bold mb-6 bg-gradient-to-r from-amber-600 via-orange-600 to-red-600 bg-clip-text text-transparent">
+              MyBlak Community
+            </h2>
+            <p className="text-xl text-muted-foreground max-w-3xl mx-auto leading-relaxed">
+              Connect with the global African diaspora. Share your cultural stories, traditions, and experiences. 
+              {!isAuthenticated && " Sign in to join the conversation and interact with the community."}
             </p>
           </motion.div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-            {testimonials && Array.isArray(testimonials) && testimonials.map((testimonial: any, index: number) => (
-              <motion.div
-                key={testimonial.id}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.8, delay: index * 0.2 }}
-                viewport={{ once: true }}
-              >
-                <Card className="h-full">
-                  <CardContent className="p-6">
-                    <div className="flex items-center mb-4">
-                      {[...Array(testimonial.rating)].map((_, i) => (
-                        <Star key={i} className="h-4 w-4 fill-current text-amber-500" />
-                      ))}
-                    </div>
-                    <blockquote className="text-lg mb-4">
-                      "{testimonial.content}"
-                    </blockquote>
-                    <div className="flex items-center">
-                      <img
-                        src={testimonial.imageUrl || "/api/placeholder/40/40"}
-                        alt={testimonial.name}
-                        className="w-12 h-12 rounded-full mr-4"
-                      />
-                      <div>
-                        <div className="font-semibold">{testimonial.name}</div>
-                        <div className="text-sm text-muted-foreground">
-                          {testimonial.title} • {testimonial.country}
-                        </div>
-                      </div>
-                      {testimonial.isVerified && (
-                        <Badge variant="secondary" className="ml-auto">
-                          Verified
-                        </Badge>
-                      )}
-                    </div>
-                  </CardContent>
-                </Card>
-              </motion.div>
-            ))}
+          <motion.div
+            initial={{ opacity: 0, y: 30 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8, delay: 0.2 }}
+            viewport={{ once: true }}
+            className="bg-white dark:bg-gray-900 rounded-2xl shadow-2xl overflow-hidden border border-amber-200 dark:border-amber-800"
+          >
+            <div className="p-6 border-b border-gray-200 dark:border-gray-700">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                  <div className="w-3 h-3 bg-green-500 rounded-full animate-pulse"></div>
+                  <span className="text-sm font-medium text-muted-foreground">
+                    {isAuthenticated ? "Interactive Community Feed" : "Featured Community Highlights"}
+                  </span>
+                </div>
+                <div className="flex items-center gap-4 text-xs text-muted-foreground">
+                  <span className="flex items-center gap-1">
+                    <Users className="h-3 w-3" />
+                    25K+ Members
+                  </span>
+                  <span className="flex items-center gap-1">
+                    <MessageSquare className="h-3 w-3" />
+                    5K+ Stories
+                  </span>
+                  <span className="flex items-center gap-1">
+                    <Heart className="h-3 w-3" />
+                    50K+ Interactions
+                  </span>
+                </div>
+              </div>
+            </div>
+            
+            <div className="p-6">
+              <CommunityFeed isAuthenticated={isAuthenticated} user={user} />
+            </div>
+
+            {!isAuthenticated && (
+              <div className="p-6 bg-gradient-to-r from-amber-50 to-orange-50 dark:from-amber-900/20 dark:to-orange-900/20 border-t border-gray-200 dark:border-gray-700">
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-center">
+                  <div className="space-y-1">
+                    <div className="text-2xl font-bold text-amber-600">Share</div>
+                    <div className="text-xs text-muted-foreground">Cultural Stories</div>
+                  </div>
+                  <div className="space-y-1">
+                    <div className="text-2xl font-bold text-orange-600">Connect</div>
+                    <div className="text-xs text-muted-foreground">With Diaspora</div>
+                  </div>
+                  <div className="space-y-1">
+                    <div className="text-2xl font-bold text-red-600">Learn</div>
+                    <div className="text-xs text-muted-foreground">Traditions</div>
+                  </div>
+                  <div className="space-y-1">
+                    <div className="text-2xl font-bold text-purple-600">Celebrate</div>
+                    <div className="text-xs text-muted-foreground">Heritage</div>
+                  </div>
+                </div>
+              </div>
+            )}
           </div>
+
+          {/* Community Features */}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8, delay: 0.4 }}
+            viewport={{ once: true }}
+            className="mt-12 text-center"
+          >
+            <div className="inline-flex items-center gap-6 bg-white/50 dark:bg-gray-900/50 backdrop-blur-sm px-8 py-4 rounded-full border border-amber-200 dark:border-amber-800">
+              <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                <div className="w-2 h-2 bg-amber-500 rounded-full animate-pulse"></div>
+                <span>Share cultural experiences</span>
+              </div>
+              <div className="w-px h-4 bg-gray-300 dark:bg-gray-600"></div>
+              <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                <div className="w-2 h-2 bg-orange-500 rounded-full animate-pulse"></div>
+                <span>Connect with diaspora</span>
+              </div>
+              <div className="w-px h-4 bg-gray-300 dark:bg-gray-600"></div>
+              <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                <div className="w-2 h-2 bg-red-500 rounded-full animate-pulse"></div>
+                <span>Celebrate heritage together</span>
+              </div>
+            </div>
+          </motion.div>
         </div>
       </section>
 

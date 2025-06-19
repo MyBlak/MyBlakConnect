@@ -140,6 +140,31 @@ export interface IStorage {
   getCulturalRegion(id: string): Promise<CulturalRegion | undefined>;
   updateCulturalRegion(id: string, updates: Partial<InsertCulturalRegion>): Promise<CulturalRegion>;
   deleteCulturalRegion(id: string): Promise<void>;
+  
+  // Social community operations
+  // Posts
+  createPost(post: InsertPost): Promise<Post>;
+  getPosts(options?: { userId?: string; isHighlight?: boolean; limit?: number; offset?: number }): Promise<Post[]>;
+  getPost(id: string): Promise<Post | undefined>;
+  updatePost(id: string, updates: Partial<InsertPost>): Promise<Post>;
+  deletePost(id: string): Promise<void>;
+  likePost(postId: string, userId: string): Promise<void>;
+  unlikePost(postId: string, userId: string): Promise<void>;
+  isPostLiked(postId: string, userId: string): Promise<boolean>;
+  
+  // Comments
+  createComment(comment: InsertPostComment): Promise<PostComment>;
+  getComments(postId: string): Promise<PostComment[]>;
+  updateComment(id: string, content: string): Promise<PostComment>;
+  deleteComment(id: string): Promise<void>;
+  likeComment(commentId: string, userId: string): Promise<void>;
+  unlikeComment(commentId: string, userId: string): Promise<void>;
+  
+  // Social features
+  followUser(followerId: string, followingId: string): Promise<void>;
+  unfollowUser(followerId: string, followingId: string): Promise<void>;
+  getFollowing(userId: string): Promise<string[]>;
+  getFollowers(userId: string): Promise<string[]>;
 }
 
 export class DatabaseStorage implements IStorage {

@@ -340,6 +340,13 @@ export type Testimonial = typeof testimonials.$inferSelect;
 export type AdminLog = typeof adminLogs.$inferSelect;
 export type CulturalRegion = typeof culturalRegions.$inferSelect;
 export type InsertCulturalRegion = typeof culturalRegions.$inferInsert;
+export type Post = typeof posts.$inferSelect;
+export type InsertPost = typeof posts.$inferInsert;
+export type PostComment = typeof postComments.$inferSelect;
+export type InsertPostComment = typeof postComments.$inferInsert;
+export type PostLike = typeof postLikes.$inferSelect;
+export type CommentLike = typeof commentLikes.$inferSelect;
+export type UserFollow = typeof userFollows.$inferSelect;
 
 // Zod schemas
 export const insertUserSchema = createInsertSchema(users).omit({
@@ -377,6 +384,8 @@ export type InsertProductType = z.infer<typeof insertProductSchema>;
 export type InsertNewsletterType = z.infer<typeof insertNewsletterSchema>;
 export type InsertContentType = z.infer<typeof insertContentSchema>;
 export type InsertCulturalRegionType = z.infer<typeof insertCulturalRegionSchema>;
+export type InsertPostType = z.infer<typeof insertPostSchema>;
+export type InsertPostCommentType = z.infer<typeof insertPostCommentSchema>;
 
 // Authentication schemas for validation
 export const loginSchema = createInsertSchema(users).pick({
