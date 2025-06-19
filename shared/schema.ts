@@ -5,18 +5,16 @@ import {
   timestamp,
   jsonb,
   index,
-  serial,
   integer,
-  boolean,
   decimal,
+  boolean,
+  uuid,
+  serial,
 } from "drizzle-orm/pg-core";
-import { sql } from "drizzle-orm";
-import { relations } from "drizzle-orm";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
-// Session storage table.
-// (IMPORTANT) This table is mandatory for Replit Auth, don't drop it.
+// Session storage table for auth
 export const sessions = pgTable(
   "sessions",
   {
@@ -27,499 +25,352 @@ export const sessions = pgTable(
   (table) => [index("IDX_session_expire").on(table.expire)],
 );
 
-// Enhanced User storage table with JWT authentication support
+// Users table with enhanced roles and cultural background
 export const users = pgTable("users", {
-  id: varchar("id").primaryKey().notNull().default(sql`gen_random_uuid()`),
-  email: varchar("email").unique().notNull(),
-  password: varchar("password"), // For local auth
-  firstName: varchar("first_name"),
-  lastName: varchar("last_name"),
-  profileImageUrl: varchar("profile_image_url"),
-  role: varchar("role", { enum: ["user", "seller", "correspondent", "admin"] }).default("user").notNull(),
-  tier: varchar("tier", { enum: ["free", "basic", "premium", "legacy"] }).default("free").notNull(),
-  phone: varchar("phone"),
-  country: varchar("country"),
-  region: varchar("region"),
-  culturalBackground: varchar("cultural_background"),
-  preferredLanguage: varchar("preferred_language").default("English"),
-  isEmailVerified: boolean("is_email_verified").default(false),
-  isPhoneVerified: boolean("is_phone_verified").default(false),
-  isActive: boolean("is_active").default(true),
-  lastLogin: timestamp("last_login"),
-  createdAt: timestamp("created_at").defaultNow(),
-  updatedAt: timestamp("updated_at").defaultNow(),
-});
-
-// Admin roles table for detailed admin permissions
-export const adminRoles = pgTable("admin_roles", {
-  id: varchar("id").primaryKey().notNull().default(sql`gen_random_uuid()`),
-  userId: varchar("user_id").references(() => users.id).notNull(),
-  adminType: varchar("admin_type", { 
-    enum: ["super_admin", "marketplace_admin", "tv_admin", "research_admin", 
-           "language_admin", "correspondent_admin", "true_identity_admin", 
-           "finance_admin", "support_agent"] 
-  }).notNull(),
-  assignedRegions: text("assigned_regions").array(),
-  isActive: boolean("is_active").default(true).notNull(),
-  createdAt: timestamp("created_at").defaultNow(),
-  updatedAt: timestamp("updated_at").defaultNow(),
-});
-
-// User subscriptions for tier management
-export const userSubscriptions = pgTable("user_subscriptions", {
-  id: varchar("id").primaryKey().notNull().default(sql`gen_random_uuid()`),
-  userId: varchar("user_id").references(() => users.id).notNull(),
-  tier: varchar("tier", { enum: ["basic", "premium", "legacy"] }).notNull(),
-  stripeSubscriptionId: varchar("stripe_subscription_id"),
-  status: varchar("status", { enum: ["active", "canceled", "past_due", "unpaid"] }).default("active"),
-  currentPeriodStart: timestamp("current_period_start"),
-  currentPeriodEnd: timestamp("current_period_end"),
-  createdAt: timestamp("created_at").defaultNow(),
-  updatedAt: timestamp("updated_at").defaultNow(),
-});
-
-// User sessions for JWT token management
-export const userSessions = pgTable("user_sessions", {
-  id: varchar("id").primaryKey().notNull().default(sql`gen_random_uuid()`),
-  userId: varchar("user_id").references(() => users.id).notNull(),
-  tokenHash: varchar("token_hash").notNull(),
-  expiresAt: timestamp("expires_at").notNull(),
-  userAgent: text("user_agent"),
-  ipAddress: varchar("ip_address"),
-  createdAt: timestamp("created_at").defaultNow(),
-});
-
-// Admin action logs for audit trail
-export const adminLogs = pgTable("admin_logs", {
-  id: varchar("id").primaryKey().notNull().default(sql`gen_random_uuid()`),
-  adminId: varchar("admin_id").references(() => users.id).notNull(),
-  action: varchar("action").notNull(),
-  targetType: varchar("target_type"), // user, product, content, etc.
-  targetId: varchar("target_id"),
-  details: jsonb("details"),
-  ipAddress: varchar("ip_address"),
-  createdAt: timestamp("created_at").defaultNow(),
-});
-
-export type UpsertUser = typeof users.$inferInsert;
-export type User = typeof users.$inferSelect;
-export type InsertUser = typeof users.$inferInsert;
-export type AdminRole = typeof adminRoles.$inferSelect;
-export type UserSubscription = typeof userSubscriptions.$inferSelect;
-export type UserSession = typeof userSessions.$inferSelect;
-export type AdminLog = typeof adminLogs.$inferSelect;
-
-// Newsletter subscriptions
-export const newsletters = pgTable("newsletters", {
-  id: serial("id").primaryKey(),
-  email: varchar("email", { length: 255 }).notNull().unique(),
-  status: varchar("status").default("active"),
-  source: varchar("source").default("website"),
-  preferences: jsonb("preferences"),
-  createdAt: timestamp("created_at").defaultNow(),
-});
-
-// Enhanced Categories with cultural context
-export const categories = pgTable("categories", {
-  id: serial("id").primaryKey(),
-  name: varchar("name", { length: 100 }).notNull(),
-  slug: varchar("slug", { length: 100 }).notNull().unique(),
-  description: text("description"),
-  parentId: integer("parent_id"),
-  icon: varchar("icon", { length: 10 }),
-  culturalContext: text("cultural_context"), // Historical and cultural significance
-  primaryRegions: text("primary_regions").array(), // Regions where this category is prominent
-  isActive: boolean("is_active").default(true),
-  sortOrder: integer("sort_order").default(0),
-  createdAt: timestamp("created_at").defaultNow(),
-});
-
-// Enhanced Vendors with comprehensive seller features
-export const vendors = pgTable("vendors", {
-  id: varchar("id").primaryKey().notNull().default(sql`gen_random_uuid()`),
-  userId: varchar("user_id").notNull(), // Links to users table
-  name: varchar("name", { length: 100 }).notNull(),
-  email: varchar("email", { length: 100 }).notNull().unique(),
-  phone: varchar("phone", { length: 20 }),
-  storeName: varchar("store_name", { length: 100 }).notNull(),
-  storeDescription: text("store_description"),
-  storeSlug: varchar("store_slug", { length: 100 }).notNull().unique(),
-  culturalIdentity: text("cultural_identity"), // e.g., "Igbo Traditional Weaving", "Tuareg Silverwork"
-  originStory: text("origin_story"), // Vendor's cultural heritage story
-  specializations: text("specializations").array(), // Product categories they focus on
-  country: varchar("country", { length: 50 }).notNull(),
-  region: varchar("region", { length: 50 }),
-  culturalBackground: varchar("cultural_background", { length: 100 }),
-  languages: text("languages").array(),
-  profileImage: text("profile_image"),
-  storeBanner: text("store_banner"),
-  businessLicense: text("business_license"), // Document verification
-  identityDocument: text("identity_document"), // ID verification
-  bankAccount: text("bank_account"), // Encrypted payment info
-  mobileWallet: text("mobile_wallet"), // Mobile money details
-  shippingZones: text("shipping_zones").array(),
-  averageRating: decimal("average_rating", { precision: 3, scale: 2 }).default("0.00"),
-  totalSales: decimal("total_sales", { precision: 12, scale: 2 }).default("0.00"),
+  id: uuid("id").primaryKey().defaultRandom(),
+  email: varchar("email", { length: 255 }).unique().notNull(),
+  password: varchar("password", { length: 255 }),
+  firstName: varchar("first_name", { length: 100 }),
+  lastName: varchar("last_name", { length: 100 }),
+  profileImageUrl: varchar("profile_image_url", { length: 500 }),
+  role: varchar("role", { length: 50 }).notNull().default("buyer"), // buyer, seller, admin, correspondent, researcher
+  tier: varchar("tier", { length: 50 }).notNull().default("free"), // free, basic, premium, elite
+  culturalBackground: jsonb("cultural_background"), // {country, tribe, languages, traditions}
+  location: jsonb("location"), // {country, state, city, coordinates}
   isVerified: boolean("is_verified").default(false),
   isActive: boolean("is_active").default(true),
-  verificationStatus: varchar("verification_status").default("pending"), // pending, verified, rejected
-  onboardingCompleted: boolean("onboarding_completed").default(false),
+  lastLoginAt: timestamp("last_login_at"),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });
 
-// Enhanced Products with category-specific fields and cultural storytelling
-export const products = pgTable("products", {
-  id: varchar("id").primaryKey().notNull().default(sql`gen_random_uuid()`),
-  vendorId: varchar("vendor_id").notNull(),
-  categoryId: integer("category_id").notNull(),
-  name: varchar("name", { length: 200 }).notNull(),
-  slug: varchar("slug", { length: 200 }).notNull().unique(),
-  description: text("description").notNull(),
-  story: text("story"), // Cultural story and significance
-  originStory: text("origin_story"), // Deep cultural heritage story
-  price: decimal("price", { precision: 10, scale: 2 }).notNull(),
-  compareAtPrice: decimal("compare_at_price", { precision: 10, scale: 2 }),
-  sku: varchar("sku", { length: 100 }),
-  inventory: integer("inventory").default(0),
-  images: text("images").array(),
-  culturalTags: text("cultural_tags").array(), // Yoruba, Igbo, Hausa, etc.
-  tribalOrigin: varchar("tribal_origin"), // Specific tribe/ethnic group
-  traditionalUse: text("traditional_use"), // How it's traditionally used
-  materials: text("materials").array(),
-  craftingTechnique: text("crafting_technique"), // Traditional methods used
-  craftingTime: varchar("crafting_time"),
-  artisanStory: text("artisan_story"),
-  regionOfOrigin: varchar("region_of_origin"),
-  countryOfOrigin: varchar("country_of_origin"),
-  languageOfOrigin: varchar("language_of_origin"),
-  seasonalAvailability: varchar("seasonal_availability"),
-  // Category-specific fields
-  sizeOptions: text("size_options").array(), // Fashion
-  colorOptions: text("color_options").array(),
-  fabricType: varchar("fabric_type"), // Fashion
-  careInstructions: text("care_instructions"), // Fashion
-  expiryDate: timestamp("expiry_date"), // Food
-  storageInstructions: text("storage_instructions"), // Food
-  ingredients: text("ingredients").array(), // Beauty/Food
-  skinTypeCompatibility: text("skin_type_compatibility").array(), // Beauty
-  artMedium: varchar("art_medium"), // Art
-  yearCreated: integer("year_created"), // Art
-  artistBio: text("artist_bio"), // Art
-  metalType: varchar("metal_type"), // Jewelry
-  gemstones: text("gemstones").array(), // Jewelry
-  symbolism: text("symbolism"), // Cultural meaning
+// Admin roles for hierarchical management
+export const adminRoles = pgTable("admin_roles", {
+  id: serial("id").primaryKey(),
+  userId: uuid("user_id").references(() => users.id).notNull(),
+  adminType: varchar("admin_type", { length: 50 }).notNull(), // super_admin, platform_admin, regional_admin, content_moderator
+  assignedRegions: jsonb("assigned_regions"), // array of regions/countries
+  permissions: jsonb("permissions"), // detailed permissions object
   isActive: boolean("is_active").default(true),
-  isFeatured: boolean("is_featured").default(false),
-  weight: decimal("weight", { precision: 8, scale: 2 }),
-  dimensions: varchar("dimensions"),
-  shippingInfo: text("shipping_info"),
-  averageRating: decimal("average_rating", { precision: 3, scale: 2 }).default("0.00"),
-  totalViews: integer("total_views").default(0),
+  assignedBy: uuid("assigned_by").references(() => users.id),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+// User sessions for authentication tracking
+export const userSessions = pgTable("user_sessions", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  userId: uuid("user_id").references(() => users.id).notNull(),
+  tokenHash: varchar("token_hash", { length: 255 }).notNull(),
+  expiresAt: timestamp("expires_at").notNull(),
+  userAgent: text("user_agent"),
+  ipAddress: varchar("ip_address", { length: 45 }),
+  isActive: boolean("is_active").default(true),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+// Categories for marketplace products
+export const categories: any = pgTable("categories", {
+  id: serial("id").primaryKey(),
+  name: varchar("name", { length: 100 }).notNull(),
+  slug: varchar("slug", { length: 100 }).unique().notNull(),
+  description: text("description"),
+  parentId: integer("parent_id"),
+  icon: varchar("icon", { length: 100 }),
+  culturalSignificance: text("cultural_significance"),
+  displayOrder: integer("display_order").default(0),
+  isActive: boolean("is_active").default(true),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+// Vendors/Sellers with detailed cultural profiles
+export const vendors = pgTable("vendors", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  userId: uuid("user_id").references(() => users.id).notNull(),
+  businessName: varchar("business_name", { length: 200 }).notNull(),
+  slug: varchar("slug", { length: 200 }).unique().notNull(),
+  description: text("description"),
+  originStory: text("origin_story"),
+  culturalHeritage: jsonb("cultural_heritage"), // {tribe, traditions, specialties}
+  location: jsonb("location"), // detailed location info
+  contactInfo: jsonb("contact_info"), // phone, whatsapp, etc
+  bankDetails: jsonb("bank_details"), // encrypted bank info for payouts
+  verification: jsonb("verification"), // verification status and documents
+  socialLinks: jsonb("social_links"),
+  logoUrl: varchar("logo_url", { length: 500 }),
+  bannerUrl: varchar("banner_url", { length: 500 }),
+  isVerified: boolean("is_verified").default(false),
+  isActive: boolean("is_active").default(true),
+  rating: decimal("rating", { precision: 3, scale: 2 }).default("0.00"),
   totalSales: integer("total_sales").default(0),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });
 
-// Enhanced Customers with cultural interests
+// Products with cultural context
+export const products = pgTable("products", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  vendorId: uuid("vendor_id").references(() => vendors.id).notNull(),
+  categoryId: integer("category_id").references(() => categories.id).notNull(),
+  name: varchar("name", { length: 200 }).notNull(),
+  slug: varchar("slug", { length: 200 }).unique().notNull(),
+  description: text("description"),
+  culturalStory: text("cultural_story"),
+  tribalOrigin: varchar("tribal_origin", { length: 100 }),
+  traditionalUse: text("traditional_use"),
+  images: jsonb("images").notNull(), // array of image URLs
+  price: decimal("price", { precision: 10, scale: 2 }).notNull(),
+  currency: varchar("currency", { length: 3 }).default("USD"),
+  inventory: integer("inventory").default(0),
+  sku: varchar("sku", { length: 100 }),
+  weight: decimal("weight", { precision: 8, scale: 2 }),
+  dimensions: jsonb("dimensions"), // {length, width, height}
+  shippingInfo: jsonb("shipping_info"),
+  culturalTags: jsonb("cultural_tags"), // array of cultural keywords
+  isHandmade: boolean("is_handmade").default(false),
+  isFeatured: boolean("is_featured").default(false),
+  isActive: boolean("is_active").default(true),
+  views: integer("views").default(0),
+  rating: decimal("rating", { precision: 3, scale: 2 }).default("0.00"),
+  reviewCount: integer("review_count").default(0),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// Customers (buyers)
 export const customers = pgTable("customers", {
-  id: varchar("id").primaryKey().notNull().default(sql`gen_random_uuid()`),
-  userId: varchar("user_id").notNull(), // Links to users table
-  email: varchar("email", { length: 100 }).notNull().unique(),
-  firstName: varchar("first_name", { length: 50 }).notNull(),
-  lastName: varchar("last_name", { length: 50 }).notNull(),
-  phone: varchar("phone", { length: 20 }),
-  culturalInterests: text("cultural_interests").array(), // Preferred cultural categories
-  preferredRegions: text("preferred_regions").array(), // Regions of interest
-  shippingAddress: jsonb("shipping_address"),
-  billingAddress: jsonb("billing_address"),
+  id: uuid("id").primaryKey().defaultRandom(),
+  userId: uuid("user_id").references(() => users.id).notNull(),
+  preferences: jsonb("preferences"), // cultural interests, preferred regions
+  shippingAddresses: jsonb("shipping_addresses"),
+  paymentMethods: jsonb("payment_methods"),
+  wishlist: jsonb("wishlist"), // array of product IDs
+  culturalInterests: jsonb("cultural_interests"),
   totalOrders: integer("total_orders").default(0),
   totalSpent: decimal("total_spent", { precision: 12, scale: 2 }).default("0.00"),
   loyaltyPoints: integer("loyalty_points").default(0),
+  isVip: boolean("is_vip").default(false),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });
 
-// Enhanced Orders with fulfillment tracking
+// Orders
 export const orders = pgTable("orders", {
-  id: varchar("id").primaryKey().notNull().default(sql`gen_random_uuid()`),
-  customerId: varchar("customer_id").notNull(),
-  vendorId: varchar("vendor_id").notNull(),
-  orderNumber: varchar("order_number").notNull().unique(),
-  status: varchar("status").default("pending"), // pending, confirmed, processing, shipped, delivered, cancelled
-  fulfillmentStatus: varchar("fulfillment_status").default("unfulfilled"), // unfulfilled, partial, fulfilled
-  subtotal: decimal("subtotal", { precision: 10, scale: 2 }).notNull(),
-  shippingCost: decimal("shipping_cost", { precision: 10, scale: 2 }).default("0.00"),
+  id: uuid("id").primaryKey().defaultRandom(),
+  customerId: uuid("customer_id").references(() => customers.id).notNull(),
+  orderNumber: varchar("order_number", { length: 50 }).unique().notNull(),
+  status: varchar("status", { length: 50 }).notNull().default("pending"), // pending, confirmed, shipped, delivered, cancelled
+  subtotal: decimal("subtotal", { precision: 12, scale: 2 }).notNull(),
+  shipping: decimal("shipping", { precision: 10, scale: 2 }).default("0.00"),
   tax: decimal("tax", { precision: 10, scale: 2 }).default("0.00"),
-  commission: decimal("commission", { precision: 10, scale: 2 }).default("0.00"), // MyBlak commission
-  totalAmount: decimal("total_amount", { precision: 10, scale: 2 }).notNull(),
-  vendorEarnings: decimal("vendor_earnings", { precision: 10, scale: 2 }).notNull(),
-  currency: varchar("currency").default("USD"),
-  paymentMethod: varchar("payment_method"),
-  paymentStatus: varchar("payment_status").default("pending"),
-  trackingNumber: varchar("tracking_number"),
-  estimatedDelivery: timestamp("estimated_delivery"),
-  actualDelivery: timestamp("actual_delivery"),
-  shippingAddress: jsonb("shipping_address"),
+  total: decimal("total", { precision: 12, scale: 2 }).notNull(),
+  currency: varchar("currency", { length: 3 }).default("USD"),
+  shippingAddress: jsonb("shipping_address").notNull(),
   billingAddress: jsonb("billing_address"),
-  customerNotes: text("customer_notes"),
-  vendorNotes: text("vendor_notes"),
+  paymentMethod: varchar("payment_method", { length: 50 }),
+  paymentStatus: varchar("payment_status", { length: 50 }).default("pending"),
+  stripePaymentIntentId: varchar("stripe_payment_intent_id", { length: 255 }),
+  notes: text("notes"),
+  trackingNumber: varchar("tracking_number", { length: 100 }),
+  estimatedDelivery: timestamp("estimated_delivery"),
+  deliveredAt: timestamp("delivered_at"),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });
 
+// Order items
 export const orderItems = pgTable("order_items", {
-  id: varchar("id").primaryKey().notNull().default(sql`gen_random_uuid()`),
-  orderId: varchar("order_id").notNull(),
-  productId: varchar("product_id").notNull(),
+  id: uuid("id").primaryKey().defaultRandom(),
+  orderId: uuid("order_id").references(() => orders.id).notNull(),
+  productId: uuid("product_id").references(() => products.id).notNull(),
+  vendorId: uuid("vendor_id").references(() => vendors.id).notNull(),
   quantity: integer("quantity").notNull(),
-  price: decimal("price", { precision: 10, scale: 2 }).notNull(),
-  totalPrice: decimal("total_price", { precision: 10, scale: 2 }).notNull(),
-  selectedOptions: jsonb("selected_options"), // Size, color, etc.
+  unitPrice: decimal("unit_price", { precision: 10, scale: 2 }).notNull(),
+  totalPrice: decimal("total_price", { precision: 12, scale: 2 }).notNull(),
+  productSnapshot: jsonb("product_snapshot"), // product details at time of purchase
+  status: varchar("status", { length: 50 }).default("pending"),
 });
 
-// Enhanced Cart with selected options
+// Shopping cart
 export const cartItems = pgTable("cart_items", {
-  id: varchar("id").primaryKey().notNull().default(sql`gen_random_uuid()`),
-  customerId: varchar("customer_id"),
-  sessionId: varchar("session_id"),
-  productId: varchar("product_id").notNull(),
+  id: uuid("id").primaryKey().defaultRandom(),
+  customerId: uuid("customer_id").references(() => customers.id),
+  sessionId: varchar("session_id", { length: 255 }),
+  productId: uuid("product_id").references(() => products.id).notNull(),
   quantity: integer("quantity").notNull().default(1),
-  price: decimal("price", { precision: 10, scale: 2 }).notNull(),
-  selectedOptions: jsonb("selected_options"), // Size, color, etc.
+  selectedOptions: jsonb("selected_options"), // color, size, etc
+  addedAt: timestamp("added_at").defaultNow(),
+});
+
+// Content for platforms (TV, Research, etc.)
+export const content = pgTable("content", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  title: varchar("title", { length: 200 }).notNull(),
+  slug: varchar("slug", { length: 200 }).unique().notNull(),
+  description: text("description"),
+  body: text("body"),
+  contentType: varchar("content_type", { length: 50 }).notNull(), // video, article, audio, documentary
+  platform: varchar("platform", { length: 50 }).notNull(), // tv, research, language_hub, correspondents
+  category: varchar("category", { length: 100 }),
+  tags: jsonb("tags"),
+  culturalContext: jsonb("cultural_context"),
+  mediaUrls: jsonb("media_urls"),
+  thumbnailUrl: varchar("thumbnail_url", { length: 500 }),
+  authorId: uuid("author_id").references(() => users.id),
+  isPublished: boolean("is_published").default(false),
+  isFeatured: boolean("is_featured").default(false),
+  views: integer("views").default(0),
+  likes: integer("likes").default(0),
+  publishedAt: timestamp("published_at"),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });
 
-// Product Reviews
-export const reviews = pgTable("reviews", {
-  id: varchar("id").primaryKey().notNull().default(sql`gen_random_uuid()`),
-  productId: varchar("product_id").notNull(),
-  customerId: varchar("customer_id").notNull(),
-  rating: integer("rating").notNull(), // 1-5 stars
-  title: varchar("title", { length: 200 }),
-  comment: text("comment"),
-  isVerifiedPurchase: boolean("is_verified_purchase").default(false),
-  isApproved: boolean("is_approved").default(true),
-  helpfulVotes: integer("helpful_votes").default(0),
+// Newsletter subscriptions
+export const newsletters = pgTable("newsletters", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  email: varchar("email", { length: 255 }).unique().notNull(),
+  interests: jsonb("interests"), // cultural interests, platforms
+  location: varchar("location", { length: 100 }),
+  isActive: boolean("is_active").default(true),
+  subscribedAt: timestamp("subscribed_at").defaultNow(),
+});
+
+// Platform definitions
+export const platforms = pgTable("platforms", {
+  id: serial("id").primaryKey(),
+  name: varchar("name", { length: 100 }).notNull(),
+  slug: varchar("slug", { length: 100 }).unique().notNull(),
+  description: text("description"),
+  shortDescription: varchar("short_description", { length: 200 }),
+  iconUrl: varchar("icon_url", { length: 500 }),
+  bannerUrl: varchar("banner_url", { length: 500 }),
+  color: varchar("color", { length: 7 }),
+  route: varchar("route", { length: 100 }),
+  isActive: boolean("is_active").default(true),
+  displayOrder: integer("display_order").default(0),
+});
+
+// Stories for cultural content
+export const stories = pgTable("stories", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  title: varchar("title", { length: 200 }).notNull(),
+  slug: varchar("slug", { length: 200 }).unique().notNull(),
+  summary: text("summary"),
+  content: text("content"),
+  imageUrl: varchar("image_url", { length: 500 }),
+  videoUrl: varchar("video_url", { length: 500 }),
+  country: varchar("country", { length: 100 }),
+  region: varchar("region", { length: 100 }),
+  culturalGroup: varchar("cultural_group", { length: 100 }),
+  tags: jsonb("tags"),
+  authorId: uuid("author_id").references(() => users.id),
+  isPublished: boolean("is_published").default(false),
+  isFeatured: boolean("is_featured").default(false),
+  views: integer("views").default(0),
+  publishedAt: timestamp("published_at"),
   createdAt: timestamp("created_at").defaultNow(),
 });
 
-// Wishlist
-export const wishlistItems = pgTable("wishlist_items", {
-  id: varchar("id").primaryKey().notNull().default(sql`gen_random_uuid()`),
-  customerId: varchar("customer_id").notNull(),
-  productId: varchar("product_id").notNull(),
+// Geographic locations
+export const locations = pgTable("locations", {
+  id: serial("id").primaryKey(),
+  name: varchar("name", { length: 100 }).notNull(),
+  country: varchar("country", { length: 100 }).notNull(),
+  region: varchar("region", { length: 100 }),
+  coordinates: jsonb("coordinates"), // {lat, lng}
+  description: text("description"),
+  culturalSignificance: text("cultural_significance"),
+  imageUrl: varchar("image_url", { length: 500 }),
+  contentCount: integer("content_count").default(0),
+  vendorCount: integer("vendor_count").default(0),
+});
+
+// Testimonials
+export const testimonials = pgTable("testimonials", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  name: varchar("name", { length: 100 }).notNull(),
+  title: varchar("title", { length: 150 }),
+  content: text("content").notNull(),
+  imageUrl: varchar("image_url", { length: 500 }),
+  country: varchar("country", { length: 100 }),
+  platform: varchar("platform", { length: 50 }),
+  rating: integer("rating").default(5),
+  isVerified: boolean("is_verified").default(false),
+  isFeatured: boolean("is_featured").default(false),
   createdAt: timestamp("created_at").defaultNow(),
 });
 
-// Vendor Analytics
-export const vendorAnalytics = pgTable("vendor_analytics", {
-  id: varchar("id").primaryKey().notNull().default(sql`gen_random_uuid()`),
-  vendorId: varchar("vendor_id").notNull(),
-  date: timestamp("date").notNull(),
-  productViews: integer("product_views").default(0),
-  storeViews: integer("store_views").default(0),
-  orders: integer("orders").default(0),
-  revenue: decimal("revenue", { precision: 12, scale: 2 }).default("0.00"),
-  cartAdditions: integer("cart_additions").default(0),
-  cartAbandonment: integer("cart_abandonment").default(0),
-});
-
-// Messages between customers and vendors
-export const messages = pgTable("messages", {
-  id: varchar("id").primaryKey().notNull().default(sql`gen_random_uuid()`),
-  senderId: varchar("sender_id").notNull(),
-  receiverId: varchar("receiver_id").notNull(),
-  productId: varchar("product_id"), // Optional - if message is about a specific product
-  orderId: varchar("order_id"), // Optional - if message is about an order
-  subject: varchar("subject", { length: 200 }),
-  message: text("message").notNull(),
-  isRead: boolean("is_read").default(false),
-  messageType: varchar("message_type").default("inquiry"), // inquiry, order_update, support
+// Admin activity logs
+export const adminLogs = pgTable("admin_logs", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  adminId: uuid("admin_id").references(() => users.id).notNull(),
+  action: varchar("action", { length: 100 }).notNull(),
+  targetType: varchar("target_type", { length: 50 }),
+  targetId: varchar("target_id", { length: 255 }),
+  details: jsonb("details"),
+  ipAddress: varchar("ip_address", { length: 45 }),
+  userAgent: text("user_agent"),
   createdAt: timestamp("created_at").defaultNow(),
 });
 
-// Relations
-export const vendorsRelations = relations(vendors, ({ many, one }) => ({
-  products: many(products),
-  orders: many(orders),
-  user: one(users, { fields: [vendors.userId], references: [users.id] }),
-}));
+// Type exports
+export type User = typeof users.$inferSelect;
+export type InsertUser = typeof users.$inferInsert;
+export type AdminRole = typeof adminRoles.$inferSelect;
+export type UserSession = typeof userSessions.$inferSelect;
+export type Category = typeof categories.$inferSelect;
+export type Vendor = typeof vendors.$inferSelect;
+export type InsertVendor = typeof vendors.$inferInsert;
+export type Product = typeof products.$inferSelect;
+export type InsertProduct = typeof products.$inferInsert;
+export type Customer = typeof customers.$inferSelect;
+export type InsertCustomer = typeof customers.$inferInsert;
+export type Order = typeof orders.$inferSelect;
+export type InsertOrder = typeof orders.$inferInsert;
+export type OrderItem = typeof orderItems.$inferSelect;
+export type CartItem = typeof cartItems.$inferSelect;
+export type Content = typeof content.$inferSelect;
+export type InsertContent = typeof content.$inferInsert;
+export type Newsletter = typeof newsletters.$inferSelect;
+export type InsertNewsletter = typeof newsletters.$inferInsert;
+export type Platform = typeof platforms.$inferSelect;
+export type Story = typeof stories.$inferSelect;
+export type Location = typeof locations.$inferSelect;
+export type Testimonial = typeof testimonials.$inferSelect;
+export type AdminLog = typeof adminLogs.$inferSelect;
 
-export const categoriesRelations = relations(categories, ({ many, one }) => ({
-  products: many(products),
-  parent: one(categories, { fields: [categories.parentId], references: [categories.id] }),
-  children: many(categories),
-}));
-
-export const productsRelations = relations(products, ({ one, many }) => ({
-  vendor: one(vendors, { fields: [products.vendorId], references: [vendors.id] }),
-  category: one(categories, { fields: [products.categoryId], references: [categories.id] }),
-  orderItems: many(orderItems),
-  cartItems: many(cartItems),
-  reviews: many(reviews),
-  wishlistItems: many(wishlistItems),
-}));
-
-export const customersRelations = relations(customers, ({ many, one }) => ({
-  orders: many(orders),
-  cartItems: many(cartItems),
-  reviews: many(reviews),
-  wishlistItems: many(wishlistItems),
-  user: one(users, { fields: [customers.userId], references: [users.id] }),
-}));
-
-export const ordersRelations = relations(orders, ({ one, many }) => ({
-  customer: one(customers, { fields: [orders.customerId], references: [customers.id] }),
-  vendor: one(vendors, { fields: [orders.vendorId], references: [vendors.id] }),
-  orderItems: many(orderItems),
-}));
-
-export const orderItemsRelations = relations(orderItems, ({ one }) => ({
-  order: one(orders, { fields: [orderItems.orderId], references: [orders.id] }),
-  product: one(products, { fields: [orderItems.productId], references: [products.id] }),
-}));
-
-export const cartItemsRelations = relations(cartItems, ({ one }) => ({
-  product: one(products, { fields: [cartItems.productId], references: [products.id] }),
-  customer: one(customers, { fields: [cartItems.customerId], references: [customers.id] }),
-}));
-
-export const reviewsRelations = relations(reviews, ({ one }) => ({
-  product: one(products, { fields: [reviews.productId], references: [products.id] }),
-  customer: one(customers, { fields: [reviews.customerId], references: [customers.id] }),
-}));
-
-// Zod schemas for validation
-export const insertNewsletterSchema = createInsertSchema(newsletters).pick({
-  email: true,
-  preferences: true,
-});
-
+// Zod schemas
 export const insertUserSchema = createInsertSchema(users).omit({
   id: true,
   createdAt: true,
   updatedAt: true,
-  lastLogin: true,
-});
-
-export const loginSchema = z.object({
-  email: z.string().email("Invalid email address"),
-  password: z.string().min(6, "Password must be at least 6 characters"),
-});
-
-export const registerSchema = z.object({
-  email: z.string().email("Invalid email address"),
-  password: z.string().min(6, "Password must be at least 6 characters"),
-  firstName: z.string().min(1, "First name is required"),
-  lastName: z.string().min(1, "Last name is required"),
-  role: z.enum(["user", "seller", "correspondent"]).default("user"),
 });
 
 export const insertVendorSchema = createInsertSchema(vendors).omit({
   id: true,
-  averageRating: true,
-  totalSales: true,
   createdAt: true,
   updatedAt: true,
 });
 
 export const insertProductSchema = createInsertSchema(products).omit({
   id: true,
-  averageRating: true,
-  totalViews: true,
-  totalSales: true,
   createdAt: true,
   updatedAt: true,
 });
 
-export const insertCustomerSchema = createInsertSchema(customers).omit({
+export const insertNewsletterSchema = createInsertSchema(newsletters).omit({
   id: true,
-  totalOrders: true,
-  totalSpent: true,
-  loyaltyPoints: true,
-  createdAt: true,
-  updatedAt: true,
+  subscribedAt: true,
 });
 
-export const insertOrderSchema = createInsertSchema(orders).omit({
-  id: true,
-  orderNumber: true,
-  createdAt: true,
-  updatedAt: true,
-});
-
-export const insertCartItemSchema = createInsertSchema(cartItems).omit({
+export const insertContentSchema = createInsertSchema(content).omit({
   id: true,
   createdAt: true,
   updatedAt: true,
 });
 
-export const insertReviewSchema = createInsertSchema(reviews).omit({
-  id: true,
-  isVerifiedPurchase: true,
-  isApproved: true,
-  helpfulVotes: true,
-  createdAt: true,
-});
-
-// Type exports
-export type InsertNewsletter = z.infer<typeof insertNewsletterSchema>;
-export type Newsletter = typeof newsletters.$inferSelect;
-
-export type InsertVendor = z.infer<typeof insertVendorSchema>;
-export type Vendor = typeof vendors.$inferSelect;
-
-export type InsertProduct = z.infer<typeof insertProductSchema>;
-export type Product = typeof products.$inferSelect;
-
-export type InsertCustomer = z.infer<typeof insertCustomerSchema>;
-export type Customer = typeof customers.$inferSelect;
-
-export type InsertOrder = z.infer<typeof insertOrderSchema>;
-export type Order = typeof orders.$inferSelect;
-export type OrderItem = typeof orderItems.$inferSelect;
-
-export type CartItem = typeof cartItems.$inferSelect;
-export type Category = typeof categories.$inferSelect;
-export type Review = typeof reviews.$inferSelect;
-export type WishlistItem = typeof wishlistItems.$inferSelect;
-export type VendorAnalytics = typeof vendorAnalytics.$inferSelect;
-export type Message = typeof messages.$inferSelect;
-
-// Static data interfaces (for content that doesn't need database storage)
-export interface Platform {
-  id: string;
-  name: string;
-  description: string;
-  icon: string;
-  image: string;
-  link: string;
-}
-
-export interface Story {
-  id: string;
-  title: string;
-  excerpt: string;
-  category: string;
-  image: string;
-  link: string;
-}
-
-export interface Location {
-  id: string;
-  name: string;
-  description: string;
-  stories: number;
-  coordinates: [number, number];
-}
-
-export interface Testimonial {
-  id: string;
-  name: string;
-  role: string;
-  quote: string;
-  avatar: string;
-  rating: number;
-}
+export type InsertUserType = z.infer<typeof insertUserSchema>;
+export type InsertVendorType = z.infer<typeof insertVendorSchema>;
+export type InsertProductType = z.infer<typeof insertProductSchema>;
+export type InsertNewsletterType = z.infer<typeof insertNewsletterSchema>;
+export type InsertContentType = z.infer<typeof insertContentSchema>;

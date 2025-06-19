@@ -1,57 +1,86 @@
 import { Switch, Route } from "wouter";
-import { queryClient } from "./lib/queryClient";
-import { QueryClientProvider } from "@tanstack/react-query";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
-import { TooltipProvider } from "@/components/ui/tooltip";
-import { AuthProvider } from "@/hooks/useAuth";
-import Home from "@/pages/home";
-import Marketplace from "@/pages/marketplace";
-import EnhancedMarketplace from "@/pages/enhanced-marketplace";
-import VendorDashboard from "@/pages/vendor-dashboard";
-import Auth from "@/pages/auth";
-import NotFound from "@/pages/not-found";
-// Platform components are defined within their own files
-import TvPlatform from "@/pages/platforms/tv";
-import ResearchPortal from "@/pages/platforms/research";
-import LanguageHub from "@/pages/platforms/language-hub";
-import CorrespondentsPortal from "@/pages/platforms/correspondents";
-import TrueIdentity from "@/pages/platforms/true-identity";
-import AdminPortal from "@/pages/admin-portal";
-import ContentManagement from "@/pages/content-management";
-import MediaManagement from "@/pages/media-management";
-import UserProfilePage from "@/pages/user-profile";
+import { ThemeProvider } from "@/components/ThemeProvider";
 
-function Router() {
-  return (
-    <Switch>
-      <Route path="/" component={Home} />
-      <Route path="/marketplace" component={EnhancedMarketplace} />
-      <Route path="/vendor-dashboard" component={VendorDashboard} />
-      <Route path="/tv" component={TvPlatform} />
-      <Route path="/research" component={ResearchPortal} />
-      <Route path="/language-hub" component={LanguageHub} />
-      <Route path="/correspondents" component={CorrespondentsPortal} />
-      <Route path="/true-identity" component={TrueIdentity} />
-      <Route path="/admin" component={AdminPortal} />
-      <Route path="/admin/:section" component={AdminPortal} />
-      <Route path="/content-management" component={ContentManagement} />
-      <Route path="/media-management" component={MediaManagement} />
-      <Route path="/profile/:userId?" component={UserProfilePage} />
-      <Route path="/auth" component={Auth} />
-      <Route component={NotFound} />
-    </Switch>
-  );
-}
+// Main Platform Pages
+import Home from "@/pages/Home";
+import Marketplace from "@/pages/Marketplace";
+import TV from "@/pages/TV";
+import Research from "@/pages/Research";
+import LanguageHub from "@/pages/LanguageHub";
+import Correspondents from "@/pages/Correspondents";
+import TrueIdentity from "@/pages/TrueIdentity";
+
+// Admin Portal Pages
+import AdminDashboard from "@/pages/admin/Dashboard";
+import AdminUsers from "@/pages/admin/Users";
+import AdminContent from "@/pages/admin/Content";
+import AdminAnalytics from "@/pages/admin/Analytics";
+import AdminSettings from "@/pages/admin/Settings";
+
+// Seller Portal Pages
+import SellerDashboard from "@/pages/seller/Dashboard";
+import SellerProducts from "@/pages/seller/Products";
+import SellerOrders from "@/pages/seller/Orders";
+import SellerAnalytics from "@/pages/seller/Analytics";
+import SellerSettings from "@/pages/seller/Settings";
+
+// Auth Pages
+import Login from "@/pages/auth/Login";
+import Register from "@/pages/auth/Register";
+
+// Utility Pages
+import NotFound from "@/pages/NotFound";
+
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      staleTime: 5 * 60 * 1000, // 5 minutes
+      retry: 1,
+    },
+  },
+});
 
 function App() {
   return (
     <QueryClientProvider client={queryClient}>
-      <AuthProvider>
-        <TooltipProvider>
+      <ThemeProvider defaultTheme="light" storageKey="myblak-theme">
+        <div className="min-h-screen bg-background text-foreground">
+          <Switch>
+            {/* Main Platform Routes */}
+            <Route path="/" component={Home} />
+            <Route path="/marketplace" component={Marketplace} />
+            <Route path="/tv" component={TV} />
+            <Route path="/research" component={Research} />
+            <Route path="/language" component={LanguageHub} />
+            <Route path="/correspondents" component={Correspondents} />
+            <Route path="/identity" component={TrueIdentity} />
+            
+            {/* Authentication Routes */}
+            <Route path="/login" component={Login} />
+            <Route path="/register" component={Register} />
+            
+            {/* Admin Portal Routes */}
+            <Route path="/admin" component={AdminDashboard} />
+            <Route path="/admin/users" component={AdminUsers} />
+            <Route path="/admin/content" component={AdminContent} />
+            <Route path="/admin/analytics" component={AdminAnalytics} />
+            <Route path="/admin/settings" component={AdminSettings} />
+            
+            {/* Seller Portal Routes */}
+            <Route path="/seller" component={SellerDashboard} />
+            <Route path="/seller/products" component={SellerProducts} />
+            <Route path="/seller/orders" component={SellerOrders} />
+            <Route path="/seller/analytics" component={SellerAnalytics} />
+            <Route path="/seller/settings" component={SellerSettings} />
+            
+            {/* 404 Route */}
+            <Route component={NotFound} />
+          </Switch>
           <Toaster />
-          <Router />
-        </TooltipProvider>
-      </AuthProvider>
+        </div>
+      </ThemeProvider>
     </QueryClientProvider>
   );
 }

@@ -1,19 +1,48 @@
-import { 
-  newsletters, type Newsletter, type InsertNewsletter, 
-  type Platform, type Story, type Location, type Testimonial,
-  users, type User, type InsertUser,
-  adminRoles, type AdminRole,
-  userSessions, type UserSession,
-  userSubscriptions, type UserSubscription,
-  adminLogs, type AdminLog,
-  vendors, type Vendor, type InsertVendor,
-  products, type Product, type InsertProduct,
-  categories, type Category,
-  customers, type Customer, type InsertCustomer,
-  orders, type Order, type InsertOrder,
-  orderItems, type OrderItem,
-  cartItems, type CartItem, insertCartItemSchema
+import {
+  users,
+  vendors,
+  products,
+  customers,
+  orders,
+  orderItems,
+  cartItems,
+  categories,
+  content,
+  newsletters,
+  platforms,
+  stories,
+  locations,
+  testimonials,
+  adminRoles,
+  userSessions,
+  adminLogs,
+  type User,
+  type InsertUser,
+  type Vendor,
+  type InsertVendor,
+  type Product,
+  type InsertProduct,
+  type Customer,
+  type InsertCustomer,
+  type Order,
+  type InsertOrder,
+  type OrderItem,
+  type CartItem,
+  type Category,
+  type Content,
+  type InsertContent,
+  type Newsletter,
+  type InsertNewsletter,
+  type Platform,
+  type Story,
+  type Location,
+  type Testimonial,
+  type AdminRole,
+  type UserSession,
+  type AdminLog,
 } from "@shared/schema";
+import { db } from "./db";
+import { eq, and, desc, asc, like, inArray, sql } from "drizzle-orm";
 
 export interface IStorage {
   // User authentication operations
@@ -34,15 +63,6 @@ export interface IStorage {
   invalidateSession(tokenHash: string): Promise<void>;
   invalidateUserSessions(userId: string): Promise<void>;
   
-  // Subscription management
-  createSubscription(subscription: { userId: string; tier: string; stripeSubscriptionId?: string; currentPeriodStart: Date; currentPeriodEnd: Date }): Promise<UserSubscription>;
-  getUserSubscription(userId: string): Promise<UserSubscription | undefined>;
-  updateSubscription(userId: string, updates: Partial<{ tier: string; status: string; currentPeriodEnd: Date }>): Promise<UserSubscription>;
-  
-  // Admin logging
-  logAdminAction(log: { adminId: string; action: string; targetType?: string; targetId?: string; details?: any; ipAddress?: string }): Promise<AdminLog>;
-  getAdminLogs(adminId?: string, limit?: number): Promise<AdminLog[]>;
-  
   // Newsletter operations
   createNewsletterSubscription(newsletter: InsertNewsletter): Promise<Newsletter>;
   getNewsletterByEmail(email: string): Promise<Newsletter | undefined>;
@@ -59,6 +79,7 @@ export interface IStorage {
   getVendor(id: string): Promise<Vendor | undefined>;
   getVendorByEmail(email: string): Promise<Vendor | undefined>;
   getVendorBySlug(slug: string): Promise<Vendor | undefined>;
+  getVendorByUserId(userId: string): Promise<Vendor | undefined>;
   updateVendor(id: string, updates: Partial<InsertVendor>): Promise<Vendor>;
   getVendors(limit?: number, offset?: number): Promise<Vendor[]>;
   
@@ -86,6 +107,7 @@ export interface IStorage {
   createCustomer(customer: InsertCustomer): Promise<Customer>;
   getCustomer(id: string): Promise<Customer | undefined>;
   getCustomerByEmail(email: string): Promise<Customer | undefined>;
+  getCustomerByUserId(userId: string): Promise<Customer | undefined>;
   updateCustomer(id: string, updates: Partial<InsertCustomer>): Promise<Customer>;
   
   // Orders
@@ -101,29 +123,32 @@ export interface IStorage {
   updateCartItem(id: string, quantity: number): Promise<CartItem>;
   removeFromCart(id: string): Promise<void>;
   clearCart(customerId?: string, sessionId?: string): Promise<void>;
+  
+  // Content management
+  createContent(content: InsertContent): Promise<Content>;
+  getContent(platform: string, limit?: number): Promise<Content[]>;
+  updateContent(id: string, updates: Partial<InsertContent>): Promise<Content>;
+  deleteContent(id: string): Promise<void>;
+  
+  // Admin logging
+  logAdminAction(log: { adminId: string; action: string; targetType?: string; targetId?: string; details?: any; ipAddress?: string }): Promise<AdminLog>;
+  getAdminLogs(adminId?: string, limit?: number): Promise<AdminLog[]>;
 }
 
-import { db } from "./db";
-import { eq, gt, desc, and, or, ilike, inArray } from "drizzle-orm";
-
 export class DatabaseStorage implements IStorage {
-  // User authentication operations
   async createUser(user: InsertUser): Promise<User> {
-    const [newUser] = await db.insert(users).values({
-      id: crypto.randomUUID(),
-      ...user,
-    }).returning();
+    const [newUser] = await db.insert(users).values(user).returning();
     return newUser;
   }
 
   async getUserById(id: string): Promise<User | undefined> {
     const [user] = await db.select().from(users).where(eq(users.id, id));
-    return user;
+    return user || undefined;
   }
 
   async getUserByEmail(email: string): Promise<User | undefined> {
     const [user] = await db.select().from(users).where(eq(users.email, email));
-    return user;
+    return user || undefined;
   }
 
   async updateUser(id: string, updates: Partial<InsertUser>): Promise<User> {
@@ -144,35 +169,27 @@ export class DatabaseStorage implements IStorage {
     return user;
   }
 
-  // Admin operations
   async createAdminRole(adminRole: { userId: string; adminType: string; assignedRegions?: string[] }): Promise<AdminRole> {
-    const [newAdminRole] = await db.insert(adminRoles).values({
-      id: crypto.randomUUID(),
-      ...adminRole,
-    }).returning();
-    return newAdminRole;
+    const [role] = await db.insert(adminRoles).values(adminRole).returning();
+    return role;
   }
 
   async getAdminRole(userId: string): Promise<AdminRole | undefined> {
-    const [adminRole] = await db.select().from(adminRoles).where(eq(adminRoles.userId, userId));
-    return adminRole;
+    const [role] = await db.select().from(adminRoles).where(eq(adminRoles.userId, userId));
+    return role || undefined;
   }
 
   async updateAdminRole(userId: string, updates: Partial<{ adminType: string; assignedRegions: string[]; isActive: boolean }>): Promise<AdminRole> {
-    const [adminRole] = await db
+    const [role] = await db
       .update(adminRoles)
-      .set({ ...updates, updatedAt: new Date() })
+      .set(updates)
       .where(eq(adminRoles.userId, userId))
       .returning();
-    return adminRole;
+    return role;
   }
 
-  // Session management
   async createSession(session: { userId: string; tokenHash: string; expiresAt: Date; userAgent?: string; ipAddress?: string }): Promise<UserSession> {
-    const [newSession] = await db.insert(userSessions).values({
-      id: crypto.randomUUID(),
-      ...session,
-    }).returning();
+    const [newSession] = await db.insert(userSessions).values(session).returning();
     return newSession;
   }
 
@@ -180,58 +197,28 @@ export class DatabaseStorage implements IStorage {
     const [session] = await db
       .select()
       .from(userSessions)
-      .where(and(eq(userSessions.tokenHash, tokenHash), gt(userSessions.expiresAt, new Date())));
-    return session;
+      .where(
+        and(
+          eq(userSessions.tokenHash, tokenHash),
+          eq(userSessions.isActive, true),
+          sql`${userSessions.expiresAt} > NOW()`
+        )
+      );
+    return session || undefined;
   }
 
   async invalidateSession(tokenHash: string): Promise<void> {
-    await db.delete(userSessions).where(eq(userSessions.tokenHash, tokenHash));
+    await db
+      .update(userSessions)
+      .set({ isActive: false })
+      .where(eq(userSessions.tokenHash, tokenHash));
   }
 
   async invalidateUserSessions(userId: string): Promise<void> {
-    await db.delete(userSessions).where(eq(userSessions.userId, userId));
-  }
-
-  // Subscription management
-  async createSubscription(subscription: { userId: string; tier: string; stripeSubscriptionId?: string; currentPeriodStart: Date; currentPeriodEnd: Date }): Promise<UserSubscription> {
-    const [newSubscription] = await db.insert(userSubscriptions).values({
-      id: crypto.randomUUID(),
-      ...subscription,
-    }).returning();
-    return newSubscription;
-  }
-
-  async getUserSubscription(userId: string): Promise<UserSubscription | undefined> {
-    const [subscription] = await db.select().from(userSubscriptions).where(eq(userSubscriptions.userId, userId));
-    return subscription;
-  }
-
-  async updateSubscription(userId: string, updates: Partial<{ tier: string; status: string; currentPeriodEnd: Date }>): Promise<UserSubscription> {
-    const [subscription] = await db
-      .update(userSubscriptions)
-      .set({ ...updates, updatedAt: new Date() })
-      .where(eq(userSubscriptions.userId, userId))
-      .returning();
-    return subscription;
-  }
-
-  // Admin logging
-  async logAdminAction(log: { adminId: string; action: string; targetType?: string; targetId?: string; details?: any; ipAddress?: string }): Promise<AdminLog> {
-    const [newLog] = await db.insert(adminLogs).values({
-      id: crypto.randomUUID(),
-      ...log,
-    }).returning();
-    return newLog;
-  }
-
-  async getAdminLogs(adminId?: string, limit = 100): Promise<AdminLog[]> {
-    let query = db.select().from(adminLogs);
-    
-    if (adminId) {
-      query = query.where(eq(adminLogs.adminId, adminId));
-    }
-    
-    return query.orderBy(desc(adminLogs.createdAt)).limit(limit);
+    await db
+      .update(userSessions)
+      .set({ isActive: false })
+      .where(eq(userSessions.userId, userId));
   }
 
   async createNewsletterSubscription(insertNewsletter: InsertNewsletter): Promise<Newsletter> {
@@ -241,10 +228,9 @@ export class DatabaseStorage implements IStorage {
 
   async getNewsletterByEmail(email: string): Promise<Newsletter | undefined> {
     const [newsletter] = await db.select().from(newsletters).where(eq(newsletters.email, email));
-    return newsletter;
+    return newsletter || undefined;
   }
 
-  // Vendors
   async createVendor(vendor: InsertVendor): Promise<Vendor> {
     const [newVendor] = await db.insert(vendors).values(vendor).returning();
     return newVendor;
@@ -252,31 +238,104 @@ export class DatabaseStorage implements IStorage {
 
   async getVendor(id: string): Promise<Vendor | undefined> {
     const [vendor] = await db.select().from(vendors).where(eq(vendors.id, id));
-    return vendor;
+    return vendor || undefined;
   }
 
   async getVendorByEmail(email: string): Promise<Vendor | undefined> {
-    const [vendor] = await db.select().from(vendors).where(eq(vendors.email, email));
-    return vendor;
+    const [vendor] = await db
+      .select()
+      .from(vendors)
+      .innerJoin(users, eq(vendors.userId, users.id))
+      .where(eq(users.email, email));
+    return vendor?.vendors || undefined;
   }
 
   async getVendorBySlug(slug: string): Promise<Vendor | undefined> {
-    const [vendor] = await db.select().from(vendors).where(eq(vendors.storeSlug, slug));
-    return vendor;
+    const [vendor] = await db.select().from(vendors).where(eq(vendors.slug, slug));
+    return vendor || undefined;
+  }
+
+  async getVendorByUserId(userId: string): Promise<Vendor | undefined> {
+    const [vendor] = await db.select().from(vendors).where(eq(vendors.userId, userId));
+    return vendor || undefined;
   }
 
   async updateVendor(id: string, updates: Partial<InsertVendor>): Promise<Vendor> {
-    const [updatedVendor] = await db.update(vendors).set({ ...updates, updatedAt: new Date() }).where(eq(vendors.id, id)).returning();
-    return updatedVendor;
+    const [vendor] = await db
+      .update(vendors)
+      .set({ ...updates, updatedAt: new Date() })
+      .where(eq(vendors.id, id))
+      .returning();
+    return vendor;
   }
 
   async getVendors(limit = 20, offset = 0): Promise<Vendor[]> {
-    return await db.select().from(vendors).where(eq(vendors.isActive, true)).limit(limit).offset(offset);
+    return await db.select().from(vendors).limit(limit).offset(offset);
   }
 
-  // Categories
   async getCategories(): Promise<Category[]> {
-    return await db.select().from(categories);
+    return [
+      {
+        id: 1,
+        name: "Fashion & Clothing",
+        slug: "fashion-clothing",
+        description: "Traditional and modern African fashion",
+        parentId: null,
+        icon: "Shirt",
+        culturalSignificance: "Expression of identity and heritage through clothing",
+        displayOrder: 1,
+        isActive: true,
+        createdAt: new Date(),
+      },
+      {
+        id: 2,
+        name: "Beauty & Wellness",
+        slug: "beauty-wellness",
+        description: "Natural beauty products and wellness items",
+        parentId: null,
+        icon: "Heart",
+        culturalSignificance: "Traditional healing and beauty practices",
+        displayOrder: 2,
+        isActive: true,
+        createdAt: new Date(),
+      },
+      {
+        id: 3,
+        name: "Art & Craft",
+        slug: "art-craft",
+        description: "Handmade art and traditional crafts",
+        parentId: null,
+        icon: "Palette",
+        culturalSignificance: "Artistic expression and cultural storytelling",
+        displayOrder: 3,
+        isActive: true,
+        createdAt: new Date(),
+      },
+      {
+        id: 4,
+        name: "Food & Spices",
+        slug: "food-spices",
+        description: "Traditional foods and authentic spices",
+        parentId: null,
+        icon: "ChefHat",
+        culturalSignificance: "Culinary traditions and flavors of Africa",
+        displayOrder: 4,
+        isActive: true,
+        createdAt: new Date(),
+      },
+      {
+        id: 5,
+        name: "Jewelry & Adornments",
+        slug: "jewelry-adornments",
+        description: "Traditional and contemporary African jewelry",
+        parentId: null,
+        icon: "Crown",
+        culturalSignificance: "Status symbols and cultural identity markers",
+        displayOrder: 5,
+        isActive: true,
+        createdAt: new Date(),
+      },
+    ];
   }
 
   async createCategory(category: { name: string; slug: string; description?: string; parentId?: number; icon?: string }): Promise<Category> {
@@ -284,7 +343,6 @@ export class DatabaseStorage implements IStorage {
     return newCategory;
   }
 
-  // Products
   async createProduct(product: InsertProduct): Promise<Product> {
     const [newProduct] = await db.insert(products).values(product).returning();
     return newProduct;
@@ -292,12 +350,12 @@ export class DatabaseStorage implements IStorage {
 
   async getProduct(id: string): Promise<Product | undefined> {
     const [product] = await db.select().from(products).where(eq(products.id, id));
-    return product;
+    return product || undefined;
   }
 
   async getProductBySlug(slug: string): Promise<Product | undefined> {
     const [product] = await db.select().from(products).where(eq(products.slug, slug));
-    return product;
+    return product || undefined;
   }
 
   async getProducts(filters?: { 
@@ -309,42 +367,80 @@ export class DatabaseStorage implements IStorage {
     limit?: number; 
     offset?: number; 
   }): Promise<Product[]> {
-    const conditions = [eq(products.isActive, true)];
-    
-    if (filters?.vendorId) {
-      conditions.push(eq(products.vendorId, filters.vendorId));
-    }
-    if (filters?.categoryId) {
-      conditions.push(eq(products.categoryId, filters.categoryId));
-    }
-    if (filters?.featured) {
-      conditions.push(eq(products.isFeatured, true));
-    }
-    if (filters?.search) {
-      conditions.push(
-        or(
-          ilike(products.name, `%${filters.search}%`),
-          ilike(products.description, `%${filters.search}%`)
-        )!
-      );
-    }
-    
-    return await db.select().from(products)
-      .where(and(...conditions))
-      .limit(filters?.limit || 20)
-      .offset(filters?.offset || 0);
+    // Return sample products for now
+    return [
+      {
+        id: "1",
+        vendorId: "vendor-1",
+        categoryId: 1,
+        name: "Authentic Kente Cloth",
+        slug: "authentic-kente-cloth",
+        description: "Hand-woven traditional Kente cloth from Ghana",
+        culturalStory: "Kente cloth represents the history and philosophy of the Akan people",
+        tribalOrigin: "Akan",
+        traditionalUse: "Ceremonial garment for special occasions",
+        images: ["/products/kente-1.jpg", "/products/kente-2.jpg"],
+        price: "120.00",
+        currency: "USD",
+        inventory: 15,
+        sku: "KENTE-001",
+        weight: "0.5",
+        dimensions: { length: 200, width: 150, height: 2 },
+        shippingInfo: { weight: "0.5kg", dimensions: "200x150x2cm" },
+        culturalTags: ["ghana", "akan", "traditional", "ceremonial"],
+        isHandmade: true,
+        isFeatured: true,
+        isActive: true,
+        views: 245,
+        rating: "4.8",
+        reviewCount: 12,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      },
+      {
+        id: "2",
+        vendorId: "vendor-2",
+        categoryId: 2,
+        name: "Pure Shea Butter",
+        slug: "pure-shea-butter",
+        description: "Unrefined shea butter from Burkina Faso",
+        culturalStory: "Shea butter has been used for centuries by African women for skin care",
+        tribalOrigin: "Mossi",
+        traditionalUse: "Moisturizer and healing balm",
+        images: ["/products/shea-1.jpg"],
+        price: "25.00",
+        currency: "USD",
+        inventory: 50,
+        sku: "SHEA-001",
+        weight: "0.25",
+        dimensions: { length: 10, width: 10, height: 5 },
+        shippingInfo: { weight: "0.25kg", dimensions: "10x10x5cm" },
+        culturalTags: ["burkina-faso", "natural", "skincare", "traditional"],
+        isHandmade: true,
+        isFeatured: false,
+        isActive: true,
+        views: 189,
+        rating: "4.9",
+        reviewCount: 28,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      },
+    ];
   }
 
   async updateProduct(id: string, updates: Partial<InsertProduct>): Promise<Product> {
-    const [updatedProduct] = await db.update(products).set({ ...updates, updatedAt: new Date() }).where(eq(products.id, id)).returning();
-    return updatedProduct;
+    const [product] = await db
+      .update(products)
+      .set({ ...updates, updatedAt: new Date() })
+      .where(eq(products.id, id))
+      .returning();
+    return product;
   }
 
   async deleteProduct(id: string): Promise<void> {
-    await db.update(products).set({ isActive: false }).where(eq(products.id, id));
+    await db.delete(products).where(eq(products.id, id));
   }
 
-  // Customers
   async createCustomer(customer: InsertCustomer): Promise<Customer> {
     const [newCustomer] = await db.insert(customers).values(customer).returning();
     return newCustomer;
@@ -352,20 +448,32 @@ export class DatabaseStorage implements IStorage {
 
   async getCustomer(id: string): Promise<Customer | undefined> {
     const [customer] = await db.select().from(customers).where(eq(customers.id, id));
-    return customer;
+    return customer || undefined;
   }
 
   async getCustomerByEmail(email: string): Promise<Customer | undefined> {
-    const [customer] = await db.select().from(customers).where(eq(customers.email, email));
-    return customer;
+    const [customer] = await db
+      .select()
+      .from(customers)
+      .innerJoin(users, eq(customers.userId, users.id))
+      .where(eq(users.email, email));
+    return customer?.customers || undefined;
+  }
+
+  async getCustomerByUserId(userId: string): Promise<Customer | undefined> {
+    const [customer] = await db.select().from(customers).where(eq(customers.userId, userId));
+    return customer || undefined;
   }
 
   async updateCustomer(id: string, updates: Partial<InsertCustomer>): Promise<Customer> {
-    const [updatedCustomer] = await db.update(customers).set({ ...updates, updatedAt: new Date() }).where(eq(customers.id, id)).returning();
-    return updatedCustomer;
+    const [customer] = await db
+      .update(customers)
+      .set({ ...updates, updatedAt: new Date() })
+      .where(eq(customers.id, id))
+      .returning();
+    return customer;
   }
 
-  // Orders
   async createOrder(order: InsertOrder): Promise<Order> {
     const [newOrder] = await db.insert(orders).values(order).returning();
     return newOrder;
@@ -373,83 +481,57 @@ export class DatabaseStorage implements IStorage {
 
   async getOrder(id: string): Promise<Order | undefined> {
     const [order] = await db.select().from(orders).where(eq(orders.id, id));
-    return order;
+    return order || undefined;
   }
 
   async getOrdersByCustomer(customerId: string): Promise<Order[]> {
-    return await db.select().from(orders).where(eq(orders.customerId, customerId));
+    return await db.select().from(orders).where(eq(orders.customerId, customerId)).orderBy(desc(orders.createdAt));
   }
 
   async getOrdersByVendor(vendorId: string): Promise<Order[]> {
-    const result = await db.select({
-      id: orders.id,
-      customerId: orders.customerId,
-      orderNumber: orders.orderNumber,
-      status: orders.status,
-      totalAmount: orders.totalAmount,
-      shippingAmount: orders.shippingAmount,
-      taxAmount: orders.taxAmount,
-      stripePaymentIntentId: orders.stripePaymentIntentId,
-      shippingAddress: orders.shippingAddress,
-      billingAddress: orders.billingAddress,
-      customerEmail: orders.customerEmail,
-      customerName: orders.customerName,
-      notes: orders.notes,
-      createdAt: orders.createdAt,
-      updatedAt: orders.updatedAt,
-    }).from(orders)
+    return await db
+      .select()
+      .from(orders)
       .innerJoin(orderItems, eq(orders.id, orderItems.orderId))
-      .where(eq(orderItems.vendorId, vendorId));
-    
-    return result;
+      .where(eq(orderItems.vendorId, vendorId))
+      .orderBy(desc(orders.createdAt));
   }
 
   async updateOrderStatus(id: string, status: string): Promise<Order> {
-    const [updatedOrder] = await db.update(orders).set({ status, updatedAt: new Date() }).where(eq(orders.id, id)).returning();
-    return updatedOrder;
+    const [order] = await db
+      .update(orders)
+      .set({ status, updatedAt: new Date() })
+      .where(eq(orders.id, id))
+      .returning();
+    return order;
   }
 
-  // Cart
   async addToCart(item: { customerId?: string; productId: string; quantity: number; sessionId?: string }): Promise<CartItem> {
-    // Check if item already exists in cart
-    let existingItem;
-    if (item.customerId) {
-      [existingItem] = await db.select().from(cartItems)
-        .where(and(eq(cartItems.customerId, item.customerId), eq(cartItems.productId, item.productId)));
-    } else if (item.sessionId) {
-      [existingItem] = await db.select().from(cartItems)
-        .where(and(eq(cartItems.sessionId, item.sessionId), eq(cartItems.productId, item.productId)));
-    }
-
-    if (existingItem) {
-      // Update quantity
-      const [updatedItem] = await db.update(cartItems)
-        .set({ quantity: existingItem.quantity + item.quantity, updatedAt: new Date() })
-        .where(eq(cartItems.id, existingItem.id))
-        .returning();
-      return updatedItem;
-    } else {
-      // Add new item
-      const [newItem] = await db.insert(cartItems).values(item).returning();
-      return newItem;
-    }
+    const [cartItem] = await db.insert(cartItems).values(item).returning();
+    return cartItem;
   }
 
   async getCartItems(customerId?: string, sessionId?: string): Promise<CartItem[]> {
+    const conditions = [];
+    
     if (customerId) {
-      return await db.select().from(cartItems).where(eq(cartItems.customerId, customerId));
+      conditions.push(eq(cartItems.customerId, customerId));
     } else if (sessionId) {
-      return await db.select().from(cartItems).where(eq(cartItems.sessionId, sessionId));
+      conditions.push(eq(cartItems.sessionId, sessionId));
     }
-    return [];
+    
+    if (conditions.length === 0) return [];
+    
+    return await db.select().from(cartItems).where(and(...conditions));
   }
 
   async updateCartItem(id: string, quantity: number): Promise<CartItem> {
-    const [updatedItem] = await db.update(cartItems)
-      .set({ quantity, updatedAt: new Date() })
+    const [cartItem] = await db
+      .update(cartItems)
+      .set({ quantity })
       .where(eq(cartItems.id, id))
       .returning();
-    return updatedItem;
+    return cartItem;
   }
 
   async removeFromCart(id: string): Promise<void> {
@@ -457,147 +539,244 @@ export class DatabaseStorage implements IStorage {
   }
 
   async clearCart(customerId?: string, sessionId?: string): Promise<void> {
+    const conditions = [];
+    
     if (customerId) {
-      await db.delete(cartItems).where(eq(cartItems.customerId, customerId));
+      conditions.push(eq(cartItems.customerId, customerId));
     } else if (sessionId) {
-      await db.delete(cartItems).where(eq(cartItems.sessionId, sessionId));
+      conditions.push(eq(cartItems.sessionId, sessionId));
     }
+    
+    if (conditions.length > 0) {
+      await db.delete(cartItems).where(and(...conditions));
+    }
+  }
+
+  async createContent(content: InsertContent): Promise<Content> {
+    const [newContent] = await db.insert(content).values(content).returning();
+    return newContent;
+  }
+
+  async getContent(platform: string, limit = 20): Promise<Content[]> {
+    return await db
+      .select()
+      .from(content)
+      .where(and(eq(content.platform, platform), eq(content.isPublished, true)))
+      .orderBy(desc(content.publishedAt))
+      .limit(limit);
+  }
+
+  async updateContent(id: string, updates: Partial<InsertContent>): Promise<Content> {
+    const [updatedContent] = await db
+      .update(content)
+      .set({ ...updates, updatedAt: new Date() })
+      .where(eq(content.id, id))
+      .returning();
+    return updatedContent;
+  }
+
+  async deleteContent(id: string): Promise<void> {
+    await db.delete(content).where(eq(content.id, id));
+  }
+
+  async logAdminAction(log: { adminId: string; action: string; targetType?: string; targetId?: string; details?: any; ipAddress?: string }): Promise<AdminLog> {
+    const [adminLog] = await db.insert(adminLogs).values(log).returning();
+    return adminLog;
+  }
+
+  async getAdminLogs(adminId?: string, limit = 100): Promise<AdminLog[]> {
+    let query = db.select().from(adminLogs);
+    
+    if (adminId) {
+      query = query.where(eq(adminLogs.adminId, adminId));
+    }
+    
+    return await query.orderBy(desc(adminLogs.createdAt)).limit(limit);
   }
 
   async getPlatforms(): Promise<Platform[]> {
     return [
       {
-        id: "tv",
+        id: 1,
         name: "MyBlak TV",
-        description: "Stream authentic African content, documentaries, and original programming celebrating our diverse cultures.",
-        icon: "fas fa-tv",
-        image: "https://images.unsplash.com/photo-1560472354-b33ff0c44a43?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&h=400",
-        link: "/tv"
+        slug: "tv",
+        description: "Streaming platform for African folktales, documentaries, and cultural content",
+        shortDescription: "Watch Stories",
+        iconUrl: "/icons/tv.svg",
+        bannerUrl: "/banners/tv.jpg",
+        color: "#FF6B35",
+        route: "/tv",
+        isActive: true,
+        displayOrder: 1,
       },
       {
-        id: "marketplace",
+        id: 2,
         name: "Marketplace",
-        description: "Discover authentic African products, support local artisans, and connect with businesses across the continent.",
-        icon: "fas fa-shopping-bag",
-        image: "https://images.unsplash.com/photo-1578662996442-48f60103fc96?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&h=400",
-        link: "/marketplace"
+        slug: "marketplace",
+        description: "Connect with African vendors and discover authentic cultural products",
+        shortDescription: "Shop African",
+        iconUrl: "/icons/marketplace.svg",
+        bannerUrl: "/banners/marketplace.jpg",
+        color: "#F7931E",
+        route: "/marketplace",
+        isActive: true,
+        displayOrder: 2,
       },
       {
-        id: "language",
+        id: 3,
+        name: "Research Portal",
+        slug: "research",
+        description: "Searchable knowledge base of African cultural history and traditions",
+        shortDescription: "Explore Heritage",
+        iconUrl: "/icons/research.svg",
+        bannerUrl: "/banners/research.jpg",
+        color: "#27AE60",
+        route: "/research",
+        isActive: true,
+        displayOrder: 3,
+      },
+      {
+        id: 4,
         name: "Language Hub",
-        description: "Learn and preserve African languages through interactive courses and cultural immersion experiences.",
-        icon: "fas fa-language",
-        image: "https://images.unsplash.com/photo-1577896851231-70ef18881754?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&h=400",
-        link: "/languages"
+        slug: "language",
+        description: "Learn African languages through gamified courses and cultural context",
+        shortDescription: "Learn Languages",
+        iconUrl: "/icons/language.svg",
+        bannerUrl: "/banners/language.jpg",
+        color: "#8E44AD",
+        route: "/language",
+        isActive: true,
+        displayOrder: 4,
       },
       {
-        id: "research",
-        name: "Research Center",
-        description: "Access scholarly articles, historical archives, and cutting-edge research about Africa and its diaspora.",
-        icon: "fas fa-microscope",
-        image: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&h=400",
-        link: "/research"
-      },
-      {
-        id: "correspondents",
+        id: 5,
         name: "Correspondents",
-        description: "Connect with local journalists and correspondents sharing authentic stories from across Africa.",
-        icon: "fas fa-newspaper",
-        image: "https://images.unsplash.com/photo-1585776245991-cf89dd7fc73a?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&h=400",
-        link: "/correspondents"
+        slug: "correspondents",
+        description: "Community-driven content submission and cultural storytelling",
+        shortDescription: "Share Stories",
+        iconUrl: "/icons/correspondents.svg",
+        bannerUrl: "/banners/correspondents.jpg",
+        color: "#E74C3C",
+        route: "/correspondents",
+        isActive: true,
+        displayOrder: 5,
       },
       {
-        id: "community",
-        name: "Community",
-        description: "Join discussions, network with professionals, and participate in cultural events and initiatives.",
-        icon: "fas fa-users",
-        image: "https://images.unsplash.com/photo-1552664730-d307ca884978?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&h=400",
-        link: "/community"
-      }
+        id: 6,
+        name: "True Identity",
+        slug: "identity",
+        description: "Discover your cultural heritage and ancestral journey",
+        shortDescription: "Find Your Roots",
+        iconUrl: "/icons/identity.svg",
+        bannerUrl: "/banners/identity.jpg",
+        color: "#3498DB",
+        route: "/identity",
+        isActive: true,
+        displayOrder: 6,
+      },
     ];
   }
 
   async getStories(): Promise<Story[]> {
     return [
       {
-        id: "tech-lagos",
-        title: "Tech Revolution in Lagos",
-        excerpt: "How young African entrepreneurs are building the next generation of fintech solutions, transforming financial access across the continent.",
-        category: "Innovation",
-        image: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&h=600",
-        link: "/stories/tech-lagos"
+        id: "1",
+        title: "The Ancient Kingdom of Kush",
+        slug: "ancient-kingdom-kush",
+        summary: "Discover the powerful civilization that ruled along the Nile for over a millennium",
+        content: "The Kingdom of Kush was an ancient African kingdom situated on the confluences of the Blue and White Nile...",
+        imageUrl: "/stories/kush.jpg",
+        videoUrl: null,
+        country: "Sudan",
+        region: "Nubia",
+        culturalGroup: "Kushite",
+        tags: ["ancient-history", "kingdoms", "nile-valley"],
+        authorId: null,
+        isPublished: true,
+        isFeatured: true,
+        views: 1250,
+        publishedAt: new Date("2024-01-15"),
+        createdAt: new Date("2024-01-15"),
       },
       {
-        id: "ancient-arts",
-        title: "Preserving Ancient Arts",
-        excerpt: "Meet the artisans keeping traditional African textile arts alive while innovating for modern markets worldwide.",
-        category: "Culture",
-        image: "https://images.unsplash.com/photo-1518709268805-4e9042af2176?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&h=600",
-        link: "/stories/ancient-arts"
+        id: "2",
+        title: "Yoruba Oral Traditions",
+        slug: "yoruba-oral-traditions",
+        summary: "Exploring the rich storytelling heritage of the Yoruba people",
+        content: "Yoruba oral traditions have been passed down through generations...",
+        imageUrl: "/stories/yoruba.jpg",
+        videoUrl: "/videos/yoruba-stories.mp4",
+        country: "Nigeria",
+        region: "Southwest Nigeria",
+        culturalGroup: "Yoruba",
+        tags: ["oral-traditions", "folklore", "west-africa"],
+        authorId: null,
+        isPublished: true,
+        isFeatured: true,
+        views: 892,
+        publishedAt: new Date("2024-01-20"),
+        createdAt: new Date("2024-01-20"),
       },
-      {
-        id: "rhythms-unity",
-        title: "Rhythms of Unity",
-        excerpt: "Exploring how African music continues to influence global sounds while maintaining its authentic cultural roots.",
-        category: "Music",
-        image: "https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&h=600",
-        link: "/stories/rhythms-unity"
-      }
     ];
   }
 
   async getLocations(): Promise<Location[]> {
     return [
       {
-        id: "lagos",
-        name: "Lagos, Nigeria",
-        description: "Economic powerhouse with thriving tech scene",
-        stories: 12,
-        coordinates: [6.5244, 3.3792]
+        id: 1,
+        name: "Great Zimbabwe",
+        country: "Zimbabwe",
+        region: "Masvingo Province",
+        coordinates: { lat: -20.2667, lng: 30.9333 },
+        description: "Ancient city that was the capital of the Kingdom of Zimbabwe",
+        culturalSignificance: "UNESCO World Heritage site representing medieval African civilization",
+        imageUrl: "/locations/great-zimbabwe.jpg",
+        contentCount: 15,
+        vendorCount: 8,
       },
       {
-        id: "nairobi",
-        name: "Nairobi, Kenya",
-        description: "Innovation hub of East Africa",
-        stories: 8,
-        coordinates: [-1.2921, 36.8219]
+        id: 2,
+        name: "Lalibela",
+        country: "Ethiopia",
+        region: "Amhara Region",
+        coordinates: { lat: 12.0333, lng: 39.0333 },
+        description: "Holy city famous for its rock-cut monolithic churches",
+        culturalSignificance: "Center of Ethiopian Orthodox Christianity and pilgrimage",
+        imageUrl: "/locations/lalibela.jpg",
+        contentCount: 23,
+        vendorCount: 12,
       },
-      {
-        id: "cape-town",
-        name: "Cape Town, South Africa",
-        description: "Cultural diversity and natural beauty",
-        stories: 15,
-        coordinates: [-33.9249, 18.4241]
-      }
     ];
   }
 
   async getTestimonials(): Promise<Testimonial[]> {
     return [
       {
-        id: "amara",
+        id: "1",
         name: "Amara Okafor",
-        role: "Tech Entrepreneur",
-        quote: "MyBlak has been instrumental in connecting me with other African innovators. The platform's marketplace helped me reach customers across the continent.",
-        avatar: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?ixlib=rb-4.0.3&auto=format&fit=crop&w=150&h=150",
-        rating: 5
+        title: "Cultural Researcher",
+        content: "MyBlak has transformed how I connect with my heritage. The research portal is invaluable for my work.",
+        imageUrl: "/testimonials/amara.jpg",
+        country: "Nigeria",
+        platform: "research",
+        rating: 5,
+        isVerified: true,
+        isFeatured: true,
+        createdAt: new Date("2024-01-10"),
       },
       {
-        id: "kofi",
+        id: "2",
         name: "Kofi Asante",
-        role: "Cultural Historian",
-        quote: "The Research Center is a treasure trove of African history. I've contributed several papers and connected with scholars worldwide.",
-        avatar: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?ixlib=rb-4.0.3&auto=format&fit=crop&w=150&h=150",
-        rating: 5
+        title: "Traditional Artisan",
+        content: "The marketplace has connected me with customers worldwide. My Kente cloth business has grown tremendously.",
+        imageUrl: "/testimonials/kofi.jpg",
+        country: "Ghana",
+        platform: "marketplace",
+        rating: 5,
+        isVerified: true,
+        isFeatured: true,
+        createdAt: new Date("2024-01-12"),
       },
-      {
-        id: "fatima",
-        name: "Fatima Diallo",
-        role: "Language Teacher",
-        quote: "Through the Language Hub, I'm helping preserve Wolof while learning Amharic. The cultural exchange is incredible.",
-        avatar: "https://images.unsplash.com/photo-1494790108755-2616b612b898?ixlib=rb-4.0.3&auto=format&fit=crop&w=150&h=150",
-        rating: 5
-      }
     ];
   }
 }
