@@ -39,170 +39,206 @@ import {
   Users,
   MessageSquare,
   Heart,
-  TrendingUp,
+  Flag,
+  Shield,
+  Eye,
   Plus,
   Edit,
   Trash2,
-  Eye,
-  Flag,
-  Shield,
-  Star,
+  UserCheck,
+  UserX,
+  AlertTriangle,
 } from "lucide-react";
 
-const postSchema = z.object({
-  content: z.string().min(1, "Content is required"),
-  isHighlight: z.boolean().default(false),
-  culturalTags: z.string().optional(),
+const postModerationSchema = z.object({
+  action: z.string().min(1, "Action is required"),
+  reason: z.string().min(10, "Reason must be at least 10 characters"),
+  notes: z.string().optional(),
 });
 
-type PostForm = z.infer<typeof postSchema>;
+const userModerationSchema = z.object({
+  action: z.string().min(1, "Action is required"),
+  duration: z.string().optional(),
+  reason: z.string().min(10, "Reason must be at least 10 characters"),
+  notes: z.string().optional(),
+});
+
+type PostModerationForm = z.infer<typeof postModerationSchema>;
+type UserModerationForm = z.infer<typeof userModerationSchema>;
 
 function CommunityManager() {
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const [selectedPost, setSelectedPost] = useState<any>(null);
-  const [createPostDialogOpen, setCreatePostDialogOpen] = useState(false);
-  const [editPostDialogOpen, setEditPostDialogOpen] = useState(false);
+  const [selectedUser, setSelectedUser] = useState<any>(null);
+  const [postModerationDialogOpen, setPostModerationDialogOpen] = useState(false);
+  const [userModerationDialogOpen, setUserModerationDialogOpen] = useState(false);
 
   // Mock data - in real implementation, fetch from API
   const posts = [
     {
       id: 1,
-      content: "Just attended the most beautiful traditional wedding ceremony in Lagos! The blend of Yoruba customs with modern elements was breathtaking.",
-      authorName: "Amara Okafor",
+      content: "Sharing photos from the beautiful Osun Sacred Grove festival! The traditional ceremonies were breathtaking. 🌳✨ #YorubaCulture #OsunFestival",
+      author: "Amara Okonkwo",
       authorEmail: "amara@example.com",
-      culturalTags: ["Yoruba", "Wedding", "Tradition"],
-      likes: 45,
-      comments: 12,
-      isHighlight: true,
-      createdAt: "2024-03-01T10:00:00Z",
-      isReported: false,
+      culturalTag: "Yoruba",
+      location: "Osogbo, Nigeria",
+      likes: 124,
+      comments: 18,
+      reports: 0,
+      status: "published",
+      createdAt: "2024-03-15T10:30:00Z",
+      isVerified: true,
     },
     {
       id: 2,
-      content: "Learning Swahili has opened up so many connections with East African culture. The language learning platform here is amazing!",
-      authorName: "David Kimani",
-      authorEmail: "david@example.com",
-      culturalTags: ["Swahili", "Language", "Education"],
-      likes: 32,
-      comments: 8,
-      isHighlight: false,
-      createdAt: "2024-03-02T14:30:00Z",
-      isReported: false,
+      content: "Looking for authentic Kente cloth patterns for my research project. Any recommendations for verified artisans? #AkanHeritage #Research",
+      author: "Dr. Sarah Mitchell",
+      authorEmail: "sarah@university.edu",
+      culturalTag: "Akan",
+      location: "Accra, Ghana",
+      likes: 67,
+      comments: 23,
+      reports: 0,
+      status: "published",
+      createdAt: "2024-03-14T15:45:00Z",
+      isVerified: false,
     },
     {
       id: 3,
-      content: "Inappropriate content that needs moderation...",
-      authorName: "Spam User",
-      authorEmail: "spam@example.com",
-      culturalTags: [],
+      content: "This post contains inappropriate content that violates community guidelines regarding respectful cultural representation.",
+      author: "Anonymous User",
+      authorEmail: "user123@email.com",
+      culturalTag: "General",
+      location: "Unknown",
       likes: 2,
-      comments: 1,
-      isHighlight: false,
-      createdAt: "2024-03-03T09:15:00Z",
-      isReported: true,
+      comments: 5,
+      reports: 12,
+      status: "flagged",
+      createdAt: "2024-03-13T09:15:00Z",
+      isVerified: false,
+    },
+    {
+      id: 4,
+      content: "Excited to share my grandmother's traditional Injera recipe! This Ethiopian bread has been passed down through generations. Who wants to try making it?",
+      author: "Meron Tadesse",
+      authorEmail: "meron@example.com",
+      culturalTag: "Ethiopian",
+      location: "Addis Ababa, Ethiopia",
+      likes: 89,
+      comments: 31,
+      reports: 1,
+      status: "under_review",
+      createdAt: "2024-03-12T18:20:00Z",
+      isVerified: true,
     },
   ];
 
   const users = [
     {
       id: 1,
-      name: "Amara Okafor",
+      name: "Amara Okonkwo",
       email: "amara@example.com",
-      culturalBackground: "Yoruba",
-      joinedAt: "2024-01-15",
-      postsCount: 23,
-      followersCount: 156,
-      followingCount: 89,
-      reputation: 4.8,
-      isActive: true,
-      isModerator: false,
+      joinDate: "2024-01-15",
+      postsCount: 45,
+      followersCount: 892,
+      status: "active",
+      isVerified: true,
+      warningsCount: 0,
+      lastActive: "2024-03-15T12:00:00Z",
     },
     {
       id: 2,
-      name: "David Kimani",
-      email: "david@example.com",
-      culturalBackground: "Kikuyu",
-      joinedAt: "2024-02-03",
-      postsCount: 15,
-      followersCount: 98,
-      followingCount: 67,
-      reputation: 4.5,
-      isActive: true,
-      isModerator: true,
+      name: "Dr. Sarah Mitchell",
+      email: "sarah@university.edu",
+      joinDate: "2024-02-03",
+      postsCount: 23,
+      followersCount: 156,
+      status: "active",
+      isVerified: false,
+      warningsCount: 0,
+      lastActive: "2024-03-14T16:30:00Z",
     },
     {
       id: 3,
-      name: "Fatima Hassan",
-      email: "fatima@example.com",
-      culturalBackground: "Arab",
-      joinedAt: "2024-02-20",
+      name: "Anonymous User",
+      email: "user123@email.com",
+      joinDate: "2024-03-10",
       postsCount: 8,
-      followersCount: 45,
-      followingCount: 34,
-      reputation: 4.2,
-      isActive: true,
-      isModerator: false,
+      followersCount: 12,
+      status: "warned",
+      isVerified: false,
+      warningsCount: 2,
+      lastActive: "2024-03-13T10:00:00Z",
+    },
+    {
+      id: 4,
+      name: "Meron Tadesse",
+      email: "meron@example.com",
+      joinDate: "2023-12-20",
+      postsCount: 67,
+      followersCount: 234,
+      status: "active",
+      isVerified: true,
+      warningsCount: 0,
+      lastActive: "2024-03-12T19:00:00Z",
     },
   ];
 
   const reports = [
     {
       id: 1,
-      postId: 3,
-      reporterName: "Amara Okafor",
+      type: "post",
+      targetId: 3,
+      reportedBy: "user456@email.com",
       reason: "Inappropriate content",
-      description: "This post contains spam and irrelevant content",
+      description: "This post contains disrespectful comments about traditional practices",
       status: "pending",
-      createdAt: "2024-03-03T10:00:00Z",
+      createdAt: "2024-03-13T11:30:00Z",
+    },
+    {
+      id: 2,
+      type: "user",
+      targetId: 3,
+      reportedBy: "amara@example.com",
+      reason: "Harassment",
+      description: "User has been sending inappropriate direct messages",
+      status: "investigating",
+      createdAt: "2024-03-13T14:15:00Z",
+    },
+    {
+      id: 3,
+      type: "post",
+      targetId: 4,
+      reportedBy: "reporter@email.com",
+      reason: "Spam",
+      description: "Promotional content disguised as cultural sharing",
+      status: "resolved",
+      createdAt: "2024-03-12T20:00:00Z",
     },
   ];
 
   const stats = {
-    totalUsers: users.length,
-    activeUsers: users.filter(u => u.isActive).length,
     totalPosts: posts.length,
+    flaggedPosts: posts.filter(p => p.status === 'flagged').length,
+    totalUsers: users.length,
+    activeUsers: users.filter(u => u.status === 'active').length,
     totalReports: reports.length,
-    avgEngagement: posts.reduce((sum, p) => sum + p.likes + p.comments, 0) / posts.length,
+    pendingReports: reports.filter(r => r.status === 'pending').length,
   };
 
-  // Create post mutation
-  const createPostMutation = useMutation({
-    mutationFn: async (data: PostForm) => {
-      return apiRequest("POST", "/api/admin/community/posts", {
-        ...data,
-        culturalTags: data.culturalTags ? data.culturalTags.split(',').map(tag => tag.trim()) : [],
-      });
-    },
-    onSuccess: () => {
-      toast({
-        title: "Success",
-        description: "Post created successfully",
-      });
-      queryClient.invalidateQueries({ queryKey: ['/api/admin/community/posts'] });
-      setCreatePostDialogOpen(false);
-      postForm.reset();
-    },
-    onError: (error: any) => {
-      toast({
-        title: "Error",
-        description: error.message || "Failed to create post",
-        variant: "destructive",
-      });
-    },
-  });
-
-  // Moderate post mutation
+  // Post moderation mutation
   const moderatePostMutation = useMutation({
-    mutationFn: async ({ postId, action }: { postId: string; action: string }) => {
-      return apiRequest("POST", `/api/admin/community/posts/${postId}/moderate`, { action });
+    mutationFn: async ({ postId, data }: { postId: string; data: PostModerationForm }) => {
+      return apiRequest("POST", `/api/admin/moderate/post/${postId}`, data);
     },
     onSuccess: () => {
       toast({
         title: "Success",
-        description: "Post moderated successfully",
+        description: "Post moderation action completed",
       });
-      queryClient.invalidateQueries({ queryKey: ['/api/admin/community/posts'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/admin/posts'] });
+      setPostModerationDialogOpen(false);
     },
     onError: (error: any) => {
       toast({
@@ -213,18 +249,56 @@ function CommunityManager() {
     },
   });
 
-  // Forms
-  const postForm = useForm<PostForm>({
-    resolver: zodResolver(postSchema),
-    defaultValues: {
-      content: "",
-      isHighlight: false,
-      culturalTags: "",
+  // User moderation mutation
+  const moderateUserMutation = useMutation({
+    mutationFn: async ({ userId, data }: { userId: string; data: UserModerationForm }) => {
+      return apiRequest("POST", `/api/admin/moderate/user/${userId}`, data);
+    },
+    onSuccess: () => {
+      toast({
+        title: "Success",
+        description: "User moderation action completed",
+      });
+      queryClient.invalidateQueries({ queryKey: ['/api/admin/users'] });
+      setUserModerationDialogOpen(false);
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Error",
+        description: error.message || "Failed to moderate user",
+        variant: "destructive",
+      });
     },
   });
 
-  const handleModeratePost = (postId: string, action: string) => {
-    moderatePostMutation.mutate({ postId, action });
+  // Forms
+  const postModerationForm = useForm<PostModerationForm>({
+    resolver: zodResolver(postModerationSchema),
+    defaultValues: {
+      action: "",
+      reason: "",
+      notes: "",
+    },
+  });
+
+  const userModerationForm = useForm<UserModerationForm>({
+    resolver: zodResolver(userModerationSchema),
+    defaultValues: {
+      action: "",
+      duration: "",
+      reason: "",
+      notes: "",
+    },
+  });
+
+  const handleModeratePost = (post: any) => {
+    setSelectedPost(post);
+    setPostModerationDialogOpen(true);
+  };
+
+  const handleModerateUser = (user: any) => {
+    setSelectedUser(user);
+    setUserModerationDialogOpen(true);
   };
 
   return (
@@ -234,101 +308,13 @@ function CommunityManager() {
         <div>
           <h1 className="text-3xl font-bold tracking-tight">Community Manager</h1>
           <p className="text-muted-foreground">
-            Manage community content, users, and moderation
+            Moderate community content and manage user interactions
           </p>
         </div>
-        <Dialog open={createPostDialogOpen} onOpenChange={setCreatePostDialogOpen}>
-          <DialogTrigger asChild>
-            <Button>
-              <Plus className="mr-2 h-4 w-4" />
-              Create Post
-            </Button>
-          </DialogTrigger>
-          <DialogContent>
-            <DialogHeader>
-              <DialogTitle>Create Community Post</DialogTitle>
-              <DialogDescription>
-                Create a featured post for the community
-              </DialogDescription>
-            </DialogHeader>
-            <Form {...postForm}>
-              <form onSubmit={postForm.handleSubmit((data) => createPostMutation.mutate(data))} className="space-y-4">
-                <FormField
-                  control={postForm.control}
-                  name="content"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Post Content</FormLabel>
-                      <FormControl>
-                        <Textarea {...field} rows={4} placeholder="Share something with the community..." />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-                <FormField
-                  control={postForm.control}
-                  name="culturalTags"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Cultural Tags (Optional)</FormLabel>
-                      <FormControl>
-                        <Input {...field} placeholder="Yoruba, Traditional, Festival (comma-separated)" />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-                <FormField
-                  control={postForm.control}
-                  name="isHighlight"
-                  render={({ field }) => (
-                    <FormItem className="flex flex-row items-center space-x-3 space-y-0">
-                      <FormControl>
-                        <input
-                          type="checkbox"
-                          checked={field.value}
-                          onChange={field.onChange}
-                          className="rounded border border-input"
-                        />
-                      </FormControl>
-                      <div className="space-y-1 leading-none">
-                        <FormLabel>Highlight this post</FormLabel>
-                        <p className="text-xs text-muted-foreground">
-                          Featured posts appear prominently in the community feed
-                        </p>
-                      </div>
-                    </FormItem>
-                  )}
-                />
-                <div className="flex justify-end space-x-2">
-                  <Button type="button" variant="outline" onClick={() => setCreatePostDialogOpen(false)}>
-                    Cancel
-                  </Button>
-                  <Button type="submit" disabled={createPostMutation.isPending}>
-                    {createPostMutation.isPending ? "Creating..." : "Create Post"}
-                  </Button>
-                </div>
-              </form>
-            </Form>
-          </DialogContent>
-        </Dialog>
       </div>
 
       {/* Stats Cards */}
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Total Users</CardTitle>
-            <Users className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">{stats.totalUsers}</div>
-            <p className="text-xs text-muted-foreground">
-              {stats.activeUsers} active
-            </p>
-          </CardContent>
-        </Card>
+      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-6">
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Total Posts</CardTitle>
@@ -343,25 +329,61 @@ function CommunityManager() {
         </Card>
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Pending Reports</CardTitle>
+            <CardTitle className="text-sm font-medium">Flagged Posts</CardTitle>
             <Flag className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{stats.totalReports}</div>
+            <div className="text-2xl font-bold text-red-600">{stats.flaggedPosts}</div>
             <p className="text-xs text-muted-foreground">
-              Needs moderation
+              Needs attention
             </p>
           </CardContent>
         </Card>
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Avg. Engagement</CardTitle>
-            <TrendingUp className="h-4 w-4 text-muted-foreground" />
+            <CardTitle className="text-sm font-medium">Total Users</CardTitle>
+            <Users className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{Math.round(stats.avgEngagement)}</div>
+            <div className="text-2xl font-bold">{stats.totalUsers}</div>
             <p className="text-xs text-muted-foreground">
-              Likes + Comments
+              Community members
+            </p>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Active Users</CardTitle>
+            <UserCheck className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">{stats.activeUsers}</div>
+            <p className="text-xs text-muted-foreground">
+              Good standing
+            </p>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Total Reports</CardTitle>
+            <AlertTriangle className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">{stats.totalReports}</div>
+            <p className="text-xs text-muted-foreground">
+              All time
+            </p>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Pending Reports</CardTitle>
+            <Shield className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold text-orange-600">{stats.pendingReports}</div>
+            <p className="text-xs text-muted-foreground">
+              Requires review
             </p>
           </CardContent>
         </Card>
@@ -378,19 +400,20 @@ function CommunityManager() {
         <TabsContent value="posts" className="space-y-4">
           <Card>
             <CardHeader>
-              <CardTitle>Post Management</CardTitle>
+              <CardTitle>Post Moderation</CardTitle>
               <CardDescription>
-                Manage community posts and content moderation
+                Review and moderate community posts for content guidelines
               </CardDescription>
             </CardHeader>
             <CardContent>
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>Post</TableHead>
+                    <TableHead>Content</TableHead>
                     <TableHead>Author</TableHead>
-                    <TableHead>Tags</TableHead>
+                    <TableHead>Cultural Tag</TableHead>
                     <TableHead>Engagement</TableHead>
+                    <TableHead>Reports</TableHead>
                     <TableHead>Status</TableHead>
                     <TableHead>Actions</TableHead>
                   </TableRow>
@@ -398,9 +421,9 @@ function CommunityManager() {
                 <TableBody>
                   {posts.map((post) => (
                     <TableRow key={post.id}>
-                      <TableCell>
-                        <div className="max-w-xs">
-                          <div className="text-sm">{post.content.slice(0, 100)}...</div>
+                      <TableCell className="max-w-md">
+                        <div>
+                          <p className="text-sm line-clamp-2">{post.content}</p>
                           <div className="text-xs text-muted-foreground mt-1">
                             {new Date(post.createdAt).toLocaleDateString()}
                           </div>
@@ -408,18 +431,17 @@ function CommunityManager() {
                       </TableCell>
                       <TableCell>
                         <div>
-                          <div className="font-medium">{post.authorName}</div>
-                          <div className="text-sm text-muted-foreground">{post.authorEmail}</div>
+                          <div className="font-medium flex items-center">
+                            {post.author}
+                            {post.isVerified && (
+                              <UserCheck className="ml-1 h-3 w-3 text-blue-500" />
+                            )}
+                          </div>
+                          <div className="text-sm text-muted-foreground">{post.location}</div>
                         </div>
                       </TableCell>
                       <TableCell>
-                        <div className="space-y-1">
-                          {post.culturalTags.map((tag) => (
-                            <Badge key={tag} variant="outline" className="mr-1">
-                              {tag}
-                            </Badge>
-                          ))}
-                        </div>
+                        <Badge variant="outline">{post.culturalTag}</Badge>
                       </TableCell>
                       <TableCell>
                         <div className="text-sm">
@@ -434,48 +456,27 @@ function CommunityManager() {
                         </div>
                       </TableCell>
                       <TableCell>
-                        <div className="space-y-1">
-                          {post.isHighlight && (
-                            <Badge variant="default">
-                              <Star className="mr-1 h-3 w-3" />
-                              Highlight
-                            </Badge>
-                          )}
-                          {post.isReported && (
-                            <Badge variant="destructive">
-                              <Flag className="mr-1 h-3 w-3" />
-                              Reported
-                            </Badge>
-                          )}
-                        </div>
+                        <Badge variant={post.reports > 0 ? "destructive" : "secondary"}>
+                          {post.reports}
+                        </Badge>
+                      </TableCell>
+                      <TableCell>
+                        <Badge variant={
+                          post.status === 'published' ? 'default' :
+                          post.status === 'flagged' ? 'destructive' :
+                          post.status === 'under_review' ? 'secondary' : 'outline'
+                        }>
+                          {post.status.replace('_', ' ')}
+                        </Badge>
                       </TableCell>
                       <TableCell>
                         <div className="flex items-center space-x-2">
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            onClick={() => handleModeratePost(post.id.toString(), 'approve')}
-                          >
+                          <Button variant="outline" size="sm" onClick={() => handleModeratePost(post)}>
+                            <Shield className="h-4 w-4" />
+                          </Button>
+                          <Button variant="outline" size="sm">
                             <Eye className="h-4 w-4" />
                           </Button>
-                          {post.isReported && (
-                            <>
-                              <Button
-                                variant="outline"
-                                size="sm"
-                                onClick={() => handleModeratePost(post.id.toString(), 'approve')}
-                              >
-                                Approve
-                              </Button>
-                              <Button
-                                variant="outline"
-                                size="sm"
-                                onClick={() => handleModeratePost(post.id.toString(), 'remove')}
-                              >
-                                <Trash2 className="h-4 w-4" />
-                              </Button>
-                            </>
-                          )}
                         </div>
                       </TableCell>
                     </TableRow>
@@ -491,7 +492,7 @@ function CommunityManager() {
             <CardHeader>
               <CardTitle>User Management</CardTitle>
               <CardDescription>
-                Manage community members and moderators
+                Manage community members and their account status
               </CardDescription>
             </CardHeader>
             <CardContent>
@@ -499,11 +500,11 @@ function CommunityManager() {
                 <TableHeader>
                   <TableRow>
                     <TableHead>User</TableHead>
-                    <TableHead>Cultural Background</TableHead>
+                    <TableHead>Join Date</TableHead>
                     <TableHead>Activity</TableHead>
-                    <TableHead>Reputation</TableHead>
-                    <TableHead>Role</TableHead>
+                    <TableHead>Warnings</TableHead>
                     <TableHead>Status</TableHead>
+                    <TableHead>Last Active</TableHead>
                     <TableHead>Actions</TableHead>
                   </TableRow>
                 </TableHeader>
@@ -512,16 +513,16 @@ function CommunityManager() {
                     <TableRow key={user.id}>
                       <TableCell>
                         <div>
-                          <div className="font-medium">{user.name}</div>
-                          <div className="text-sm text-muted-foreground">{user.email}</div>
-                          <div className="text-xs text-muted-foreground">
-                            Joined {new Date(user.joinedAt).toLocaleDateString()}
+                          <div className="font-medium flex items-center">
+                            {user.name}
+                            {user.isVerified && (
+                              <UserCheck className="ml-1 h-3 w-3 text-blue-500" />
+                            )}
                           </div>
+                          <div className="text-sm text-muted-foreground">{user.email}</div>
                         </div>
                       </TableCell>
-                      <TableCell>
-                        <Badge variant="outline">{user.culturalBackground}</Badge>
-                      </TableCell>
+                      <TableCell>{new Date(user.joinDate).toLocaleDateString()}</TableCell>
                       <TableCell>
                         <div className="text-sm">
                           <div>{user.postsCount} posts</div>
@@ -529,28 +530,27 @@ function CommunityManager() {
                         </div>
                       </TableCell>
                       <TableCell>
-                        <div className="flex items-center">
-                          <Star className="mr-1 h-3 w-3 text-yellow-500" />
-                          {user.reputation}
-                        </div>
-                      </TableCell>
-                      <TableCell>
-                        <Badge variant={user.isModerator ? 'default' : 'secondary'}>
-                          {user.isModerator ? 'Moderator' : 'Member'}
+                        <Badge variant={user.warningsCount > 0 ? "destructive" : "secondary"}>
+                          {user.warningsCount}
                         </Badge>
                       </TableCell>
                       <TableCell>
-                        <Badge variant={user.isActive ? 'default' : 'destructive'}>
-                          {user.isActive ? 'Active' : 'Inactive'}
+                        <Badge variant={
+                          user.status === 'active' ? 'default' :
+                          user.status === 'warned' ? 'secondary' :
+                          user.status === 'suspended' ? 'destructive' : 'outline'
+                        }>
+                          {user.status}
                         </Badge>
                       </TableCell>
+                      <TableCell>{new Date(user.lastActive).toLocaleDateString()}</TableCell>
                       <TableCell>
                         <div className="flex items-center space-x-2">
-                          <Button variant="outline" size="sm">
-                            <Edit className="h-4 w-4" />
+                          <Button variant="outline" size="sm" onClick={() => handleModerateUser(user)}>
+                            <Shield className="h-4 w-4" />
                           </Button>
                           <Button variant="outline" size="sm">
-                            <Shield className="h-4 w-4" />
+                            <Eye className="h-4 w-4" />
                           </Button>
                         </div>
                       </TableCell>
@@ -565,18 +565,19 @@ function CommunityManager() {
         <TabsContent value="reports" className="space-y-4">
           <Card>
             <CardHeader>
-              <CardTitle>Moderation Reports</CardTitle>
+              <CardTitle>Community Reports</CardTitle>
               <CardDescription>
-                Review and handle community reports
+                Review and resolve community reports and violations
               </CardDescription>
             </CardHeader>
             <CardContent>
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>Report</TableHead>
-                    <TableHead>Reporter</TableHead>
+                    <TableHead>Type</TableHead>
+                    <TableHead>Reported By</TableHead>
                     <TableHead>Reason</TableHead>
+                    <TableHead>Description</TableHead>
                     <TableHead>Status</TableHead>
                     <TableHead>Date</TableHead>
                     <TableHead>Actions</TableHead>
@@ -586,35 +587,29 @@ function CommunityManager() {
                   {reports.map((report) => (
                     <TableRow key={report.id}>
                       <TableCell>
-                        <div>
-                          <div className="font-medium">Post #{report.postId}</div>
-                          <div className="text-sm text-muted-foreground">
-                            {report.description}
-                          </div>
-                        </div>
+                        <Badge variant="outline">{report.type}</Badge>
                       </TableCell>
-                      <TableCell>{report.reporterName}</TableCell>
-                      <TableCell>
-                        <Badge variant="outline">{report.reason}</Badge>
+                      <TableCell>{report.reportedBy}</TableCell>
+                      <TableCell>{report.reason}</TableCell>
+                      <TableCell className="max-w-md">
+                        <p className="text-sm line-clamp-2">{report.description}</p>
                       </TableCell>
                       <TableCell>
                         <Badge variant={
-                          report.status === 'pending' ? 'secondary' :
-                          report.status === 'resolved' ? 'default' : 'destructive'
+                          report.status === 'resolved' ? 'default' :
+                          report.status === 'investigating' ? 'secondary' : 'destructive'
                         }>
                           {report.status}
                         </Badge>
                       </TableCell>
-                      <TableCell>
-                        {new Date(report.createdAt).toLocaleDateString()}
-                      </TableCell>
+                      <TableCell>{new Date(report.createdAt).toLocaleDateString()}</TableCell>
                       <TableCell>
                         <div className="flex items-center space-x-2">
                           <Button variant="outline" size="sm">
-                            Review
+                            <Eye className="h-4 w-4" />
                           </Button>
                           <Button variant="outline" size="sm">
-                            Resolve
+                            <Edit className="h-4 w-4" />
                           </Button>
                         </div>
                       </TableCell>
@@ -627,61 +622,219 @@ function CommunityManager() {
         </TabsContent>
 
         <TabsContent value="analytics" className="space-y-4">
-          <div className="grid gap-4 md:grid-cols-2">
-            <Card>
-              <CardHeader>
-                <CardTitle>Top Contributors</CardTitle>
-                <CardDescription>Most active community members</CardDescription>
-              </CardHeader>
-              <CardContent>
-                <div className="space-y-3">
-                  {users
-                    .sort((a, b) => b.postsCount - a.postsCount)
-                    .map((user) => (
-                      <div key={user.id} className="flex justify-between items-center">
-                        <div>
-                          <span className="font-medium">{user.name}</span>
-                          <div className="text-sm text-muted-foreground">{user.culturalBackground}</div>
-                        </div>
-                        <div className="text-right">
-                          <Badge variant="secondary">{user.postsCount} posts</Badge>
-                          <div className="text-sm text-muted-foreground">
-                            {user.followersCount} followers
-                          </div>
-                        </div>
-                      </div>
-                    ))}
-                </div>
-              </CardContent>
-            </Card>
-            <Card>
-              <CardHeader>
-                <CardTitle>Cultural Engagement</CardTitle>
-                <CardDescription>Popular cultural topics</CardDescription>
-              </CardHeader>
-              <CardContent>
-                <div className="space-y-3">
-                  {Object.entries(
-                    posts.reduce((acc: any, post) => {
-                      post.culturalTags.forEach(tag => {
-                        acc[tag] = (acc[tag] || 0) + 1;
-                      });
-                      return acc;
-                    }, {})
-                  )
-                    .sort(([,a], [,b]) => (b as number) - (a as number))
-                    .map(([tag, count]) => (
-                      <div key={tag} className="flex justify-between items-center">
-                        <span className="font-medium">{tag}</span>
-                        <Badge variant="outline">{count} posts</Badge>
-                      </div>
-                    ))}
-                </div>
-              </CardContent>
-            </Card>
-          </div>
+          <Card>
+            <CardHeader>
+              <CardTitle>Community Analytics</CardTitle>
+              <CardDescription>
+                Community engagement and moderation insights
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <div className="text-center py-8 text-muted-foreground">
+                Analytics dashboard coming soon...
+              </div>
+            </CardContent>
+          </Card>
         </TabsContent>
       </Tabs>
+
+      {/* Post Moderation Dialog */}
+      <Dialog open={postModerationDialogOpen} onOpenChange={setPostModerationDialogOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Moderate Post</DialogTitle>
+            <DialogDescription>
+              Take moderation action on this community post
+            </DialogDescription>
+          </DialogHeader>
+          {selectedPost && (
+            <div className="space-y-4">
+              <div className="p-3 bg-muted rounded-lg">
+                <p className="text-sm">{selectedPost.content}</p>
+                <div className="text-xs text-muted-foreground mt-2">
+                  By {selectedPost.author} • {selectedPost.reports} reports
+                </div>
+              </div>
+              <Form {...postModerationForm}>
+                <form onSubmit={postModerationForm.handleSubmit((data) => 
+                  moderatePostMutation.mutate({ postId: selectedPost.id.toString(), data })
+                )} className="space-y-4">
+                  <FormField
+                    control={postModerationForm.control}
+                    name="action"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Action</FormLabel>
+                        <Select onValueChange={field.onChange} defaultValue={field.value}>
+                          <FormControl>
+                            <SelectTrigger>
+                              <SelectValue placeholder="Select action" />
+                            </SelectTrigger>
+                          </FormControl>
+                          <SelectContent>
+                            <SelectItem value="approve">Approve</SelectItem>
+                            <SelectItem value="hide">Hide</SelectItem>
+                            <SelectItem value="remove">Remove</SelectItem>
+                            <SelectItem value="warn_author">Warn Author</SelectItem>
+                            <SelectItem value="flag_review">Flag for Review</SelectItem>
+                          </SelectContent>
+                        </Select>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={postModerationForm.control}
+                    name="reason"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Reason</FormLabel>
+                        <FormControl>
+                          <Textarea {...field} placeholder="Explain the reason for this action..." />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={postModerationForm.control}
+                    name="notes"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Internal Notes (Optional)</FormLabel>
+                        <FormControl>
+                          <Textarea {...field} placeholder="Add internal notes..." />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <div className="flex justify-end space-x-2">
+                    <Button type="button" variant="outline" onClick={() => setPostModerationDialogOpen(false)}>
+                      Cancel
+                    </Button>
+                    <Button type="submit" disabled={moderatePostMutation.isPending}>
+                      {moderatePostMutation.isPending ? "Processing..." : "Apply Action"}
+                    </Button>
+                  </div>
+                </form>
+              </Form>
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
+
+      {/* User Moderation Dialog */}
+      <Dialog open={userModerationDialogOpen} onOpenChange={setUserModerationDialogOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Moderate User</DialogTitle>
+            <DialogDescription>
+              Take moderation action on this community member
+            </DialogDescription>
+          </DialogHeader>
+          {selectedUser && (
+            <div className="space-y-4">
+              <div className="p-3 bg-muted rounded-lg">
+                <div className="font-medium">{selectedUser.name}</div>
+                <div className="text-sm text-muted-foreground">{selectedUser.email}</div>
+                <div className="text-xs text-muted-foreground mt-1">
+                  {selectedUser.postsCount} posts • {selectedUser.warningsCount} warnings
+                </div>
+              </div>
+              <Form {...userModerationForm}>
+                <form onSubmit={userModerationForm.handleSubmit((data) => 
+                  moderateUserMutation.mutate({ userId: selectedUser.id.toString(), data })
+                )} className="space-y-4">
+                  <FormField
+                    control={userModerationForm.control}
+                    name="action"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Action</FormLabel>
+                        <Select onValueChange={field.onChange} defaultValue={field.value}>
+                          <FormControl>
+                            <SelectTrigger>
+                              <SelectValue placeholder="Select action" />
+                            </SelectTrigger>
+                          </FormControl>
+                          <SelectContent>
+                            <SelectItem value="warn">Send Warning</SelectItem>
+                            <SelectItem value="suspend">Suspend Account</SelectItem>
+                            <SelectItem value="restrict">Restrict Posting</SelectItem>
+                            <SelectItem value="verify">Verify Account</SelectItem>
+                            <SelectItem value="clear_warnings">Clear Warnings</SelectItem>
+                          </SelectContent>
+                        </Select>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={userModerationForm.control}
+                    name="duration"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Duration (if applicable)</FormLabel>
+                        <Select onValueChange={field.onChange} defaultValue={field.value}>
+                          <FormControl>
+                            <SelectTrigger>
+                              <SelectValue placeholder="Select duration" />
+                            </SelectTrigger>
+                          </FormControl>
+                          <SelectContent>
+                            <SelectItem value="1day">1 Day</SelectItem>
+                            <SelectItem value="3days">3 Days</SelectItem>
+                            <SelectItem value="1week">1 Week</SelectItem>
+                            <SelectItem value="2weeks">2 Weeks</SelectItem>
+                            <SelectItem value="1month">1 Month</SelectItem>
+                            <SelectItem value="permanent">Permanent</SelectItem>
+                          </SelectContent>
+                        </Select>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={userModerationForm.control}
+                    name="reason"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Reason</FormLabel>
+                        <FormControl>
+                          <Textarea {...field} placeholder="Explain the reason for this action..." />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={userModerationForm.control}
+                    name="notes"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Internal Notes (Optional)</FormLabel>
+                        <FormControl>
+                          <Textarea {...field} placeholder="Add internal notes..." />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <div className="flex justify-end space-x-2">
+                    <Button type="button" variant="outline" onClick={() => setUserModerationDialogOpen(false)}>
+                      Cancel
+                    </Button>
+                    <Button type="submit" disabled={moderateUserMutation.isPending}>
+                      {moderateUserMutation.isPending ? "Processing..." : "Apply Action"}
+                    </Button>
+                  </div>
+                </form>
+              </Form>
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
