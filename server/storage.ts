@@ -133,6 +133,13 @@ export interface IStorage {
   // Admin logging
   logAdminAction(log: { adminId: string; action: string; targetType?: string; targetId?: string; details?: any; ipAddress?: string }): Promise<AdminLog>;
   getAdminLogs(adminId?: string, limit?: number): Promise<AdminLog[]>;
+  
+  // Cultural regions operations
+  createCulturalRegion(region: InsertCulturalRegion): Promise<CulturalRegion>;
+  getCulturalRegions(): Promise<CulturalRegion[]>;
+  getCulturalRegion(id: string): Promise<CulturalRegion | undefined>;
+  updateCulturalRegion(id: string, updates: Partial<InsertCulturalRegion>): Promise<CulturalRegion>;
+  deleteCulturalRegion(id: string): Promise<void>;
 }
 
 export class DatabaseStorage implements IStorage {

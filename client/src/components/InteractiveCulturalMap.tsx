@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { motion, AnimatePresence } from "framer-motion";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -120,6 +121,14 @@ const InteractiveCulturalMap = () => {
   const [selectedRegion, setSelectedRegion] = useState<CulturalRegion | null>(null);
   const [hoveredRegion, setHoveredRegion] = useState<string | null>(null);
 
+  // Fetch cultural regions from database
+  const { data: regions, isLoading } = useQuery({
+    queryKey: ["/api/cultural-regions"],
+  });
+
+  // Use database regions if available, otherwise fallback to static data
+  const displayRegions = regions && regions.length > 0 ? regions : culturalRegions;
+
   return (
     <div className="relative w-full">
       {/* Map Container */}
@@ -147,7 +156,7 @@ const InteractiveCulturalMap = () => {
         </svg>
 
         {/* Interactive Region Points */}
-        {culturalRegions.map((region) => (
+        {displayRegions.map((region: CulturalRegion) => (
           <motion.div
             key={region.id}
             className="absolute cursor-pointer group"
@@ -188,7 +197,7 @@ const InteractiveCulturalMap = () => {
         <div className="absolute bottom-4 left-4 bg-white/90 dark:bg-gray-900/90 backdrop-blur-sm rounded-lg p-4 z-20">
           <h4 className="font-semibold mb-3 text-sm">Cultural Regions</h4>
           <div className="space-y-2">
-            {culturalRegions.map((region) => (
+            {displayRegions.map((region: CulturalRegion) => (
               <div key={region.id} className="flex items-center gap-2 text-xs">
                 <div className={`w-3 h-3 ${region.color} rounded-full`}></div>
                 <span>{region.name}</span>
