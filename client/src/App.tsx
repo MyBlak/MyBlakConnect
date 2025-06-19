@@ -9,6 +9,7 @@ import EnhancedMarketplace from "@/pages/enhanced-marketplace";
 import VendorDashboard from "@/pages/vendor-dashboard";
 import Auth from "@/pages/auth";
 import NotFound from "@/pages/not-found";
+// Platform components are defined within their own files
 import TvPlatform from "@/pages/platforms/tv";
 import ResearchPortal from "@/pages/platforms/research";
 import LanguageHub from "@/pages/platforms/language-hub";

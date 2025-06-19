@@ -40,6 +40,7 @@ import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { useToast } from "@/hooks/use-toast";
 
 const platforms = [
   { id: "marketplace", name: "Marketplace", icon: ShoppingBag, color: "bg-green-500", stats: { users: 1247, revenue: "$24,890", growth: "+12%" } },
@@ -70,6 +71,7 @@ export default function AdminPortal() {
   const [location, navigate] = useLocation();
   const [activeSection, setActiveSection] = useState("dashboard");
   const [searchTerm, setSearchTerm] = useState("");
+  const { toast } = useToast();
 
   const sidebarItems = [
     { id: "dashboard", label: "Dashboard", icon: Home },
@@ -352,13 +354,25 @@ export default function AdminPortal() {
                     <td className="p-4 text-sm text-gray-600">{user.lastActive}</td>
                     <td className="p-4">
                       <div className="flex gap-2">
-                        <Button size="sm" variant="outline">
+                        <Button 
+                          size="sm" 
+                          variant="outline"
+                          onClick={() => toast({ title: "View User", description: "Opening user profile" })}
+                        >
                           <Eye className="h-4 w-4" />
                         </Button>
-                        <Button size="sm" variant="outline">
+                        <Button 
+                          size="sm" 
+                          variant="outline"
+                          onClick={() => toast({ title: "Edit User", description: "Opening edit form" })}
+                        >
                           <Edit className="h-4 w-4" />
                         </Button>
-                        <Button size="sm" variant="outline">
+                        <Button 
+                          size="sm" 
+                          variant="outline"
+                          onClick={() => toast({ title: "Delete User", description: "User access revoked", variant: "destructive" })}
+                        >
                           <Trash2 className="h-4 w-4" />
                         </Button>
                       </div>
