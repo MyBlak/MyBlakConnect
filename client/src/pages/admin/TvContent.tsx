@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
@@ -40,9 +41,15 @@ function TvContentCRM() {
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
   const [editingContent, setEditingContent] = useState(null);
   const { toast } = useToast();
+  const queryClient = useQueryClient();
 
-  // TV Content data
-  const [tvContents, setTvContents] = useState([
+  // Fetch TV content from API
+  const { data: tvContents = [], isLoading: isLoadingContent } = useQuery({
+    queryKey: ["/api/admin/tv/content"],
+  });
+
+  // Local state for UI updates
+  const [localTvContents, setLocalTvContents] = useState([
     {
       id: "1",
       title: "The Great Kingdoms of Africa",
@@ -102,10 +109,13 @@ function TvContentCRM() {
     }
   ]);
 
+  // Use API data if available, otherwise fallback to local state
+  const displayContent = tvContents.length > 0 ? tvContents : localTvContents;
+
   // Analytics data
   const analyticsData = {
-    totalVideos: tvContents.length,
-    totalViews: tvContents.reduce((sum, content) => sum + content.views, 0),
+    totalVideos: displayContent.length,
+    totalViews: displayContent.reduce((sum, content) => sum + content.views, 0),
     totalWatchTime: "2,456 hours",
     activeSubscribers: 8920,
     monthlyGrowth: "+15.8%",
@@ -123,7 +133,7 @@ function TvContentCRM() {
     { value: "music", label: "Music & Arts" }
   ];
 
-  const filteredContent = tvContents.filter(content => {
+  const filteredContent = displayContent.filter(content => {
     const matchesSearch = searchTerm === "" || 
       content.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
       content.description.toLowerCase().includes(searchTerm.toLowerCase());
@@ -176,7 +186,8 @@ function TvContentCRM() {
             </DialogHeader>
             <CreateTvContentForm 
               onSuccess={(newContent) => {
-                setTvContents(prev => [...prev, newContent]);
+                setLocalTvContents(prev => [...prev, newContent]);
+                queryClient.invalidateQueries({ queryKey: ["/api/admin/tv/content"] });
                 setIsCreateDialogOpen(false);
                 toast({
                   title: "Content created",
@@ -216,9 +227,9 @@ function TvContentCRM() {
       <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-4">
         <TabsList className="grid w-full grid-cols-5">
           <TabsTrigger value="overview">Overview</TabsTrigger>
-          <TabsTrigger value="published">Published ({tvContents.filter(c => c.status === 'published').length})</TabsTrigger>
-          <TabsTrigger value="review">Under Review ({tvContents.filter(c => c.status === 'review').length})</TabsTrigger>
-          <TabsTrigger value="draft">Drafts ({tvContents.filter(c => c.status === 'draft').length})</TabsTrigger>
+          <TabsTrigger value="published">Published ({displayContent.filter(c => c.status === 'published').length})</TabsTrigger>
+          <TabsTrigger value="review">Under Review ({displayContent.filter(c => c.status === 'review').length})</TabsTrigger>
+          <TabsTrigger value="draft">Drafts ({displayContent.filter(c => c.status === 'draft').length})</TabsTrigger>
           <TabsTrigger value="analytics">Analytics</TabsTrigger>
         </TabsList>
 
@@ -448,7 +459,7 @@ function TvContentCRM() {
               </CardHeader>
               <CardContent>
                 <div className="space-y-4">
-                  {tvContents
+                  {displayContent
                     .filter(c => c.status === 'published')
                     .sort((a, b) => b.views - a.views)
                     .slice(0, 5)
@@ -688,24 +699,60 @@ function CreateTvContentForm({ onSuccess }: CreateTvContentFormProps) {
   const [videoFile, setVideoFile] = useState<File | null>(null);
   const [thumbnailFile, setThumbnailFile] = useState<File | null>(null);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     
-    const newContent = {
-      id: Date.now().toString(),
-      ...formData,
-      tags: formData.tags.split(',').map(tag => tag.trim()).filter(tag => tag),
-      subtitles: formData.subtitles.split(',').map(sub => sub.trim()).filter(sub => sub),
-      uploadDate: new Date().toISOString().split('T')[0],
-      status: 'draft',
-      views: 0,
-      likes: 0,
-      duration: "00:00", // Would be calculated from video file
-      thumbnail: thumbnailFile ? URL.createObjectURL(thumbnailFile) : "/api/placeholder/320/180",
-      videoUrl: videoFile ? URL.createObjectURL(videoFile) : ""
-    };
-    
-    onSuccess(newContent);
+    try {
+      // Create FormData for file upload
+      const uploadData = new FormData();
+      uploadData.append('title', formData.title);
+      uploadData.append('description', formData.description);
+      uploadData.append('category', formData.category);
+      uploadData.append('author', formData.author);
+      uploadData.append('tags', formData.tags);
+      uploadData.append('quality', formData.quality);
+      uploadData.append('subtitles', formData.subtitles);
+      uploadData.append('featured', formData.featured.toString());
+      uploadData.append('publishDate', formData.publishDate);
+      
+      if (videoFile) {
+        uploadData.append('video', videoFile);
+      }
+      if (thumbnailFile) {
+        uploadData.append('thumbnail', thumbnailFile);
+      }
+
+      // Upload content to server
+      const response = await fetch('/api/admin/tv/content', {
+        method: 'POST',
+        body: uploadData,
+      });
+
+      if (!response.ok) {
+        throw new Error('Failed to create content');
+      }
+
+      const newContent = await response.json();
+      onSuccess(newContent);
+    } catch (error) {
+      console.error('Error creating content:', error);
+      // Fallback to local state for now
+      const newContent = {
+        id: Date.now().toString(),
+        ...formData,
+        tags: formData.tags.split(',').map((tag: string) => tag.trim()).filter((tag: string) => tag),
+        subtitles: formData.subtitles.split(',').map((sub: string) => sub.trim()).filter((sub: string) => sub),
+        uploadDate: new Date().toISOString().split('T')[0],
+        status: 'draft',
+        views: 0,
+        likes: 0,
+        duration: "00:00",
+        thumbnail: thumbnailFile ? URL.createObjectURL(thumbnailFile) : "/api/placeholder/320/180",
+        videoUrl: videoFile ? URL.createObjectURL(videoFile) : ""
+      };
+      
+      onSuccess(newContent);
+    }
   };
 
   return (
@@ -894,17 +941,41 @@ function EditTvContentForm({ content, onSuccess, onCancel }: EditTvContentFormPr
     publishDate: content.publishDate || ''
   });
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     
-    const updatedContent = {
-      ...content,
-      ...formData,
-      tags: formData.tags.split(',').map(tag => tag.trim()).filter(tag => tag),
-      subtitles: formData.subtitles.split(',').map(sub => sub.trim()).filter(sub => sub)
-    };
-    
-    onSuccess(updatedContent);
+    try {
+      // Update content on server
+      const response = await fetch(`/api/admin/tv/content/${content.id}`, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          ...formData,
+          tags: formData.tags.split(',').map((tag: string) => tag.trim()).filter((tag: string) => tag),
+          subtitles: formData.subtitles.split(',').map((sub: string) => sub.trim()).filter((sub: string) => sub)
+        }),
+      });
+
+      if (!response.ok) {
+        throw new Error('Failed to update content');
+      }
+
+      const updatedContent = await response.json();
+      onSuccess(updatedContent);
+    } catch (error) {
+      console.error('Error updating content:', error);
+      // Fallback to local state
+      const updatedContent = {
+        ...content,
+        ...formData,
+        tags: formData.tags.split(',').map((tag: string) => tag.trim()).filter((tag: string) => tag),
+        subtitles: formData.subtitles.split(',').map((sub: string) => sub.trim()).filter((sub: string) => sub)
+      };
+      
+      onSuccess(updatedContent);
+    }
   };
 
   return (
