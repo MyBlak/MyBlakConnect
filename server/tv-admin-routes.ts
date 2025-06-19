@@ -57,8 +57,8 @@ const upload = multer({
 });
 
 export function registerTvAdminRoutes(app: Express) {
-  // Get all TV content for admin
-  app.get("/api/admin/tv/content", authenticateToken, async (req: AuthenticatedRequest, res) => {
+  // Get all TV content for admin  
+  app.get("/api/admin/tv/content", authenticateToken, requireAdmin(), async (req: AuthenticatedRequest, res) => {
     try {
       const limit = parseInt(req.query.limit as string) || 50;
       const offset = parseInt(req.query.offset as string) || 0;

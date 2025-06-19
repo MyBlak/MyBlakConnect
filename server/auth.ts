@@ -125,19 +125,49 @@ export const requireTier = (minimumTier: string) => {
 // Admin authorization middleware
 export const requireAdmin = (adminTypes?: string[]) => {
   return async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
-    if (!req.user || req.user.role !== 'admin') {
-      return res.status(403).json({ message: 'Admin access required' });
-    }
-
-    if (adminTypes) {
-      try {
-        const adminRole = await storage.getAdminRole(req.user.id);
-        if (!adminRole || !adminTypes.includes(adminRole.adminType)) {
-          return res.status(403).json({ message: 'Insufficient admin permissions' });
-        }
-      } catch (error) {
-        return res.status(500).json({ message: 'Authorization error' });
+    try {
+      if (!req.user) {
+        console.log("No user in request for admin check");
+        return res.status(401).json({ message: "Authentication required" });
       }
+
+      console.log("Admin check for user:", req.user.email, "Role:", req.user.role);
+
+      // Check if user has admin role - include both 'admin' and 'super_admin'
+      const adminRoles = ['admin', 'super_admin'];
+      if (!adminRoles.includes(req.user.role)) {
+        console.log("User does not have admin role. User role:", req.user.role);
+        return res.status(403).json({ message: "Admin access required" });
+      }
+
+      // Super admin has access to everything
+      if (req.user.role === 'super_admin') {
+        console.log("Super admin access granted for user:", req.user.email);
+        return next();
+      }
+
+      // For regular admins, check specific admin types if required
+      if (adminTypes && adminTypes.length > 0) {
+        try {
+          const adminRole = await storage.getAdminRole(req.user.id);
+          if (!adminRole || !adminTypes.includes(adminRole.adminType)) {
+            console.log("User does not have required admin type. Required:", adminTypes, "User admin type:", adminRole?.adminType);
+            return res.status(403).json({ message: 'Insufficient admin permissions' });
+          }
+        } catch (error) {
+          console.error("Error checking admin role:", error);
+          return res.status(500).json({ message: 'Authorization error' });
+        }
+      }
+
+      console.log("Admin access granted for user:", req.user.email);
+      next();
+    } catch (error) {
+      console.error("Admin authorization error:", error);
+      return res.status(500).json({ message: "Authorization error" });
+    }
+  };
+};
     }
 
     next();
