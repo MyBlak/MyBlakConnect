@@ -202,13 +202,14 @@ export function registerTvAdminRoutes(app: Express) {
       console.log(`Attempting to delete TV content with ID: ${id}`);
       
       // Get content details before deletion for logging
-      const content = await storage.getTvContentById(id);
+      const [content] = await db.select().from(tvContent).where(eq(tvContent.id, id));
       if (!content) {
         console.log(`Content not found for ID: ${id}`);
         return res.status(404).json({ message: "Content not found" });
       }
       
-      await storage.deleteTvContent(id);
+      // Delete the content
+      await db.delete(tvContent).where(eq(tvContent.id, id));
       
       // Log admin action
       await storage.logAdminAction({
