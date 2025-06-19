@@ -1,5 +1,6 @@
 import express, { type Request, Response, NextFunction } from "express";
 import { registerRoutes } from "./routes";
+import { registerTvAdminRoutes } from "./tv-admin-routes";
 import { setupVite, serveStatic, log } from "./vite";
 import { initializeSuperAdmin } from "./super-admin-setup";
 
