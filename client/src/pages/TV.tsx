@@ -34,7 +34,7 @@ export default function TV() {
   const { toast } = useToast();
 
   const { data: content, isLoading } = useQuery({
-    queryKey: ["/api/tv/content"],
+    queryKey: ["/api/admin/tv/content"],
   });
 
   const handleVideoClick = (video: any) => {
