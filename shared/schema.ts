@@ -13,6 +13,7 @@ import {
 } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
+import { nanoid } from "nanoid";
 
 // Session storage table for auth
 export const sessions = pgTable(
@@ -452,6 +453,27 @@ export const insertContentSchema = createInsertSchema(content).omit({
   id: true,
   createdAt: true,
   updatedAt: true,
+});
+
+export const insertCulturalRegionSchema = createInsertSchema(culturalRegions).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true
+});
+
+export const insertPostSchema = createInsertSchema(posts).omit({
+  id: true,
+  likesCount: true,
+  commentsCount: true,
+  createdAt: true,
+  updatedAt: true
+});
+
+export const insertPostCommentSchema = createInsertSchema(postComments).omit({
+  id: true,
+  likesCount: true,
+  createdAt: true,
+  updatedAt: true
 });
 
 export type InsertUserType = z.infer<typeof insertUserSchema>;
