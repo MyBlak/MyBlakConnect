@@ -4,7 +4,6 @@ import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -37,121 +36,178 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import {
-  Globe,
   BookOpen,
   Users,
   TrendingUp,
+  Eye,
   Plus,
   Edit,
   Trash2,
-  Eye,
-  FileText,
   Search,
+  FileText,
   Award,
+  Clock,
 } from "lucide-react";
 
 const researchSchema = z.object({
   title: z.string().min(1, "Title is required"),
-  abstract: z.string().min(50, "Abstract must be at least 50 characters"),
+  abstract: z.string().min(100, "Abstract must be at least 100 characters"),
   category: z.string().min(1, "Category is required"),
-  authors: z.string().min(1, "Authors are required"),
+  culturalRegion: z.string().min(1, "Cultural region is required"),
+  methodology: z.string().min(1, "Methodology is required"),
   keywords: z.string().min(1, "Keywords are required"),
-  content: z.string().min(100, "Content must be at least 100 characters"),
-  sourceType: z.string().min(1, "Source type is required"),
-  culturalRegion: z.string().optional(),
-  verificationStatus: z.string().min(1, "Verification status is required"),
+  content: z.string().min(500, "Content must be at least 500 characters"),
+  authors: z.string().min(1, "Authors are required"),
+  status: z.string().min(1, "Status is required"),
+  isPeerReviewed: z.boolean().default(false),
 });
 
 type ResearchForm = z.infer<typeof researchSchema>;
 
-const categories = [
-  { value: "history", label: "African History" },
-  { value: "anthropology", label: "Cultural Anthropology" },
-  { value: "linguistics", label: "African Linguistics" },
-  { value: "archaeology", label: "Archaeology" },
-  { value: "oral-traditions", label: "Oral Traditions" },
-  { value: "ethnography", label: "Ethnography" },
-  { value: "political-science", label: "Political Science" },
-  { value: "economics", label: "Economic Studies" },
-  { value: "religion", label: "Religious Studies" },
-  { value: "art-culture", label: "Art & Culture" },
+const researchCategories = [
+  "Anthropology",
+  "Archaeology",
+  "Cultural Studies",
+  "History",
+  "Linguistics",
+  "Literature",
+  "Music & Arts",
+  "Political Science",
+  "Religious Studies",
+  "Sociology",
 ];
 
-const sourceTypes = [
-  { value: "academic-paper", label: "Academic Paper" },
-  { value: "book", label: "Book" },
-  { value: "oral-history", label: "Oral History" },
-  { value: "documentary", label: "Documentary" },
-  { value: "manuscript", label: "Historical Manuscript" },
-  { value: "artifact", label: "Cultural Artifact" },
-  { value: "fieldwork", label: "Field Research" },
+const culturalRegions = [
+  "West Africa",
+  "East Africa",
+  "Central Africa",
+  "Southern Africa",
+  "North Africa",
+  "Horn of Africa",
+  "Sahel Region",
+  "Great Lakes",
+  "Congo Basin",
+  "Nile Valley",
 ];
 
-const verificationStatuses = [
-  { value: "verified", label: "Verified", color: "default" },
-  { value: "peer-reviewed", label: "Peer Reviewed", color: "secondary" },
-  { value: "pending", label: "Pending Review", color: "outline" },
-  { value: "unverified", label: "Unverified", color: "destructive" },
+const methodologies = [
+  "Ethnographic Study",
+  "Archaeological Survey",
+  "Oral History",
+  "Document Analysis",
+  "Comparative Analysis",
+  "Field Research",
+  "Archival Research",
+  "Linguistic Analysis",
+  "Digital Humanities",
+  "Mixed Methods",
 ];
 
 function ResearchCms() {
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const [selectedResearch, setSelectedResearch] = useState<any>(null);
-  const [createDialogOpen, setCreateDialogOpen] = useState(false);
-  const [editDialogOpen, setEditDialogOpen] = useState(false);
+  const [createResearchDialogOpen, setCreateResearchDialogOpen] = useState(false);
+  const [editResearchDialogOpen, setEditResearchDialogOpen] = useState(false);
 
   // Mock data - in real implementation, fetch from API
-  const researchItems = [
+  const researchPapers = [
     {
       id: 1,
-      title: "The Great Libraries of Timbuktu: Preserving African Intellectual Heritage",
-      authors: "Dr. Amina Hassan, Prof. Bakari Diallo",
-      category: "history",
-      sourceType: "academic-paper",
-      verificationStatus: "verified",
-      culturalRegion: "Mali",
+      title: "The Role of Griots in West African Cultural Preservation",
+      authors: "Dr. Aminata Sow, Prof. Mamadou Diallo",
+      category: "Cultural Studies",
+      culturalRegion: "West Africa",
+      methodology: "Ethnographic Study",
       views: 1247,
-      downloads: 89,
       citations: 23,
-      publishedAt: "2024-01-15",
-      isPublished: true,
+      status: "published",
+      isPeerReviewed: true,
+      publishedAt: "2024-02-15",
+      rating: 4.8,
     },
     {
       id: 2,
-      title: "Oral Traditions of the Maasai: Preserving Cultural Memory",
-      authors: "Dr. Sarah Kimani, Elder Joseph Sankale",
-      category: "oral-traditions",
-      sourceType: "oral-history",
-      verificationStatus: "peer-reviewed",
-      culturalRegion: "Kenya/Tanzania",
+      title: "Ancient Trade Routes of the Swahili Coast",
+      authors: "Dr. Jelani Mkwawa, Dr. Sarah Hassan",
+      category: "Archaeology",
+      culturalRegion: "East Africa",
+      methodology: "Archaeological Survey",
       views: 892,
-      downloads: 67,
       citations: 15,
-      publishedAt: "2024-02-03",
-      isPublished: true,
+      status: "review",
+      isPeerReviewed: false,
+      submittedAt: "2024-03-01",
+      rating: 4.5,
     },
     {
       id: 3,
-      title: "Ancient Trade Routes of the Ethiopian Highlands",
-      authors: "Prof. Tekle Mariam, Dr. Ruth Abeya",
-      category: "archaeology",
-      sourceType: "fieldwork",
-      verificationStatus: "pending",
-      culturalRegion: "Ethiopia",
-      views: 543,
-      downloads: 34,
+      title: "Yoruba Philosophical Concepts in Modern Literature",
+      authors: "Prof. Adebayo Ogundipe",
+      category: "Literature",
+      culturalRegion: "West Africa",
+      methodology: "Document Analysis",
+      views: 675,
       citations: 8,
-      publishedAt: "2024-02-20",
-      isPublished: false,
+      status: "draft",
+      isPeerReviewed: false,
+      createdAt: "2024-03-05",
+      rating: 4.2,
+    },
+    {
+      id: 4,
+      title: "Ethiopian Orthodox Church Architecture Evolution",
+      authors: "Dr. Tekle Mariam, Arch. Hana Wolde",
+      category: "History",
+      culturalRegion: "Horn of Africa",
+      methodology: "Archival Research",
+      views: 1156,
+      citations: 31,
+      status: "published",
+      isPeerReviewed: true,
+      publishedAt: "2024-01-20",
+      rating: 4.9,
+    },
+  ];
+
+  const researchers = [
+    {
+      id: 1,
+      name: "Dr. Aminata Sow",
+      affiliation: "University of Dakar",
+      specialization: "West African Oral Traditions",
+      publications: 15,
+      citations: 245,
+      hIndex: 8,
+      isVerified: true,
+    },
+    {
+      id: 2,
+      name: "Prof. Mamadou Diallo",
+      affiliation: "Institute of African Studies",
+      specialization: "Cultural Anthropology",
+      publications: 23,
+      citations: 456,
+      hIndex: 12,
+      isVerified: true,
+    },
+    {
+      id: 3,
+      name: "Dr. Jelani Mkwawa",
+      affiliation: "University of Dar es Salaam",
+      specialization: "Coastal Archaeology",
+      publications: 18,
+      citations: 332,
+      hIndex: 10,
+      isVerified: true,
     },
   ];
 
   const stats = {
-    totalResearch: researchItems.length,
-    totalViews: researchItems.reduce((sum, item) => sum + item.views, 0),
-    totalDownloads: researchItems.reduce((sum, item) => sum + item.downloads, 0),
-    verifiedItems: researchItems.filter(item => item.verificationStatus === 'verified').length,
+    totalPapers: researchPapers.length,
+    publishedPapers: researchPapers.filter(p => p.status === 'published').length,
+    totalViews: researchPapers.reduce((sum, p) => sum + p.views, 0),
+    totalCitations: researchPapers.reduce((sum, p) => sum + p.citations, 0),
   };
 
   // Create research mutation
@@ -159,103 +215,68 @@ function ResearchCms() {
     mutationFn: async (data: ResearchForm) => {
       return apiRequest("POST", "/api/admin/research", {
         ...data,
-        authors: data.authors.split(',').map(author => author.trim()),
-        keywords: data.keywords.split(',').map(keyword => keyword.trim()),
+        keywords: data.keywords.split(',').map(k => k.trim()),
       });
     },
     onSuccess: () => {
       toast({
         title: "Success",
-        description: "Research item created successfully",
+        description: "Research paper created successfully",
       });
       queryClient.invalidateQueries({ queryKey: ['/api/admin/research'] });
-      setCreateDialogOpen(false);
-      createForm.reset();
+      setCreateResearchDialogOpen(false);
+      researchForm.reset();
     },
     onError: (error: any) => {
       toast({
         title: "Error",
-        description: error.message || "Failed to create research item",
+        description: error.message || "Failed to create research paper",
         variant: "destructive",
       });
     },
   });
 
-  // Update research mutation
-  const updateResearchMutation = useMutation({
+  // Edit research mutation
+  const editResearchMutation = useMutation({
     mutationFn: async ({ id, data }: { id: string; data: ResearchForm }) => {
       return apiRequest("PUT", `/api/admin/research/${id}`, {
         ...data,
-        authors: data.authors.split(',').map(author => author.trim()),
-        keywords: data.keywords.split(',').map(keyword => keyword.trim()),
+        keywords: data.keywords.split(',').map(k => k.trim()),
       });
     },
     onSuccess: () => {
       toast({
         title: "Success",
-        description: "Research item updated successfully",
+        description: "Research paper updated successfully",
       });
       queryClient.invalidateQueries({ queryKey: ['/api/admin/research'] });
-      setEditDialogOpen(false);
-      setSelectedResearch(null);
-      updateForm.reset();
+      setEditResearchDialogOpen(false);
     },
     onError: (error: any) => {
       toast({
         title: "Error",
-        description: error.message || "Failed to update research item",
+        description: error.message || "Failed to update research paper",
         variant: "destructive",
       });
     },
   });
 
   // Forms
-  const createForm = useForm<ResearchForm>({
+  const researchForm = useForm<ResearchForm>({
     resolver: zodResolver(researchSchema),
     defaultValues: {
       title: "",
       abstract: "",
       category: "",
-      authors: "",
+      culturalRegion: "",
+      methodology: "",
       keywords: "",
       content: "",
-      sourceType: "",
-      culturalRegion: "",
-      verificationStatus: "pending",
-    },
-  });
-
-  const updateForm = useForm<ResearchForm>({
-    resolver: zodResolver(researchSchema),
-    defaultValues: {
-      title: "",
-      abstract: "",
-      category: "",
       authors: "",
-      keywords: "",
-      content: "",
-      sourceType: "",
-      culturalRegion: "",
-      verificationStatus: "pending",
+      status: "draft",
+      isPeerReviewed: false,
     },
   });
-
-  // Handle edit research
-  const handleEditResearch = (research: any) => {
-    setSelectedResearch(research);
-    updateForm.reset({
-      title: research.title,
-      abstract: research.abstract || "",
-      category: research.category,
-      authors: Array.isArray(research.authors) ? research.authors.join(', ') : research.authors,
-      keywords: Array.isArray(research.keywords) ? research.keywords.join(', ') : "",
-      content: research.content || "",
-      sourceType: research.sourceType,
-      culturalRegion: research.culturalRegion || "",
-      verificationStatus: research.verificationStatus,
-    });
-    setEditDialogOpen(true);
-  };
 
   return (
     <div className="space-y-6">
@@ -264,40 +285,53 @@ function ResearchCms() {
         <div>
           <h1 className="text-3xl font-bold tracking-tight">Research Portal CMS</h1>
           <p className="text-muted-foreground">
-            Manage research content, papers, and knowledge base
+            Manage research papers, publications, and scholarly content
           </p>
         </div>
-        <Dialog open={createDialogOpen} onOpenChange={setCreateDialogOpen}>
+        <Dialog open={createResearchDialogOpen} onOpenChange={setCreateResearchDialogOpen}>
           <DialogTrigger asChild>
             <Button>
               <Plus className="mr-2 h-4 w-4" />
-              Add Research
+              Add Research Paper
             </Button>
           </DialogTrigger>
           <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
             <DialogHeader>
-              <DialogTitle>Add New Research Item</DialogTitle>
+              <DialogTitle>Create New Research Paper</DialogTitle>
               <DialogDescription>
-                Create a new research entry for the portal
+                Add a new research paper to the knowledge base
               </DialogDescription>
             </DialogHeader>
-            <Form {...createForm}>
-              <form onSubmit={createForm.handleSubmit((data) => createResearchMutation.mutate(data))} className="space-y-4">
+            <Form {...researchForm}>
+              <form onSubmit={researchForm.handleSubmit((data) => createResearchMutation.mutate(data))} className="space-y-4">
                 <FormField
-                  control={createForm.control}
+                  control={researchForm.control}
                   name="title"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Research Title</FormLabel>
+                      <FormLabel>Paper Title</FormLabel>
                       <FormControl>
-                        <Input {...field} />
+                        <Input {...field} placeholder="Enter research paper title" />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
                   )}
                 />
                 <FormField
-                  control={createForm.control}
+                  control={researchForm.control}
+                  name="authors"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Authors</FormLabel>
+                      <FormControl>
+                        <Input {...field} placeholder="Dr. Name, Prof. Name (comma-separated)" />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={researchForm.control}
                   name="abstract"
                   render={({ field }) => (
                     <FormItem>
@@ -309,9 +343,9 @@ function ResearchCms() {
                     </FormItem>
                   )}
                 />
-                <div className="grid grid-cols-2 gap-4">
+                <div className="grid grid-cols-3 gap-4">
                   <FormField
-                    control={createForm.control}
+                    control={researchForm.control}
                     name="category"
                     render={({ field }) => (
                       <FormItem>
@@ -323,9 +357,9 @@ function ResearchCms() {
                             </SelectTrigger>
                           </FormControl>
                           <SelectContent>
-                            {categories.map((category) => (
-                              <SelectItem key={category.value} value={category.value}>
-                                {category.label}
+                            {researchCategories.map((category) => (
+                              <SelectItem key={category} value={category}>
+                                {category}
                               </SelectItem>
                             ))}
                           </SelectContent>
@@ -335,21 +369,45 @@ function ResearchCms() {
                     )}
                   />
                   <FormField
-                    control={createForm.control}
-                    name="sourceType"
+                    control={researchForm.control}
+                    name="culturalRegion"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Source Type</FormLabel>
+                        <FormLabel>Cultural Region</FormLabel>
                         <Select onValueChange={field.onChange} defaultValue={field.value}>
                           <FormControl>
                             <SelectTrigger>
-                              <SelectValue placeholder="Select source type" />
+                              <SelectValue placeholder="Select region" />
                             </SelectTrigger>
                           </FormControl>
                           <SelectContent>
-                            {sourceTypes.map((type) => (
-                              <SelectItem key={type.value} value={type.value}>
-                                {type.label}
+                            {culturalRegions.map((region) => (
+                              <SelectItem key={region} value={region}>
+                                {region}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={researchForm.control}
+                    name="methodology"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Methodology</FormLabel>
+                        <Select onValueChange={field.onChange} defaultValue={field.value}>
+                          <FormControl>
+                            <SelectTrigger>
+                              <SelectValue placeholder="Select methodology" />
+                            </SelectTrigger>
+                          </FormControl>
+                          <SelectContent>
+                            {methodologies.map((method) => (
+                              <SelectItem key={method} value={method}>
+                                {method}
                               </SelectItem>
                             ))}
                           </SelectContent>
@@ -360,13 +418,26 @@ function ResearchCms() {
                   />
                 </div>
                 <FormField
-                  control={createForm.control}
-                  name="authors"
+                  control={researchForm.control}
+                  name="keywords"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Authors</FormLabel>
+                      <FormLabel>Keywords</FormLabel>
                       <FormControl>
-                        <Input {...field} placeholder="Dr. John Doe, Prof. Jane Smith (comma-separated)" />
+                        <Input {...field} placeholder="keyword1, keyword2, keyword3 (comma-separated)" />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={researchForm.control}
+                  name="content"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Full Content</FormLabel>
+                      <FormControl>
+                        <Textarea {...field} rows={10} placeholder="Enter the full research paper content..." />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -374,24 +445,11 @@ function ResearchCms() {
                 />
                 <div className="grid grid-cols-2 gap-4">
                   <FormField
-                    control={createForm.control}
-                    name="culturalRegion"
+                    control={researchForm.control}
+                    name="status"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Cultural Region (Optional)</FormLabel>
-                        <FormControl>
-                          <Input {...field} placeholder="e.g., West Africa, Ethiopia, etc." />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                  <FormField
-                    control={createForm.control}
-                    name="verificationStatus"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Verification Status</FormLabel>
+                        <FormLabel>Status</FormLabel>
                         <Select onValueChange={field.onChange} defaultValue={field.value}>
                           <FormControl>
                             <SelectTrigger>
@@ -399,50 +457,45 @@ function ResearchCms() {
                             </SelectTrigger>
                           </FormControl>
                           <SelectContent>
-                            {verificationStatuses.map((status) => (
-                              <SelectItem key={status.value} value={status.value}>
-                                {status.label}
-                              </SelectItem>
-                            ))}
+                            <SelectItem value="draft">Draft</SelectItem>
+                            <SelectItem value="review">Under Review</SelectItem>
+                            <SelectItem value="published">Published</SelectItem>
+                            <SelectItem value="archived">Archived</SelectItem>
                           </SelectContent>
                         </Select>
                         <FormMessage />
                       </FormItem>
                     )}
                   />
+                  <FormField
+                    control={researchForm.control}
+                    name="isPeerReviewed"
+                    render={({ field }) => (
+                      <FormItem className="flex flex-row items-center space-x-3 space-y-0 pt-6">
+                        <FormControl>
+                          <input
+                            type="checkbox"
+                            checked={field.value}
+                            onChange={field.onChange}
+                            className="rounded border border-input"
+                          />
+                        </FormControl>
+                        <div className="space-y-1 leading-none">
+                          <FormLabel>Peer Reviewed</FormLabel>
+                          <p className="text-xs text-muted-foreground">
+                            Mark if this paper has undergone peer review
+                          </p>
+                        </div>
+                      </FormItem>
+                    )}
+                  />
                 </div>
-                <FormField
-                  control={createForm.control}
-                  name="keywords"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Keywords</FormLabel>
-                      <FormControl>
-                        <Input {...field} placeholder="African history, oral traditions, cultural heritage (comma-separated)" />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-                <FormField
-                  control={createForm.control}
-                  name="content"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Research Content</FormLabel>
-                      <FormControl>
-                        <Textarea {...field} rows={8} placeholder="Full research content..." />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
                 <div className="flex justify-end space-x-2">
-                  <Button type="button" variant="outline" onClick={() => setCreateDialogOpen(false)}>
+                  <Button type="button" variant="outline" onClick={() => setCreateResearchDialogOpen(false)}>
                     Cancel
                   </Button>
                   <Button type="submit" disabled={createResearchMutation.isPending}>
-                    {createResearchMutation.isPending ? "Creating..." : "Create Research"}
+                    {createResearchMutation.isPending ? "Creating..." : "Create Paper"}
                   </Button>
                 </div>
               </form>
@@ -455,13 +508,13 @@ function ResearchCms() {
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Total Research</CardTitle>
+            <CardTitle className="text-sm font-medium">Total Papers</CardTitle>
             <FileText className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{stats.totalResearch}</div>
+            <div className="text-2xl font-bold">{stats.totalPapers}</div>
             <p className="text-xs text-muted-foreground">
-              Research items
+              {stats.publishedPapers} published
             </p>
           </CardContent>
         </Card>
@@ -473,114 +526,175 @@ function ResearchCms() {
           <CardContent>
             <div className="text-2xl font-bold">{stats.totalViews.toLocaleString()}</div>
             <p className="text-xs text-muted-foreground">
-              Research views
+              Research readership
             </p>
           </CardContent>
         </Card>
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Downloads</CardTitle>
-            <TrendingUp className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">{stats.totalDownloads}</div>
-            <p className="text-xs text-muted-foreground">
-              Total downloads
-            </p>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Verified Items</CardTitle>
+            <CardTitle className="text-sm font-medium">Total Citations</CardTitle>
             <Award className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{stats.verifiedItems}</div>
+            <div className="text-2xl font-bold">{stats.totalCitations}</div>
             <p className="text-xs text-muted-foreground">
-              Verified research
+              Academic impact
+            </p>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Active Researchers</CardTitle>
+            <Users className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">{researchers.length}</div>
+            <p className="text-xs text-muted-foreground">
+              Contributing scholars
             </p>
           </CardContent>
         </Card>
       </div>
 
-      <Tabs defaultValue="research" className="w-full">
+      <Tabs defaultValue="papers" className="w-full">
         <TabsList>
-          <TabsTrigger value="research">Research Items</TabsTrigger>
+          <TabsTrigger value="papers">Research Papers</TabsTrigger>
+          <TabsTrigger value="researchers">Researchers</TabsTrigger>
           <TabsTrigger value="categories">Categories</TabsTrigger>
-          <TabsTrigger value="verification">Verification</TabsTrigger>
           <TabsTrigger value="analytics">Analytics</TabsTrigger>
         </TabsList>
 
-        <TabsContent value="research" className="space-y-4">
+        <TabsContent value="papers" className="space-y-4">
           <Card>
             <CardHeader>
-              <CardTitle>Research Management</CardTitle>
+              <CardTitle>Research Papers Management</CardTitle>
               <CardDescription>
-                Manage research papers, articles, and academic content
+                Manage research papers and publications
               </CardDescription>
             </CardHeader>
             <CardContent>
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>Research</TableHead>
+                    <TableHead>Paper</TableHead>
                     <TableHead>Authors</TableHead>
                     <TableHead>Category</TableHead>
+                    <TableHead>Region</TableHead>
+                    <TableHead>Views</TableHead>
+                    <TableHead>Citations</TableHead>
                     <TableHead>Status</TableHead>
-                    <TableHead>Engagement</TableHead>
                     <TableHead>Actions</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {researchItems.map((research) => (
-                    <TableRow key={research.id}>
+                  {researchPapers.map((paper) => (
+                    <TableRow key={paper.id}>
                       <TableCell>
                         <div>
-                          <div className="font-medium">{research.title}</div>
-                          <div className="text-sm text-muted-foreground">
-                            {research.culturalRegion && (
-                              <Badge variant="outline" className="mr-2">
-                                {research.culturalRegion}
-                              </Badge>
-                            )}
-                            <Badge variant="secondary">
-                              {sourceTypes.find(t => t.value === research.sourceType)?.label}
-                            </Badge>
+                          <div className="font-medium">{paper.title}</div>
+                          <div className="text-sm text-muted-foreground flex items-center">
+                            <Clock className="mr-1 h-3 w-3" />
+                            {paper.publishedAt || paper.submittedAt || paper.createdAt}
                           </div>
                         </div>
                       </TableCell>
-                      <TableCell>{research.authors}</TableCell>
                       <TableCell>
-                        <Badge variant="outline">
-                          {categories.find(c => c.value === research.category)?.label}
-                        </Badge>
+                        <div className="text-sm">{paper.authors}</div>
                       </TableCell>
                       <TableCell>
-                        <Badge variant={
-                          verificationStatuses.find(s => s.value === research.verificationStatus)?.color as any
-                        }>
-                          {verificationStatuses.find(s => s.value === research.verificationStatus)?.label}
-                        </Badge>
+                        <Badge variant="outline">{paper.category}</Badge>
                       </TableCell>
                       <TableCell>
-                        <div className="text-sm">
-                          <div>{research.views} views</div>
-                          <div className="text-muted-foreground">{research.downloads} downloads</div>
+                        <Badge variant="secondary">{paper.culturalRegion}</Badge>
+                      </TableCell>
+                      <TableCell>{paper.views.toLocaleString()}</TableCell>
+                      <TableCell>{paper.citations}</TableCell>
+                      <TableCell>
+                        <div className="space-y-1">
+                          <Badge variant={
+                            paper.status === 'published' ? 'default' :
+                            paper.status === 'review' ? 'secondary' : 'outline'
+                          }>
+                            {paper.status}
+                          </Badge>
+                          {paper.isPeerReviewed && (
+                            <Badge variant="default" className="text-xs">
+                              <Award className="mr-1 h-2 w-2" />
+                              Peer Reviewed
+                            </Badge>
+                          )}
                         </div>
                       </TableCell>
                       <TableCell>
                         <div className="flex items-center space-x-2">
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            onClick={() => handleEditResearch(research)}
-                          >
+                          <Button variant="outline" size="sm">
                             <Edit className="h-4 w-4" />
                           </Button>
-                          <Button
-                            variant="outline"
-                            size="sm"
-                          >
+                          <Button variant="outline" size="sm">
+                            <Eye className="h-4 w-4" />
+                          </Button>
+                          <Button variant="outline" size="sm">
+                            <Search className="h-4 w-4" />
+                          </Button>
+                        </div>
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </CardContent>
+          </Card>
+        </TabsContent>
+
+        <TabsContent value="researchers" className="space-y-4">
+          <Card>
+            <CardHeader>
+              <CardTitle>Researcher Management</CardTitle>
+              <CardDescription>
+                Manage researcher profiles and credentials
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Researcher</TableHead>
+                    <TableHead>Affiliation</TableHead>
+                    <TableHead>Specialization</TableHead>
+                    <TableHead>Publications</TableHead>
+                    <TableHead>Citations</TableHead>
+                    <TableHead>H-Index</TableHead>
+                    <TableHead>Status</TableHead>
+                    <TableHead>Actions</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {researchers.map((researcher) => (
+                    <TableRow key={researcher.id}>
+                      <TableCell>
+                        <div>
+                          <div className="font-medium">{researcher.name}</div>
+                          <div className="text-sm text-muted-foreground">{researcher.affiliation}</div>
+                        </div>
+                      </TableCell>
+                      <TableCell>{researcher.affiliation}</TableCell>
+                      <TableCell>
+                        <Badge variant="outline">{researcher.specialization}</Badge>
+                      </TableCell>
+                      <TableCell>{researcher.publications}</TableCell>
+                      <TableCell>{researcher.citations}</TableCell>
+                      <TableCell>{researcher.hIndex}</TableCell>
+                      <TableCell>
+                        <Badge variant={researcher.isVerified ? 'default' : 'secondary'}>
+                          {researcher.isVerified ? 'Verified' : 'Pending'}
+                        </Badge>
+                      </TableCell>
+                      <TableCell>
+                        <div className="flex items-center space-x-2">
+                          <Button variant="outline" size="sm">
+                            <Edit className="h-4 w-4" />
+                          </Button>
+                          <Button variant="outline" size="sm">
                             <Eye className="h-4 w-4" />
                           </Button>
                         </div>
@@ -594,71 +708,40 @@ function ResearchCms() {
         </TabsContent>
 
         <TabsContent value="categories" className="space-y-4">
-          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-            {categories.map((category) => (
-              <Card key={category.value}>
-                <CardHeader>
-                  <CardTitle className="flex items-center space-x-2">
-                    <BookOpen className="h-4 w-4" />
-                    <span>{category.label}</span>
-                  </CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <div className="space-y-2">
-                    <div className="flex justify-between text-sm">
-                      <span>Items:</span>
-                      <span>{researchItems.filter(r => r.category === category.value).length}</span>
-                    </div>
-                    <div className="flex justify-between text-sm">
-                      <span>Views:</span>
-                      <span>
-                        {researchItems
-                          .filter(r => r.category === category.value)
-                          .reduce((sum, r) => sum + r.views, 0)}
-                      </span>
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
-            ))}
-          </div>
-        </TabsContent>
-
-        <TabsContent value="verification" className="space-y-4">
           <Card>
             <CardHeader>
-              <CardTitle>Verification Management</CardTitle>
+              <CardTitle>Research Categories</CardTitle>
               <CardDescription>
-                Review and verify research content for quality assurance
+                Manage research categories and topics
               </CardDescription>
             </CardHeader>
             <CardContent>
-              <div className="space-y-4">
-                {researchItems
-                  .filter(item => item.verificationStatus === 'pending')
-                  .map((item) => (
-                    <div key={item.id} className="p-4 border rounded-lg">
-                      <div className="flex justify-between items-start mb-2">
-                        <div>
-                          <h4 className="font-medium">{item.title}</h4>
-                          <p className="text-sm text-muted-foreground">By {item.authors}</p>
-                        </div>
+              <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+                {researchCategories.map((category) => (
+                  <Card key={category}>
+                    <CardHeader>
+                      <CardTitle className="text-lg">{category}</CardTitle>
+                      <CardDescription>
+                        {researchPapers.filter(p => p.category === category).length} papers
+                      </CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                      <div className="flex justify-between items-center">
+                        <Badge variant="secondary">
+                          {researchPapers.filter(p => p.category === category).length} items
+                        </Badge>
                         <div className="flex space-x-2">
                           <Button variant="outline" size="sm">
-                            Review
+                            <Edit className="h-4 w-4" />
                           </Button>
-                          <Button size="sm">
-                            Verify
+                          <Button variant="outline" size="sm">
+                            <Eye className="h-4 w-4" />
                           </Button>
                         </div>
                       </div>
-                      <div className="flex items-center space-x-4 text-sm text-muted-foreground">
-                        <span>Category: {categories.find(c => c.value === item.category)?.label}</span>
-                        <span>Type: {sourceTypes.find(t => t.value === item.sourceType)?.label}</span>
-                        <span>Submitted: {new Date(item.publishedAt).toLocaleDateString()}</span>
-                      </div>
-                    </div>
-                  ))}
+                    </CardContent>
+                  </Card>
+                ))}
               </div>
             </CardContent>
           </Card>
@@ -668,23 +751,23 @@ function ResearchCms() {
           <div className="grid gap-4 md:grid-cols-2">
             <Card>
               <CardHeader>
-                <CardTitle>Popular Categories</CardTitle>
-                <CardDescription>Most viewed research categories</CardDescription>
+                <CardTitle>Most Cited Papers</CardTitle>
+                <CardDescription>Research with highest academic impact</CardDescription>
               </CardHeader>
               <CardContent>
                 <div className="space-y-3">
-                  {Object.entries(
-                    researchItems.reduce((acc: any, item) => {
-                      const cat = categories.find(c => c.value === item.category)?.label || item.category;
-                      acc[cat] = (acc[cat] || 0) + item.views;
-                      return acc;
-                    }, {})
-                  )
-                    .sort(([,a], [,b]) => (b as number) - (a as number))
-                    .map(([category, views]) => (
-                      <div key={category} className="flex justify-between items-center">
-                        <span className="font-medium">{category}</span>
-                        <Badge variant="secondary">{views} views</Badge>
+                  {researchPapers
+                    .sort((a, b) => b.citations - a.citations)
+                    .map((paper) => (
+                      <div key={paper.id} className="flex justify-between items-center">
+                        <div>
+                          <span className="font-medium">{paper.title.slice(0, 40)}...</span>
+                          <div className="text-sm text-muted-foreground">{paper.authors.split(',')[0]}</div>
+                        </div>
+                        <div className="text-right">
+                          <Badge variant="secondary">{paper.citations} citations</Badge>
+                          <div className="text-sm text-muted-foreground">{paper.views} views</div>
+                        </div>
                       </div>
                     ))}
                 </div>
@@ -692,206 +775,30 @@ function ResearchCms() {
             </Card>
             <Card>
               <CardHeader>
-                <CardTitle>Source Types</CardTitle>
-                <CardDescription>Distribution by source type</CardDescription>
+                <CardTitle>Regional Research Distribution</CardTitle>
+                <CardDescription>Papers by cultural region</CardDescription>
               </CardHeader>
               <CardContent>
                 <div className="space-y-3">
-                  {sourceTypes.map((type) => {
-                    const count = researchItems.filter(r => r.sourceType === type.value).length;
-                    return (
-                      <div key={type.value} className="flex justify-between items-center">
-                        <span className="font-medium">{type.label}</span>
-                        <Badge variant="outline">{count} items</Badge>
+                  {Object.entries(
+                    researchPapers.reduce((acc: any, paper) => {
+                      acc[paper.culturalRegion] = (acc[paper.culturalRegion] || 0) + 1;
+                      return acc;
+                    }, {})
+                  )
+                    .sort(([,a], [,b]) => (b as number) - (a as number))
+                    .map(([region, count]) => (
+                      <div key={region} className="flex justify-between items-center">
+                        <span className="font-medium">{region}</span>
+                        <Badge variant="outline">{count} papers</Badge>
                       </div>
-                    );
-                  })}
+                    ))}
                 </div>
               </CardContent>
             </Card>
           </div>
         </TabsContent>
       </Tabs>
-
-      {/* Edit Research Dialog */}
-      <Dialog open={editDialogOpen} onOpenChange={setEditDialogOpen}>
-        <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
-          <DialogHeader>
-            <DialogTitle>Edit Research Item</DialogTitle>
-            <DialogDescription>
-              Update research information and content
-            </DialogDescription>
-          </DialogHeader>
-          <Form {...updateForm}>
-            <form onSubmit={updateForm.handleSubmit((data) => 
-              updateResearchMutation.mutate({ id: selectedResearch?.id, data })
-            )} className="space-y-4">
-              <FormField
-                control={updateForm.control}
-                name="title"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Research Title</FormLabel>
-                    <FormControl>
-                      <Input {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={updateForm.control}
-                name="abstract"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Abstract</FormLabel>
-                    <FormControl>
-                      <Textarea {...field} rows={4} placeholder="Brief summary of the research..." />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <div className="grid grid-cols-2 gap-4">
-                <FormField
-                  control={updateForm.control}
-                  name="category"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Category</FormLabel>
-                      <Select onValueChange={field.onChange} defaultValue={field.value}>
-                        <FormControl>
-                          <SelectTrigger>
-                            <SelectValue placeholder="Select category" />
-                          </SelectTrigger>
-                        </FormControl>
-                        <SelectContent>
-                          {categories.map((category) => (
-                            <SelectItem key={category.value} value={category.value}>
-                              {category.label}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-                <FormField
-                  control={updateForm.control}
-                  name="sourceType"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Source Type</FormLabel>
-                      <Select onValueChange={field.onChange} defaultValue={field.value}>
-                        <FormControl>
-                          <SelectTrigger>
-                            <SelectValue placeholder="Select source type" />
-                          </SelectTrigger>
-                        </FormControl>
-                        <SelectContent>
-                          {sourceTypes.map((type) => (
-                            <SelectItem key={type.value} value={type.value}>
-                              {type.label}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-              </div>
-              <FormField
-                control={updateForm.control}
-                name="authors"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Authors</FormLabel>
-                    <FormControl>
-                      <Input {...field} placeholder="Dr. John Doe, Prof. Jane Smith (comma-separated)" />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <div className="grid grid-cols-2 gap-4">
-                <FormField
-                  control={updateForm.control}
-                  name="culturalRegion"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Cultural Region (Optional)</FormLabel>
-                      <FormControl>
-                        <Input {...field} placeholder="e.g., West Africa, Ethiopia, etc." />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-                <FormField
-                  control={updateForm.control}
-                  name="verificationStatus"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Verification Status</FormLabel>
-                      <Select onValueChange={field.onChange} defaultValue={field.value}>
-                        <FormControl>
-                          <SelectTrigger>
-                            <SelectValue placeholder="Select status" />
-                          </SelectTrigger>
-                        </FormControl>
-                        <SelectContent>
-                          {verificationStatuses.map((status) => (
-                            <SelectItem key={status.value} value={status.value}>
-                              {status.label}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-              </div>
-              <FormField
-                control={updateForm.control}
-                name="keywords"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Keywords</FormLabel>
-                    <FormControl>
-                      <Input {...field} placeholder="African history, oral traditions, cultural heritage (comma-separated)" />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={updateForm.control}
-                name="content"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Research Content</FormLabel>
-                    <FormControl>
-                      <Textarea {...field} rows={8} placeholder="Full research content..." />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <div className="flex justify-end space-x-2">
-                <Button type="button" variant="outline" onClick={() => setEditDialogOpen(false)}>
-                  Cancel
-                </Button>
-                <Button type="submit" disabled={updateResearchMutation.isPending}>
-                  {updateResearchMutation.isPending ? "Updating..." : "Update Research"}
-                </Button>
-              </div>
-            </form>
-          </Form>
-        </DialogContent>
-      </Dialog>
     </div>
   );
 }
