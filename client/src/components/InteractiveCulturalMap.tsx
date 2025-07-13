@@ -35,7 +35,7 @@ export default function InteractiveCulturalMap() {
     {
       id: "west-africa",
       name: "West Africa",
-      coordinates: { x: 45, y: 55 },
+      coordinates: { x: 35, y: 45 },
       countries: ["Nigeria", "Ghana", "Senegal", "Mali", "Burkina Faso", "Ivory Coast"],
       majorTribes: ["Yoruba", "Igbo", "Hausa", "Akan", "Wolof", "Mandinka"],
       languages: ["Yoruba", "Igbo", "Hausa", "Twi", "Wolof", "French"],
@@ -52,7 +52,7 @@ export default function InteractiveCulturalMap() {
     {
       id: "east-africa",
       name: "East Africa",
-      coordinates: { x: 70, y: 50 },
+      coordinates: { x: 65, y: 45 },
       countries: ["Ethiopia", "Kenya", "Tanzania", "Uganda", "Rwanda", "Burundi"],
       majorTribes: ["Maasai", "Kikuyu", "Oromo", "Amhara", "Tutsi", "Hutu"],
       languages: ["Swahili", "Amharic", "Oromo", "Kikuyu", "Luganda", "Kinyarwanda"],
@@ -69,7 +69,7 @@ export default function InteractiveCulturalMap() {
     {
       id: "southern-africa",
       name: "Southern Africa",
-      coordinates: { x: 65, y: 85 },
+      coordinates: { x: 50, y: 75 },
       countries: ["South Africa", "Zimbabwe", "Botswana", "Namibia", "Zambia", "Lesotho"],
       majorTribes: ["Zulu", "Xhosa", "Shona", "Ndebele", "Tswana", "San"],
       languages: ["Zulu", "Xhosa", "Shona", "Afrikaans", "English", "Tswana"],
@@ -86,7 +86,7 @@ export default function InteractiveCulturalMap() {
     {
       id: "central-africa",
       name: "Central Africa",
-      coordinates: { x: 60, y: 65 },
+      coordinates: { x: 50, y: 55 },
       countries: ["Democratic Republic of Congo", "Cameroon", "Central African Republic", "Chad", "Gabon"],
       majorTribes: ["Bantu peoples", "Pygmy groups", "Fang", "Bamileke", "Sara"],
       languages: ["Lingala", "French", "Sango", "Fang", "Bamileke", "Sara"],
@@ -103,7 +103,7 @@ export default function InteractiveCulturalMap() {
     {
       id: "north-africa",
       name: "North Africa",
-      coordinates: { x: 55, y: 25 },
+      coordinates: { x: 50, y: 25 },
       countries: ["Egypt", "Libya", "Tunisia", "Algeria", "Morocco", "Sudan"],
       majorTribes: ["Arabs", "Berbers", "Nubians", "Copts", "Tuareg"],
       languages: ["Arabic", "Berber languages", "French", "Coptic", "Nubian"],
@@ -125,15 +125,6 @@ export default function InteractiveCulturalMap() {
       className="w-full h-full"
       style={{ maxHeight: '600px' }}
     >
-      {/* Africa continent outline */}
-      <path
-        d="M50,10 C55,10 70,15 75,25 C80,35 85,40 85,50 C85,60 80,70 75,80 C70,85 60,90 50,95 C40,90 30,85 25,80 C20,70 15,60 15,50 C15,40 20,35 25,25 C30,15 45,10 50,10 Z"
-        fill="url(#africaGradient)"
-        stroke="#d97706"
-        strokeWidth="0.5"
-        className="drop-shadow-lg"
-      />
-      
       {/* Gradient definition */}
       <defs>
         <linearGradient id="africaGradient" x1="0%" y1="0%" x2="100%" y2="100%">
@@ -143,7 +134,7 @@ export default function InteractiveCulturalMap() {
         </linearGradient>
         
         <filter id="regionGlow">
-          <feGaussianBlur stdDeviation="3" result="coloredBlur"/>
+          <feGaussianBlur stdDeviation="2" result="coloredBlur"/>
           <feMerge> 
             <feMergeNode in="coloredBlur"/>
             <feMergeNode in="SourceGraphic"/>
@@ -151,7 +142,49 @@ export default function InteractiveCulturalMap() {
         </filter>
       </defs>
 
-      {/* Regional markers */}
+      {/* Accurate Africa continent outline based on real geography */}
+      <path
+        d="M 50 8 
+           C 55 8 60 9 65 12 
+           C 70 15 74 19 76 24 
+           C 78 29 78 34 77 39 
+           C 76 44 74 49 73 54 
+           C 72 59 72 64 73 68 
+           C 74 72 75 76 74 80 
+           C 73 84 70 87 66 89 
+           C 62 91 57 91 52 90 
+           C 47 89 42 87 38 84 
+           C 34 81 31 77 29 72 
+           C 27 67 26 62 26 57 
+           C 26 52 27 47 28 42 
+           C 29 37 30 32 32 27 
+           C 34 22 37 17 41 14 
+           C 45 11 49 9 50 8 Z
+           
+           M 25 40
+           C 23 40 22 42 22 44
+           C 22 46 23 48 25 48
+           C 27 48 28 46 28 44
+           C 28 42 27 40 25 40 Z"
+        fill="url(#africaGradient)"
+        stroke="#d97706"
+        strokeWidth="0.8"
+        className="drop-shadow-lg"
+      />
+
+      {/* Regional boundaries - subtle dividing lines */}
+      <g stroke="#d97706" strokeWidth="0.4" fill="none" opacity="0.4">
+        {/* Sahara Desert southern boundary */}
+        <line x1="30" y1="35" x2="75" y2="35" strokeDasharray="3,2" />
+        {/* Central-Southern Africa boundary */}
+        <line x1="32" y1="65" x2="72" y2="65" strokeDasharray="3,2" />
+        {/* East-West Africa boundary */}
+        <line x1="52" y1="25" x2="52" y2="75" strokeDasharray="3,2" />
+        {/* Horn of Africa outline */}
+        <line x1="60" y1="40" x2="70" y2="45" strokeDasharray="2,1" />
+      </g>
+
+      {/* Regional markers with accurate positioning */}
       {culturalRegions.map((region) => (
         <g key={region.id}>
           <circle
@@ -160,7 +193,7 @@ export default function InteractiveCulturalMap() {
             r={hoveredRegion === region.id ? "4" : "3"}
             fill={hoveredRegion === region.id ? "#ea580c" : "#f97316"}
             stroke="white"
-            strokeWidth="1"
+            strokeWidth="1.5"
             className="cursor-pointer transition-all duration-200 hover:fill-orange-600"
             style={hoveredRegion === region.id ? { filter: "url(#regionGlow)" } : {}}
             onMouseEnter={() => setHoveredRegion(region.id)}
@@ -168,18 +201,37 @@ export default function InteractiveCulturalMap() {
             onClick={() => setSelectedRegion(region)}
           />
           
-          {/* Region labels */}
+          {/* Region labels with better positioning */}
           <text
             x={region.coordinates.x}
-            y={region.coordinates.y - 6}
+            y={region.coordinates.y - 7}
             textAnchor="middle"
-            className="fill-gray-700 text-xs font-medium pointer-events-none"
-            style={{ fontSize: '3px' }}
+            className="fill-gray-700 text-xs font-semibold pointer-events-none"
+            style={{ fontSize: '3.5px' }}
           >
-            {region.name}
+            {region.name.replace(' ', '\n')}
           </text>
         </g>
       ))}
+
+      {/* Add geographical features and country labels */}
+      <g className="fill-gray-600 text-xs font-medium pointer-events-none" style={{ fontSize: '2.5px' }}>
+        {/* Major countries positioned geographically accurate */}
+        <text x="55" y="28" textAnchor="middle">EGYPT</text>
+        <text x="33" y="48" textAnchor="middle">NIGERIA</text>
+        <text x="68" y="48" textAnchor="middle">ETHIOPIA</text>
+        <text x="48" y="82" textAnchor="middle">SOUTH AFRICA</text>
+        <text x="48" y="62" textAnchor="middle">D.R. CONGO</text>
+        <text x="42" y="32" textAnchor="middle">LIBYA</text>
+        <text x="65" y="55" textAnchor="middle">KENYA</text>
+      </g>
+      
+      {/* Geographical features */}
+      <g className="fill-amber-600 text-xs font-light pointer-events-none" style={{ fontSize: '1.8px' }}>
+        <text x="50" y="30" textAnchor="middle">Sahara Desert</text>
+        <text x="50" y="70" textAnchor="middle">Kalahari</text>
+        <text x="38" y="58" textAnchor="middle">Congo Basin</text>
+      </g>
     </svg>
   );
 
