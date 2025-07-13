@@ -14,6 +14,9 @@ import {
   ChevronRight, ExternalLink, Mail, MapPin, Calendar, Award
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import PlatformHighlights from '@/components/PlatformHighlights';
+import InteractiveCulturalMap from '@/components/InteractiveCulturalMap';
+import CommunitySection from '@/components/CommunitySection';
 
 interface Platform {
   id: string;
@@ -400,6 +403,15 @@ export default function Home() {
           </div>
         </div>
       </section>
+
+      {/* Platform Highlights Section */}
+      <PlatformHighlights />
+      
+      {/* African Cultural Map Section */}
+      <InteractiveCulturalMap />
+      
+      {/* Community Section */}
+      <CommunitySection />
 
       {/* Community Testimonials */}
       <section className="py-20 bg-white">

@@ -1,454 +1,530 @@
 import { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
-import { motion, AnimatePresence } from "framer-motion";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { 
-  MapPin, 
-  Users, 
-  Globe, 
-  Heart,
-  Home,
-  Wheat,
-  Fish,
-  Mountain,
-  TreePine,
-  Waves,
-  Crown,
-  Music,
-  Palette,
-  Book,
-  X
-} from "lucide-react";
+import { MapPin, Users, Globe, Star, BookOpen, Palette, Home, Heart } from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
 
 interface CulturalRegion {
   id: string;
   name: string;
+  coordinates: { x: number; y: number };
   countries: string[];
-  position: { x: number; y: number };
-  color: string;
-  description: string;
   majorTribes: string[];
   languages: string[];
+  traditions: string[];
   livelihoods: string[];
-  culturalPractices: string[];
-  population: string;
-  climate: string;
-  famousFor: string[];
+  highlights: string[];
+  population: number;
+  description: string;
 }
 
-const culturalRegions: CulturalRegion[] = [
-  {
-    id: "west-africa",
-    name: "West Africa",
-    countries: ["Nigeria", "Ghana", "Senegal", "Mali", "Burkina Faso", "Guinea", "Sierra Leone", "Liberia"],
-    position: { x: 45, y: 35 },
-    color: "bg-orange-500",
-    description: "Rich in ancient empires, vibrant traditions, and diverse languages",
-    majorTribes: ["Yoruba", "Igbo", "Hausa", "Akan", "Wolof", "Mandinka", "Fulani"],
-    languages: ["Yoruba", "Igbo", "Hausa", "Twi", "Wolof", "French", "English"],
-    livelihoods: ["Agriculture", "Trading", "Fishing", "Crafts", "Mining"],
-    culturalPractices: ["Kente Weaving", "Griots Storytelling", "Masquerade Festivals", "Traditional Music"],
-    population: "400+ million",
-    climate: "Tropical savanna to desert",
-    famousFor: ["Ancient Mali Empire", "Nollywood", "Kente Cloth", "Djembe Drums"]
-  },
-  {
-    id: "east-africa",
-    name: "East Africa",
-    countries: ["Kenya", "Tanzania", "Ethiopia", "Uganda", "Rwanda", "Burundi", "Somalia"],
-    position: { x: 70, y: 40 },
-    color: "bg-green-500",
-    description: "Cradle of humanity with diverse cultures and stunning landscapes",
-    majorTribes: ["Kikuyu", "Luo", "Maasai", "Amhara", "Oromo", "Tutsi", "Hutu"],
-    languages: ["Swahili", "Amharic", "Oromo", "Kikuyu", "Luo", "English"],
-    livelihoods: ["Pastoralism", "Agriculture", "Tourism", "Coffee farming"],
-    culturalPractices: ["Maasai Jumping Dance", "Coffee Ceremony", "Beadwork", "Oral Poetry"],
-    population: "300+ million",
-    climate: "Highland tropical to arid",
-    famousFor: ["Great Rift Valley", "Mount Kilimanjaro", "Serengeti", "Ancient Churches of Lalibela"]
-  },
-  {
-    id: "southern-africa",
-    name: "Southern Africa",
-    countries: ["South Africa", "Zimbabwe", "Botswana", "Namibia", "Zambia", "Malawi", "Lesotho"],
-    position: { x: 65, y: 75 },
-    color: "bg-blue-500",
-    description: "Known for mining heritage, diverse ecosystems, and resilient cultures",
-    majorTribes: ["Zulu", "Xhosa", "Shona", "Ndebele", "Tswana", "San", "Herero"],
-    languages: ["Zulu", "Xhosa", "Shona", "Tswana", "English", "Afrikaans"],
-    livelihoods: ["Mining", "Agriculture", "Tourism", "Hunting & Gathering"],
-    culturalPractices: ["Ndebele Art", "Zulu Reed Dance", "San Rock Art", "Traditional Healing"],
-    population: "200+ million",
-    climate: "Temperate to desert",
-    famousFor: ["Victoria Falls", "Table Mountain", "Diamond Mining", "Ubuntu Philosophy"]
-  },
-  {
-    id: "central-africa",
-    name: "Central Africa",
-    countries: ["Democratic Republic of Congo", "Cameroon", "Central African Republic", "Chad", "Gabon"],
-    position: { x: 55, y: 50 },
-    color: "bg-purple-500",
-    description: "Heart of Africa with dense forests and rich biodiversity",
-    majorTribes: ["Bakongo", "Luba", "Mongo", "Bamileke", "Sara", "Fang"],
-    languages: ["Lingala", "Kikongo", "French", "Sango", "Arabic"],
-    livelihoods: ["Forest farming", "Hunting", "Mining", "River fishing"],
-    culturalPractices: ["Mask Carving", "Rumba Music", "Traditional Wrestling", "Initiation Ceremonies"],
-    population: "150+ million",
-    climate: "Tropical rainforest",
-    famousFor: ["Congo Basin", "Gorilla Trekking", "Traditional Masks", "Rumba Music"]
-  },
-  {
-    id: "north-africa",
-    name: "North Africa",
-    countries: ["Egypt", "Libya", "Tunisia", "Algeria", "Morocco", "Sudan"],
-    position: { x: 55, y: 20 },
-    color: "bg-yellow-500",
-    description: "Gateway between Africa and the Mediterranean with ancient civilizations",
-    majorTribes: ["Arab", "Berber", "Nubian", "Tuareg", "Coptic"],
-    languages: ["Arabic", "Berber", "French", "Nubian"],
-    livelihoods: ["Agriculture", "Trading", "Tourism", "Nomadic herding"],
-    culturalPractices: ["Henna Art", "Sufi Music", "Carpet Weaving", "Traditional Architecture"],
-    population: "250+ million",
-    climate: "Desert to Mediterranean",
-    famousFor: ["Pyramids of Giza", "Sahara Desert", "Ancient Carthage", "Berber Culture"]
-  }
-];
+interface RegionModalData extends CulturalRegion {
+  artifacts: string[];
+  festivals: string[];
+  spirituality: string[];
+  modernInfluence: string[];
+}
 
-const InteractiveCulturalMap = () => {
-  const [selectedRegion, setSelectedRegion] = useState<CulturalRegion | null>(null);
+export default function InteractiveCulturalMap() {
+  const [selectedRegion, setSelectedRegion] = useState<RegionModalData | null>(null);
   const [hoveredRegion, setHoveredRegion] = useState<string | null>(null);
 
-  // Fetch cultural regions from database
-  const { data: regions, isLoading } = useQuery({
-    queryKey: ["/api/cultural-regions"],
-  });
+  const culturalRegions: RegionModalData[] = [
+    {
+      id: "west-africa",
+      name: "West Africa",
+      coordinates: { x: 45, y: 55 },
+      countries: ["Nigeria", "Ghana", "Senegal", "Mali", "Burkina Faso", "Ivory Coast"],
+      majorTribes: ["Yoruba", "Igbo", "Hausa", "Akan", "Wolof", "Mandinka"],
+      languages: ["Yoruba", "Igbo", "Hausa", "Twi", "Wolof", "French"],
+      traditions: ["Kente weaving", "Yoruba drumming", "Griots storytelling", "Ancestral veneration"],
+      livelihoods: ["Agriculture", "Trading", "Artisan crafts", "Fishing", "Herding"],
+      highlights: ["Ancient Kingdoms of Mali & Songhai", "Timbuktu manuscripts", "Benin Bronzes"],
+      population: 400000000,
+      description: "Home to diverse cultures with rich oral traditions, complex kingdoms, and artistic heritage.",
+      artifacts: ["Benin Bronzes", "Kente cloth", "Talking drums", "Akan gold weights"],
+      festivals: ["Yam Festival", "Durbar Festival", "Homowo Festival", "Adae Festival"],
+      spirituality: ["Yoruba Orisha", "Akan Ancestral Worship", "Islamic Sufism", "Traditional Healing"],
+      modernInfluence: ["Afrobeats music", "Nollywood cinema", "Fashion design", "Tech innovation"]
+    },
+    {
+      id: "east-africa",
+      name: "East Africa",
+      coordinates: { x: 70, y: 50 },
+      countries: ["Ethiopia", "Kenya", "Tanzania", "Uganda", "Rwanda", "Burundi"],
+      majorTribes: ["Maasai", "Kikuyu", "Oromo", "Amhara", "Tutsi", "Hutu"],
+      languages: ["Swahili", "Amharic", "Oromo", "Kikuyu", "Luganda", "Kinyarwanda"],
+      traditions: ["Maasai warrior culture", "Coffee ceremonies", "Rift Valley pastoralism", "Mountain agriculture"],
+      livelihoods: ["Pastoralism", "Coffee farming", "Tourism", "Highland agriculture", "Fishing"],
+      highlights: ["Cradle of humanity", "Great Rift Valley", "Mount Kilimanjaro", "Ethiopian Christianity"],
+      population: 450000000,
+      description: "Birthplace of humanity with ancient civilizations, highland cultures, and nomadic traditions.",
+      artifacts: ["Ethiopian Orthodox crosses", "Maasai jewelry", "Coptic manuscripts", "Rock churches"],
+      festivals: ["Timkat (Epiphany)", "Maasai Eunoto", "Kuomboka Festival", "Irreecha Festival"],
+      spirituality: ["Ethiopian Orthodox", "Traditional Oromo beliefs", "Maasai spirituality", "Ubuntu philosophy"],
+      modernInfluence: ["Coffee culture", "Conservation efforts", "Distance running", "Mobile banking"]
+    },
+    {
+      id: "southern-africa",
+      name: "Southern Africa",
+      coordinates: { x: 65, y: 85 },
+      countries: ["South Africa", "Zimbabwe", "Botswana", "Namibia", "Zambia", "Lesotho"],
+      majorTribes: ["Zulu", "Xhosa", "Shona", "Ndebele", "Tswana", "San"],
+      languages: ["Zulu", "Xhosa", "Shona", "Afrikaans", "English", "Tswana"],
+      traditions: ["Ubuntu philosophy", "San rock art", "Zulu warrior traditions", "Shona sculpture"],
+      livelihoods: ["Mining", "Agriculture", "Tourism", "Hunting-gathering", "Cattle herding"],
+      highlights: ["Great Zimbabwe ruins", "Diamond mining", "Ubuntu philosophy", "Nelson Mandela legacy"],
+      population: 180000000,
+      description: "Region of ancient kingdoms, mineral wealth, and the struggle for freedom and equality.",
+      artifacts: ["Great Zimbabwe structures", "San rock paintings", "Ndebele art", "Zulu shields"],
+      festivals: ["Heritage Day", "Umhlanga (Reed Dance)", "Kuomboka", "Incwala Festival"],
+      spirituality: ["Ubuntu philosophy", "Ancestral veneration", "San shamanism", "Christian missions"],
+      modernInfluence: ["Anti-apartheid movement", "Mining technology", "Wildlife conservation", "Ubuntu in business"]
+    },
+    {
+      id: "central-africa",
+      name: "Central Africa",
+      coordinates: { x: 60, y: 65 },
+      countries: ["Democratic Republic of Congo", "Cameroon", "Central African Republic", "Chad", "Gabon"],
+      majorTribes: ["Bantu peoples", "Pygmy groups", "Fang", "Bamileke", "Sara"],
+      languages: ["Lingala", "French", "Sango", "Fang", "Bamileke", "Sara"],
+      traditions: ["Rainforest cultures", "Mask carving", "Bantu migrations", "River civilizations"],
+      livelihoods: ["Forestry", "Mining", "River fishing", "Hunting-gathering", "Agriculture"],
+      highlights: ["Congo River", "Rainforest biodiversity", "Ancient Bantu migrations", "Mineral wealth"],
+      population: 180000000,
+      description: "Heart of Africa with dense rainforests, diverse Bantu cultures, and rich mineral resources.",
+      artifacts: ["Kuba textiles", "Fang masks", "Pygmy music", "Traditional sculptures"],
+      festivals: ["Ngondo Festival", "Bantu cultural celebrations", "Forest spirit ceremonies"],
+      spirituality: ["Bantu ancestral beliefs", "Forest spirits", "Pygmy shamanism", "Christian missions"],
+      modernInfluence: ["Environmental conservation", "Mining industry", "Music fusion", "Cultural preservation"]
+    },
+    {
+      id: "north-africa",
+      name: "North Africa",
+      coordinates: { x: 55, y: 25 },
+      countries: ["Egypt", "Libya", "Tunisia", "Algeria", "Morocco", "Sudan"],
+      majorTribes: ["Arabs", "Berbers", "Nubians", "Copts", "Tuareg"],
+      languages: ["Arabic", "Berber languages", "French", "Coptic", "Nubian"],
+      traditions: ["Islamic scholarship", "Berber crafts", "Desert nomadism", "Ancient Egyptian heritage"],
+      livelihoods: ["Agriculture", "Trade", "Nomadic herding", "Fishing", "Tourism"],
+      highlights: ["Ancient Egypt", "Islamic Golden Age", "Sahara Desert", "Mediterranean trade"],
+      population: 240000000,
+      description: "Crossroads of Africa, Arabia, and the Mediterranean with ancient civilizations and Islamic culture.",
+      artifacts: ["Pyramids", "Islamic calligraphy", "Berber jewelry", "Coptic textiles"],
+      festivals: ["Eid celebrations", "Berber New Year", "Coptic Christmas", "Desert festivals"],
+      spirituality: ["Islam", "Coptic Christianity", "Berber beliefs", "Ancient Egyptian legacy"],
+      modernInfluence: ["Islamic scholarship", "Archaeological tourism", "Oil industry", "Cultural revival"]
+    }
+  ];
 
-  // Use database regions if available, otherwise fallback to static data
-  const displayRegions = regions && regions.length > 0 ? regions : culturalRegions;
+  const MapSVG = () => (
+    <svg 
+      viewBox="0 0 100 100" 
+      className="w-full h-full"
+      style={{ maxHeight: '600px' }}
+    >
+      {/* Africa continent outline */}
+      <path
+        d="M50,10 C55,10 70,15 75,25 C80,35 85,40 85,50 C85,60 80,70 75,80 C70,85 60,90 50,95 C40,90 30,85 25,80 C20,70 15,60 15,50 C15,40 20,35 25,25 C30,15 45,10 50,10 Z"
+        fill="url(#africaGradient)"
+        stroke="#d97706"
+        strokeWidth="0.5"
+        className="drop-shadow-lg"
+      />
+      
+      {/* Gradient definition */}
+      <defs>
+        <linearGradient id="africaGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stopColor="#fed7aa" />
+          <stop offset="50%" stopColor="#fdba74" />
+          <stop offset="100%" stopColor="#f97316" />
+        </linearGradient>
+        
+        <filter id="regionGlow">
+          <feGaussianBlur stdDeviation="3" result="coloredBlur"/>
+          <feMerge> 
+            <feMergeNode in="coloredBlur"/>
+            <feMergeNode in="SourceGraphic"/>
+          </feMerge>
+        </filter>
+      </defs>
 
-  return (
-    <div className="relative w-full">
-      {/* Map Container */}
-      <div className="relative bg-gradient-to-b from-blue-100 to-green-100 dark:from-blue-900/20 dark:to-green-900/20 rounded-xl p-8 min-h-[600px] overflow-hidden">
-        {/* Background Pattern */}
-        <div className="absolute inset-0 opacity-10">
-          <div className="absolute top-10 left-10 w-20 h-20 border border-amber-400 rotate-45"></div>
-          <div className="absolute top-20 right-20 w-16 h-16 border border-orange-400 rotate-12"></div>
-          <div className="absolute bottom-20 left-1/4 w-24 h-24 border border-green-400 -rotate-12"></div>
-        </div>
-
-        {/* SVG Map Outline of Africa */}
-        <svg
-          viewBox="0 0 800 600"
-          className="absolute inset-0 w-full h-full"
-          style={{ zIndex: 1 }}
-        >
-          {/* Simplified Africa continent outline */}
-          <path
-            d="M400 50 C450 60, 500 80, 520 120 C540 160, 550 200, 570 240 C580 280, 590 320, 600 360 C610 400, 620 440, 630 480 C635 520, 630 560, 620 580 L580 590 L540 595 L500 590 L460 585 L420 580 L380 575 L340 570 L300 565 L260 560 L220 550 L180 540 L160 520 L150 480 L140 440 L135 400 L140 360 L150 320 L160 280 L170 240 L180 200 L200 160 L220 120 L250 90 L290 70 L340 55 L390 50 Z"
-            fill="rgba(59, 130, 246, 0.1)"
-            stroke="rgba(59, 130, 246, 0.3)"
-            strokeWidth="2"
-          />
-        </svg>
-
-        {/* Interactive Region Points */}
-        {displayRegions.map((region: CulturalRegion) => (
-          <motion.div
-            key={region.id}
-            className="absolute cursor-pointer group"
-            style={{
-              left: `${region.position.x}%`,
-              top: `${region.position.y}%`,
-              transform: 'translate(-50%, -50%)',
-              zIndex: 10
-            }}
+      {/* Regional markers */}
+      {culturalRegions.map((region) => (
+        <g key={region.id}>
+          <circle
+            cx={region.coordinates.x}
+            cy={region.coordinates.y}
+            r={hoveredRegion === region.id ? "4" : "3"}
+            fill={hoveredRegion === region.id ? "#ea580c" : "#f97316"}
+            stroke="white"
+            strokeWidth="1"
+            className="cursor-pointer transition-all duration-200 hover:fill-orange-600"
+            style={hoveredRegion === region.id ? { filter: "url(#regionGlow)" } : {}}
             onMouseEnter={() => setHoveredRegion(region.id)}
             onMouseLeave={() => setHoveredRegion(null)}
             onClick={() => setSelectedRegion(region)}
-            whileHover={{ scale: 1.1 }}
-            whileTap={{ scale: 0.95 }}
+          />
+          
+          {/* Region labels */}
+          <text
+            x={region.coordinates.x}
+            y={region.coordinates.y - 6}
+            textAnchor="middle"
+            className="fill-gray-700 text-xs font-medium pointer-events-none"
+            style={{ fontSize: '3px' }}
           >
-            <div className={`w-6 h-6 ${region.color} rounded-full border-4 border-white shadow-lg group-hover:shadow-xl transition-all duration-300`}>
-              <div className="absolute inset-0 bg-white/30 rounded-full animate-ping"></div>
-            </div>
-            
-            {/* Hover Tooltip */}
-            <AnimatePresence>
-              {hoveredRegion === region.id && (
-                <motion.div
-                  initial={{ opacity: 0, y: -10 }}
-                  animate={{ opacity: 1, y: -40 }}
-                  exit={{ opacity: 0, y: -10 }}
-                  className="absolute left-1/2 transform -translate-x-1/2 bg-black/80 text-white px-3 py-2 rounded-lg text-sm font-medium whitespace-nowrap z-20"
-                >
-                  {region.name}
-                  <div className="absolute top-full left-1/2 transform -translate-x-1/2 border-4 border-transparent border-t-black/80"></div>
-                </motion.div>
-              )}
-            </AnimatePresence>
-          </motion.div>
-        ))}
+            {region.name}
+          </text>
+        </g>
+      ))}
+    </svg>
+  );
 
-        {/* Legend */}
-        <div className="absolute bottom-4 left-4 bg-white/90 dark:bg-gray-900/90 backdrop-blur-sm rounded-lg p-4 z-20">
-          <h4 className="font-semibold mb-3 text-sm">Cultural Regions</h4>
-          <div className="space-y-2">
-            {displayRegions.map((region: CulturalRegion) => (
-              <div key={region.id} className="flex items-center gap-2 text-xs">
-                <div className={`w-3 h-3 ${region.color} rounded-full`}></div>
-                <span>{region.name}</span>
-              </div>
-            ))}
-          </div>
+  return (
+    <section className="py-16 px-6 bg-gradient-to-br from-amber-50 to-orange-50 dark:from-gray-900 dark:to-gray-800">
+      <div className="max-w-7xl mx-auto">
+        {/* Header */}
+        <div className="text-center mb-12">
+          <motion.h2 
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="text-4xl font-bold mb-4 bg-gradient-to-r from-amber-600 to-orange-600 bg-clip-text text-transparent"
+          >
+            African Cultural Exploration
+          </motion.h2>
+          <motion.p 
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.1 }}
+            className="text-xl text-gray-600 dark:text-gray-300 max-w-3xl mx-auto"
+          >
+            Discover the rich tapestry of African cultures, traditions, and heritage across the continent
+          </motion.p>
         </div>
 
-        {/* Stats Overview */}
-        <div className="absolute top-4 right-4 bg-white/90 dark:bg-gray-900/90 backdrop-blur-sm rounded-lg p-4 z-20">
-          <div className="text-center">
-            <h4 className="font-semibold mb-2 text-sm">Africa Overview</h4>
-            <div className="space-y-1 text-xs text-muted-foreground">
-              <div className="flex items-center gap-1">
-                <Globe className="h-3 w-3" />
-                <span>54 Countries</span>
-              </div>
-              <div className="flex items-center gap-1">
-                <Users className="h-3 w-3" />
-                <span>1.3B+ People</span>
-              </div>
-              <div className="flex items-center gap-1">
-                <Music className="h-3 w-3" />
-                <span>2000+ Languages</span>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Region Detail Modal */}
-      <AnimatePresence>
-        {selectedRegion && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4"
-            onClick={() => setSelectedRegion(null)}
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+          {/* Interactive Map */}
+          <motion.div 
+            initial={{ opacity: 0, x: -20 }}
+            animate={{ opacity: 1, x: 0 }}
+            className="lg:col-span-2"
           >
-            <motion.div
-              initial={{ scale: 0.9, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0.9, opacity: 0 }}
-              className="bg-white dark:bg-gray-900 rounded-xl max-w-4xl w-full max-h-[90vh] overflow-y-auto"
-              onClick={(e) => e.stopPropagation()}
-            >
-              <div className="sticky top-0 bg-white dark:bg-gray-900 border-b p-6 flex items-center justify-between">
-                <div className="flex items-center gap-3">
-                  <div className={`w-4 h-4 ${selectedRegion.color} rounded-full`}></div>
-                  <h2 className="text-2xl font-bold">{selectedRegion.name}</h2>
+            <Card className="h-full border-0 bg-white/70 dark:bg-gray-800/70 backdrop-blur-sm">
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2 text-xl">
+                  <Globe className="w-6 h-6 text-orange-600" />
+                  Interactive Cultural Map
+                </CardTitle>
+                <p className="text-gray-600 dark:text-gray-300">
+                  Click on any region to explore its unique cultures, traditions, and heritage
+                </p>
+              </CardHeader>
+              <CardContent>
+                <div className="aspect-square max-w-lg mx-auto">
+                  <MapSVG />
                 </div>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => setSelectedRegion(null)}
-                >
-                  <X className="h-4 w-4" />
-                </Button>
-              </div>
+                <div className="mt-6 grid grid-cols-2 md:grid-cols-3 gap-3">
+                  {culturalRegions.map((region) => (
+                    <Button
+                      key={region.id}
+                      variant={hoveredRegion === region.id ? "default" : "outline"}
+                      size="sm"
+                      className="text-sm"
+                      onMouseEnter={() => setHoveredRegion(region.id)}
+                      onMouseLeave={() => setHoveredRegion(null)}
+                      onClick={() => setSelectedRegion(region)}
+                    >
+                      {region.name}
+                    </Button>
+                  ))}
+                </div>
+              </CardContent>
+            </Card>
+          </motion.div>
 
-              <div className="p-6">
-                <p className="text-lg text-muted-foreground mb-6">{selectedRegion.description}</p>
-
-                <Tabs defaultValue="overview" className="w-full">
-                  <TabsList className="grid w-full grid-cols-5">
-                    <TabsTrigger value="overview">Overview</TabsTrigger>
-                    <TabsTrigger value="people">People</TabsTrigger>
-                    <TabsTrigger value="culture">Culture</TabsTrigger>
-                    <TabsTrigger value="livelihood">Livelihood</TabsTrigger>
-                    <TabsTrigger value="heritage">Heritage</TabsTrigger>
-                  </TabsList>
-
-                  <TabsContent value="overview" className="mt-6">
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                      <Card>
-                        <CardHeader>
-                          <CardTitle className="flex items-center gap-2">
-                            <MapPin className="h-5 w-5" />
-                            Geographic Info
-                          </CardTitle>
-                        </CardHeader>
-                        <CardContent>
-                          <div className="space-y-3">
-                            <div>
-                              <span className="font-medium">Countries:</span>
-                              <div className="flex flex-wrap gap-1 mt-1">
-                                {selectedRegion.countries.map((country) => (
-                                  <Badge key={country} variant="outline">{country}</Badge>
-                                ))}
-                              </div>
-                            </div>
-                            <div>
-                              <span className="font-medium">Population:</span>
-                              <span className="ml-2">{selectedRegion.population}</span>
-                            </div>
-                            <div>
-                              <span className="font-medium">Climate:</span>
-                              <span className="ml-2">{selectedRegion.climate}</span>
-                            </div>
-                          </div>
-                        </CardContent>
-                      </Card>
-
-                      <Card>
-                        <CardHeader>
-                          <CardTitle className="flex items-center gap-2">
-                            <Crown className="h-5 w-5" />
-                            Famous For
-                          </CardTitle>
-                        </CardHeader>
-                        <CardContent>
-                          <div className="space-y-2">
-                            {selectedRegion.famousFor.map((item, index) => (
-                              <div key={index} className="flex items-center gap-2">
-                                <Heart className="h-4 w-4 text-red-500" />
-                                <span>{item}</span>
-                              </div>
-                            ))}
-                          </div>
-                        </CardContent>
-                      </Card>
+          {/* Region Summary */}
+          <motion.div 
+            initial={{ opacity: 0, x: 20 }}
+            animate={{ opacity: 1, x: 0 }}
+            className="space-y-6"
+          >
+            {hoveredRegion && (
+              <Card className="border-0 bg-white/70 dark:bg-gray-800/70 backdrop-blur-sm">
+                <CardHeader>
+                  <CardTitle className="text-lg">
+                    {culturalRegions.find(r => r.id === hoveredRegion)?.name}
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <p className="text-sm text-gray-600 dark:text-gray-300 mb-4">
+                    {culturalRegions.find(r => r.id === hoveredRegion)?.description}
+                  </p>
+                  <div className="space-y-3">
+                    <div>
+                      <Badge variant="outline" className="mb-2">Major Tribes</Badge>
+                      <p className="text-xs text-gray-600 dark:text-gray-300">
+                        {culturalRegions.find(r => r.id === hoveredRegion)?.majorTribes.slice(0, 3).join(", ")}
+                      </p>
                     </div>
-                  </TabsContent>
+                    <div>
+                      <Badge variant="outline" className="mb-2">Languages</Badge>
+                      <p className="text-xs text-gray-600 dark:text-gray-300">
+                        {culturalRegions.find(r => r.id === hoveredRegion)?.languages.slice(0, 3).join(", ")}
+                      </p>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            )}
 
-                  <TabsContent value="people" className="mt-6">
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                      <Card>
-                        <CardHeader>
-                          <CardTitle className="flex items-center gap-2">
-                            <Users className="h-5 w-5" />
-                            Major Tribes & Ethnicities
-                          </CardTitle>
-                        </CardHeader>
-                        <CardContent>
+            {/* Cultural Statistics */}
+            <Card className="border-0 bg-white/70 dark:bg-gray-800/70 backdrop-blur-sm">
+              <CardHeader>
+                <CardTitle className="text-lg flex items-center gap-2">
+                  <Users className="w-5 h-5 text-orange-600" />
+                  Cultural Diversity
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="text-center">
+                    <div className="text-2xl font-bold text-orange-600">2000+</div>
+                    <div className="text-xs text-gray-600 dark:text-gray-300">Languages</div>
+                  </div>
+                  <div className="text-center">
+                    <div className="text-2xl font-bold text-orange-600">3000+</div>
+                    <div className="text-xs text-gray-600 dark:text-gray-300">Ethnic Groups</div>
+                  </div>
+                  <div className="text-center">
+                    <div className="text-2xl font-bold text-orange-600">54</div>
+                    <div className="text-xs text-gray-600 dark:text-gray-300">Countries</div>
+                  </div>
+                  <div className="text-center">
+                    <div className="text-2xl font-bold text-orange-600">1.3B+</div>
+                    <div className="text-xs text-gray-600 dark:text-gray-300">People</div>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          </motion.div>
+        </div>
+
+        {/* Region Detail Modal */}
+        <AnimatePresence>
+          {selectedRegion && (
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4"
+              onClick={() => setSelectedRegion(null)}
+            >
+              <motion.div
+                initial={{ scale: 0.9, opacity: 0 }}
+                animate={{ scale: 1, opacity: 1 }}
+                exit={{ scale: 0.9, opacity: 0 }}
+                className="bg-white dark:bg-gray-800 rounded-2xl max-w-4xl w-full max-h-[90vh] overflow-y-auto"
+                onClick={(e) => e.stopPropagation()}
+              >
+                <div className="p-6">
+                  <div className="flex items-center justify-between mb-6">
+                    <h3 className="text-2xl font-bold text-orange-600">{selectedRegion.name}</h3>
+                    <Button variant="ghost" onClick={() => setSelectedRegion(null)}>
+                      ✕
+                    </Button>
+                  </div>
+
+                  <Tabs defaultValue="overview" className="w-full">
+                    <TabsList className="grid w-full grid-cols-5">
+                      <TabsTrigger value="overview">Overview</TabsTrigger>
+                      <TabsTrigger value="people">People</TabsTrigger>
+                      <TabsTrigger value="culture">Culture</TabsTrigger>
+                      <TabsTrigger value="livelihood">Livelihood</TabsTrigger>
+                      <TabsTrigger value="heritage">Heritage</TabsTrigger>
+                    </TabsList>
+
+                    <TabsContent value="overview" className="mt-6">
+                      <div className="space-y-4">
+                        <p className="text-gray-600 dark:text-gray-300">{selectedRegion.description}</p>
+                        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                          <div className="text-center p-4 bg-orange-50 dark:bg-gray-700 rounded-lg">
+                            <MapPin className="w-8 h-8 text-orange-600 mx-auto mb-2" />
+                            <div className="text-sm font-medium">Countries</div>
+                            <div className="text-xs text-gray-600 dark:text-gray-300">
+                              {selectedRegion.countries.length} nations
+                            </div>
+                          </div>
+                          <div className="text-center p-4 bg-orange-50 dark:bg-gray-700 rounded-lg">
+                            <Users className="w-8 h-8 text-orange-600 mx-auto mb-2" />
+                            <div className="text-sm font-medium">Population</div>
+                            <div className="text-xs text-gray-600 dark:text-gray-300">
+                              {(selectedRegion.population / 1000000).toFixed(0)}M people
+                            </div>
+                          </div>
+                          <div className="text-center p-4 bg-orange-50 dark:bg-gray-700 rounded-lg">
+                            <Globe className="w-8 h-8 text-orange-600 mx-auto mb-2" />
+                            <div className="text-sm font-medium">Languages</div>
+                            <div className="text-xs text-gray-600 dark:text-gray-300">
+                              {selectedRegion.languages.length}+ major languages
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </TabsContent>
+
+                    <TabsContent value="people" className="mt-6">
+                      <div className="space-y-4">
+                        <div>
+                          <h4 className="font-semibold mb-2 flex items-center gap-2">
+                            <Users className="w-5 h-5 text-orange-600" />
+                            Major Ethnic Groups
+                          </h4>
                           <div className="flex flex-wrap gap-2">
                             {selectedRegion.majorTribes.map((tribe) => (
-                              <Badge key={tribe} className="bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-200">
-                                {tribe}
-                              </Badge>
+                              <Badge key={tribe} variant="outline">{tribe}</Badge>
                             ))}
                           </div>
-                        </CardContent>
-                      </Card>
-
-                      <Card>
-                        <CardHeader>
-                          <CardTitle className="flex items-center gap-2">
-                            <Book className="h-5 w-5" />
-                            Languages
-                          </CardTitle>
-                        </CardHeader>
-                        <CardContent>
+                        </div>
+                        <div>
+                          <h4 className="font-semibold mb-2 flex items-center gap-2">
+                            <Globe className="w-5 h-5 text-orange-600" />
+                            Languages Spoken
+                          </h4>
                           <div className="flex flex-wrap gap-2">
                             {selectedRegion.languages.map((language) => (
-                              <Badge key={language} variant="secondary">
-                                {language}
-                              </Badge>
+                              <Badge key={language} variant="secondary">{language}</Badge>
                             ))}
                           </div>
-                        </CardContent>
-                      </Card>
-                    </div>
-                  </TabsContent>
-
-                  <TabsContent value="culture" className="mt-6">
-                    <Card>
-                      <CardHeader>
-                        <CardTitle className="flex items-center gap-2">
-                          <Palette className="h-5 w-5" />
-                          Cultural Practices & Traditions
-                        </CardTitle>
-                      </CardHeader>
-                      <CardContent>
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                          {selectedRegion.culturalPractices.map((practice, index) => (
-                            <div key={index} className="flex items-center gap-3 p-3 bg-gray-50 dark:bg-gray-800 rounded-lg">
-                              <Music className="h-5 w-5 text-amber-600" />
-                              <span>{practice}</span>
-                            </div>
-                          ))}
                         </div>
-                      </CardContent>
-                    </Card>
-                  </TabsContent>
-
-                  <TabsContent value="livelihood" className="mt-6">
-                    <Card>
-                      <CardHeader>
-                        <CardTitle className="flex items-center gap-2">
-                          <Home className="h-5 w-5" />
-                          Traditional Livelihoods
-                        </CardTitle>
-                      </CardHeader>
-                      <CardContent>
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                          {selectedRegion.livelihoods.map((livelihood, index) => {
-                            const icons = [Wheat, Fish, Mountain, TreePine, Waves];
-                            const IconComponent = icons[index % icons.length];
-                            return (
-                              <div key={index} className="flex items-center gap-3 p-3 bg-green-50 dark:bg-green-900/20 rounded-lg">
-                                <IconComponent className="h-5 w-5 text-green-600" />
-                                <span>{livelihood}</span>
-                              </div>
-                            );
-                          })}
-                        </div>
-                      </CardContent>
-                    </Card>
-                  </TabsContent>
-
-                  <TabsContent value="heritage" className="mt-6">
-                    <Card>
-                      <CardHeader>
-                        <CardTitle>Cultural Heritage Highlights</CardTitle>
-                        <CardDescription>
-                          Discover the rich cultural heritage that defines {selectedRegion.name}
-                        </CardDescription>
-                      </CardHeader>
-                      <CardContent>
-                        <div className="space-y-4">
-                          <div className="p-4 bg-amber-50 dark:bg-amber-900/20 rounded-lg">
-                            <h4 className="font-semibold mb-2">Traditional Arts & Crafts</h4>
-                            <p className="text-sm text-muted-foreground">
-                              From intricate beadwork to masterful woodcarvings, {selectedRegion.name} is renowned for preserving ancient artistic traditions passed down through generations.
-                            </p>
-                          </div>
-                          <div className="p-4 bg-blue-50 dark:bg-blue-900/20 rounded-lg">
-                            <h4 className="font-semibold mb-2">Oral Traditions</h4>
-                            <p className="text-sm text-muted-foreground">
-                              Stories, proverbs, and historical accounts are preserved through oral traditions, maintaining the collective memory and wisdom of communities.
-                            </p>
-                          </div>
-                          <div className="p-4 bg-green-50 dark:bg-green-900/20 rounded-lg">
-                            <h4 className="font-semibold mb-2">Festivals & Ceremonies</h4>
-                            <p className="text-sm text-muted-foreground">
-                              Vibrant festivals celebrate harvests, honor ancestors, mark life transitions, and strengthen community bonds through music, dance, and shared traditions.
-                            </p>
+                        <div>
+                          <h4 className="font-semibold mb-2 flex items-center gap-2">
+                            <MapPin className="w-5 h-5 text-orange-600" />
+                            Countries & Regions
+                          </h4>
+                          <div className="flex flex-wrap gap-2">
+                            {selectedRegion.countries.map((country) => (
+                              <Badge key={country} className="bg-orange-100 text-orange-800">{country}</Badge>
+                            ))}
                           </div>
                         </div>
-                      </CardContent>
-                    </Card>
-                  </TabsContent>
-                </Tabs>
-              </div>
+                      </div>
+                    </TabsContent>
+
+                    <TabsContent value="culture" className="mt-6">
+                      <div className="space-y-4">
+                        <div>
+                          <h4 className="font-semibold mb-2 flex items-center gap-2">
+                            <Palette className="w-5 h-5 text-orange-600" />
+                            Traditional Arts & Crafts
+                          </h4>
+                          <div className="flex flex-wrap gap-2">
+                            {selectedRegion.artifacts.map((artifact) => (
+                              <Badge key={artifact} variant="outline">{artifact}</Badge>
+                            ))}
+                          </div>
+                        </div>
+                        <div>
+                          <h4 className="font-semibold mb-2 flex items-center gap-2">
+                            <Star className="w-5 h-5 text-orange-600" />
+                            Festivals & Celebrations
+                          </h4>
+                          <div className="flex flex-wrap gap-2">
+                            {selectedRegion.festivals.map((festival) => (
+                              <Badge key={festival} variant="secondary">{festival}</Badge>
+                            ))}
+                          </div>
+                        </div>
+                        <div>
+                          <h4 className="font-semibold mb-2 flex items-center gap-2">
+                            <Heart className="w-5 h-5 text-orange-600" />
+                            Spiritual Traditions
+                          </h4>
+                          <div className="flex flex-wrap gap-2">
+                            {selectedRegion.spirituality.map((practice) => (
+                              <Badge key={practice} className="bg-purple-100 text-purple-800">{practice}</Badge>
+                            ))}
+                          </div>
+                        </div>
+                      </div>
+                    </TabsContent>
+
+                    <TabsContent value="livelihood" className="mt-6">
+                      <div className="space-y-4">
+                        <div>
+                          <h4 className="font-semibold mb-2 flex items-center gap-2">
+                            <Home className="w-5 h-5 text-orange-600" />
+                            Traditional Livelihoods
+                          </h4>
+                          <div className="flex flex-wrap gap-2">
+                            {selectedRegion.livelihoods.map((livelihood) => (
+                              <Badge key={livelihood} variant="outline">{livelihood}</Badge>
+                            ))}
+                          </div>
+                        </div>
+                        <div>
+                          <h4 className="font-semibold mb-2 flex items-center gap-2">
+                            <Star className="w-5 h-5 text-orange-600" />
+                            Modern Influence
+                          </h4>
+                          <div className="flex flex-wrap gap-2">
+                            {selectedRegion.modernInfluence.map((influence) => (
+                              <Badge key={influence} className="bg-green-100 text-green-800">{influence}</Badge>
+                            ))}
+                          </div>
+                        </div>
+                        <div>
+                          <h4 className="font-semibold mb-2 flex items-center gap-2">
+                            <Palette className="w-5 h-5 text-orange-600" />
+                            Cultural Practices
+                          </h4>
+                          <div className="flex flex-wrap gap-2">
+                            {selectedRegion.traditions.map((tradition) => (
+                              <Badge key={tradition} variant="secondary">{tradition}</Badge>
+                            ))}
+                          </div>
+                        </div>
+                      </div>
+                    </TabsContent>
+
+                    <TabsContent value="heritage" className="mt-6">
+                      <div className="space-y-4">
+                        <div>
+                          <h4 className="font-semibold mb-2 flex items-center gap-2">
+                            <BookOpen className="w-5 h-5 text-orange-600" />
+                            Historical Highlights
+                          </h4>
+                          <div className="flex flex-wrap gap-2">
+                            {selectedRegion.highlights.map((highlight) => (
+                              <Badge key={highlight} className="bg-amber-100 text-amber-800">{highlight}</Badge>
+                            ))}
+                          </div>
+                        </div>
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-6">
+                          <Card className="p-4">
+                            <h5 className="font-medium mb-2">Cultural Preservation</h5>
+                            <p className="text-sm text-gray-600 dark:text-gray-300">
+                              Ongoing efforts to preserve languages, traditions, and cultural practices for future generations.
+                            </p>
+                          </Card>
+                          <Card className="p-4">
+                            <h5 className="font-medium mb-2">Modern Adaptation</h5>
+                            <p className="text-sm text-gray-600 dark:text-gray-300">
+                              How traditional cultures adapt and thrive in contemporary African societies.
+                            </p>
+                          </Card>
+                        </div>
+                      </div>
+                    </TabsContent>
+                  </Tabs>
+                </div>
+              </motion.div>
             </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </div>
+          )}
+        </AnimatePresence>
+      </div>
+    </section>
   );
-};
-
-export default InteractiveCulturalMap;
+}
