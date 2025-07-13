@@ -1,78 +1,109 @@
-import { Route, Switch } from "wouter";
-import { useAuth } from "@/hooks/useAuth";
-import { useEffect } from "react";
-import { useToast } from "@/hooks/use-toast";
-
-// Admin Pages
-import AdminLogin from "./Login";
-import AdminDashboard from "./Dashboard";
-import AdminUsers from "./Users";
-import AdminContent from "./Content";
-import AdminAnalytics from "./Analytics";
-import AdminSettings from "./Settings";
-import TvContentCRM from "./TvContent";
-// import MarketplaceCms from "./MarketplaceCms";
-// import LanguageCms from "./LanguageCms"; 
-// import ResearchCms from "./ResearchCms";
-// import CorrespondentsCms from "./CorrespondentsCms";
-import CommunityManager from "./CommunityManager";
-import CulturalMapManager from "./CulturalMapManager";
-import RoleManager from "./RoleManager";
+import { Switch, Route, useLocation } from "wouter";
+import { useState, useEffect } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { apiRequest } from "@/lib/queryClient";
 import AdminLayout from "./AdminLayout";
+import Dashboard from "./Dashboard";
+import TvContentManager from "./TvContentManager";
+import Users from "./Users";
+import Analytics from "./Analytics";
+import Settings from "./Settings";
+import Login from "./Login";
 
-function AdminRouter() {
-  const { user, isLoading, isAuthenticated } = useAuth();
-  const { toast } = useToast();
+interface AdminUser {
+  id: string;
+  email: string;
+  role: string;
+  isAuthenticated: boolean;
+}
 
-  // Check if user has admin token
-  const hasAdminAccess = () => {
-    const adminToken = localStorage.getItem("admin_token");
-    console.log("Checking admin access, token exists:", !!adminToken);
-    return adminToken !== null;
+export default function AdminRouter() {
+  const [location] = useLocation();
+  const [adminUser, setAdminUser] = useState<AdminUser | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+
+  // Check admin authentication
+  useEffect(() => {
+    const checkAdminAuth = async () => {
+      try {
+        const token = localStorage.getItem("adminToken");
+        if (!token) {
+          setIsLoading(false);
+          return;
+        }
+
+        const response = await apiRequest("GET", "/api/auth/user", {}, {
+          headers: { Authorization: `Bearer ${token}` }
+        });
+
+        if (response && (response.role === "admin" || response.role === "super_admin")) {
+          setAdminUser({
+            id: response.id,
+            email: response.email,
+            role: response.role,
+            isAuthenticated: true
+          });
+        }
+      } catch (error) {
+        console.error("Admin auth check failed:", error);
+        localStorage.removeItem("adminToken");
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    checkAdminAuth();
+  }, []);
+
+  const handleAdminLogin = (userData: any, token: string) => {
+    localStorage.setItem("adminToken", token);
+    setAdminUser({
+      id: userData.id,
+      email: userData.email,
+      role: userData.role,
+      isAuthenticated: true
+    });
   };
 
-  // Show loading state
+  const handleAdminLogout = () => {
+    localStorage.removeItem("adminToken");
+    setAdminUser(null);
+  };
+
   if (isLoading) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="animate-spin w-8 h-8 border-4 border-primary border-t-transparent rounded-full" />
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-16 w-16 border-4 border-orange-600 border-t-transparent mx-auto mb-4"></div>
+          <p className="text-gray-600 font-medium">Loading admin portal...</p>
+        </div>
       </div>
     );
   }
 
-  // Show login page if no admin access
-  if (!hasAdminAccess()) {
-    return <AdminLogin />;
+  // If not authenticated, show login
+  if (!adminUser?.isAuthenticated) {
+    return <Login onLogin={handleAdminLogin} />;
   }
 
   return (
-    <AdminLayout>
+    <AdminLayout user={adminUser} onLogout={handleAdminLogout}>
       <Switch>
-        <Route path="/admin" component={AdminDashboard} />
-        <Route path="/admin/dashboard" component={AdminDashboard} />
-        <Route path="/admin/users" component={AdminUsers} />
-        <Route path="/admin/roles" component={RoleManager} />
-        <Route path="/admin/content" component={AdminContent} />
-        <Route path="/admin/analytics" component={AdminAnalytics} />
-        <Route path="/admin/settings" component={AdminSettings} />
-        
-        {/* Platform CMS Routes */}
-        <Route path="/admin/tv" component={lazy(() => import("./TvContentManager"))} />
-        <Route path="/admin/tv-cms" component={lazy(() => import("./TvContentManager"))} />
-        {/* <Route path="/admin/marketplace-cms" component={MarketplaceCms} />
-        <Route path="/admin/language-cms" component={LanguageCms} />
-        <Route path="/admin/research-cms" component={ResearchCms} />
-        <Route path="/admin/correspondents-cms" component={CorrespondentsCms} /> */}
-        
-        {/* Community & Cultural Management */}
-        <Route path="/admin/community" component={CommunityManager} />
-        <Route path="/admin/cultural-map" component={CulturalMapManager} />
-        
-        {/* Default fallback */}
-        <Route component={AdminDashboard} />
+        <Route path="/admin" component={Dashboard} />
+        <Route path="/admin/dashboard" component={Dashboard} />
+        <Route path="/admin/tv-content" component={TvContentManager} />
+        <Route path="/admin/users" component={Users} />
+        <Route path="/admin/analytics" component={Analytics} />
+        <Route path="/admin/settings" component={Settings} />
+        <Route>
+          <div className="flex items-center justify-center h-96">
+            <div className="text-center">
+              <h2 className="text-2xl font-bold text-gray-900 mb-4">Page Not Found</h2>
+              <p className="text-gray-600">The admin page you're looking for doesn't exist.</p>
+            </div>
+          </div>
+        </Route>
       </Switch>
     </AdminLayout>
   );
 }
-
-export default AdminRouter;

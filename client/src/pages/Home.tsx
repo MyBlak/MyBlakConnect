@@ -1,1048 +1,556 @@
+import { useState, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { motion } from "framer-motion";
+import { apiRequest } from "@/lib/queryClient";
 import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
+import { Separator } from "@/components/ui/separator";
 import { 
-  Play, 
-  ShoppingBag, 
-  BookOpen, 
-  Languages, 
-  Users, 
-  Search,
-  MapPin,
-  Star,
-  ArrowRight,
-  Globe,
-  Heart,
-  MessageSquare,
-  UserPlus
+  Play, BookOpen, Store, Search, Users, Globe, Star, ArrowRight,
+  Tv, GraduationCap, FileText, MessageCircle, Compass, Heart,
+  TrendingUp, Clock, Eye, Zap, Map, Music, Crown, Shield,
+  ChevronRight, ExternalLink, Mail, MapPin, Calendar, Award
 } from "lucide-react";
-import InteractiveCulturalMap from "@/components/InteractiveCulturalMap";
-import CommunityFeed from "@/components/community/CommunityFeed";
-import myBlakLogo from "@assets/Blak logo _1750303556251.png";
-import heroImage1 from "@assets/pexels-ali-drabo-10956272-13670802_1750303465033.jpg";
-import heroImage2 from "@assets/pexels-bestbe-models-975242-2045018_1750303465035.jpg";
-import heroImage3 from "@assets/pexels-breston-kenya-477564-2600339_1750303465033.jpg";
+import { cn } from "@/lib/utils";
+
+interface Platform {
+  id: string;
+  name: string;
+  description: string;
+  icon: React.ReactNode;
+  route: string;
+  color: string;
+  bgColor: string;
+  stats?: {
+    content: number;
+    users: number;
+  };
+}
+
+interface Story {
+  id: string;
+  title: string;
+  excerpt: string;
+  category: string;
+  author: string;
+  readTime: string;
+  image?: string;
+}
+
+interface Testimonial {
+  id: string;
+  name: string;
+  location: string;
+  content: string;
+  rating: number;
+  avatar?: string;
+  role: string;
+}
+
+const platforms: Platform[] = [
+  {
+    id: "tv",
+    name: "MyBlak TV",
+    description: "Stream authentic African documentaries, cultural stories, and educational content",
+    icon: <Tv className="h-8 w-8" />,
+    route: "/tv",
+    color: "text-red-600",
+    bgColor: "bg-red-50 hover:bg-red-100",
+    stats: { content: 500, users: 12000 }
+  },
+  {
+    id: "marketplace",
+    name: "Marketplace",
+    description: "Discover and support African artisans, crafts, and heritage products",
+    icon: <Store className="h-8 w-8" />,
+    route: "/marketplace",
+    color: "text-green-600",
+    bgColor: "bg-green-50 hover:bg-green-100",
+    stats: { content: 2500, users: 8500 }
+  },
+  {
+    id: "research",
+    name: "Research Portal",
+    description: "Access academic papers, traditional knowledge, and cultural research",
+    icon: <FileText className="h-8 w-8" />,
+    route: "/research",
+    color: "text-blue-600",
+    bgColor: "bg-blue-50 hover:bg-blue-100",
+    stats: { content: 750, users: 3200 }
+  },
+  {
+    id: "language-hub",
+    name: "Language Hub",
+    description: "Learn African languages with cultural context and native speakers",
+    icon: <GraduationCap className="h-8 w-8" />,
+    route: "/language-hub",
+    color: "text-purple-600",
+    bgColor: "bg-purple-50 hover:bg-purple-100",
+    stats: { content: 180, users: 5600 }
+  },
+  {
+    id: "correspondents",
+    name: "Correspondents",
+    description: "Share stories from across Africa and earn through authentic storytelling",
+    icon: <MessageCircle className="h-8 w-8" />,
+    route: "/correspondents",
+    color: "text-indigo-600",
+    bgColor: "bg-indigo-50 hover:bg-indigo-100",
+    stats: { content: 890, users: 4100 }
+  },
+  {
+    id: "true-identity",
+    name: "True Identity",
+    description: "Discover your African heritage, connect with your roots and cultural journey",
+    icon: <Compass className="h-8 w-8" />,
+    route: "/true-identity",
+    color: "text-orange-600",
+    bgColor: "bg-orange-50 hover:bg-orange-100",
+    stats: { content: 320, users: 7800 }
+  }
+];
+
+const featuredStories: Story[] = [
+  {
+    id: "1",
+    title: "Ancient Libraries of Timbuktu: Preserving African Knowledge",
+    excerpt: "Discover how centuries-old manuscripts in Timbuktu continue to inspire modern African scholarship and education.",
+    category: "Research",
+    author: "Dr. Amina Kone",
+    readTime: "8 min read",
+    image: "/api/placeholder/400/200"
+  },
+  {
+    id: "2",
+    title: "Learning Yoruba: A Journey Through Language and Culture",
+    excerpt: "Follow Maria's experience learning Yoruba and connecting with her Nigerian heritage through language.",
+    category: "Language Hub",
+    author: "Maria Santos",
+    readTime: "5 min read",
+    image: "/api/placeholder/400/200"
+  },
+  {
+    id: "3",
+    title: "Ethiopian Coffee Ceremony: Sacred Traditions",
+    excerpt: "Experience the spiritual and social significance of Ethiopia's traditional coffee ceremony in this documentary.",
+    category: "MyBlak TV",
+    author: "Habtamu Desta",
+    readTime: "12 min read",
+    image: "/api/placeholder/400/200"
+  }
+];
+
+const testimonials: Testimonial[] = [
+  {
+    id: "1",
+    name: "Kwame Asante",
+    location: "Accra, Ghana",
+    content: "MyBlak has reconnected me with my roots. The cultural content is authentic and deeply moving.",
+    rating: 5,
+    role: "Cultural Researcher",
+    avatar: "/api/placeholder/60/60"
+  },
+  {
+    id: "2",
+    name: "Amara Johnson",
+    location: "Lagos, Nigeria",
+    content: "As a vendor on the marketplace, I've been able to share my family's traditional crafts with the world.",
+    rating: 5,
+    role: "Artisan & Vendor",
+    avatar: "/api/placeholder/60/60"
+  },
+  {
+    id: "3",
+    name: "Zuri Mwangi",
+    location: "Nairobi, Kenya",
+    content: "The language courses helped me reconnect with my grandmother's stories in Kikuyu.",
+    rating: 5,
+    role: "Student",
+    avatar: "/api/placeholder/60/60"
+  }
+];
 
 export default function Home() {
-  const { data: platforms, isLoading: platformsLoading } = useQuery({
-    queryKey: ["/api/platforms"],
+  const [email, setEmail] = useState("");
+  const [isSubscribed, setIsSubscribed] = useState(false);
+  const [activeStoryIndex, setActiveStoryIndex] = useState(0);
+
+  // Fetch platform stats
+  const { data: stats } = useQuery({
+    queryKey: ["/api/platform-stats"],
+    queryFn: () => apiRequest("GET", "/api/platform-stats"),
+    staleTime: 5 * 60 * 1000, // 5 minutes
   });
 
-  const { data: stories, isLoading: storiesLoading } = useQuery({
-    queryKey: ["/api/stories"],
-  });
+  // Auto-rotate featured stories
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setActiveStoryIndex((prev) => (prev + 1) % featuredStories.length);
+    }, 6000);
+    return () => clearInterval(interval);
+  }, []);
 
-  const { data: testimonials, isLoading: testimonialsLoading } = useQuery({
-    queryKey: ["/api/testimonials"],
-  });
+  const handleNewsletterSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!email.trim()) return;
 
-  // Mock authentication state for demo - replace with actual auth
-  const isAuthenticated = false; // This would come from your auth system
-  const user = null; // This would come from your auth system
-
-  // Fallback platform data with visual placeholders
-  const fallbackPlatforms = [
-    {
-      id: 1,
-      name: "MyBlak TV",
-      slug: "tv",
-      description: "Streaming platform for African folktales, documentaries, and cultural content",
-      shortDescription: "Watch Stories",
-      route: "/tv",
-      category: "Entertainment"
-    },
-    {
-      id: 2,
-      name: "Marketplace",
-      slug: "marketplace", 
-      description: "Connect with African vendors and discover authentic cultural products",
-      shortDescription: "Shop African",
-      route: "/marketplace",
-      category: "Commerce"
-    },
-    {
-      id: 3,
-      name: "Research Portal",
-      slug: "research",
-      description: "Searchable knowledge base of African cultural history and traditions",
-      shortDescription: "Explore Heritage",
-      route: "/research",
-      category: "Education"
-    },
-    {
-      id: 4,
-      name: "Language Hub",
-      slug: "language",
-      description: "Learn African languages through gamified courses and cultural context",
-      shortDescription: "Learn Languages",
-      route: "/language",
-      category: "Education"
-    },
-    {
-      id: 5,
-      name: "Correspondents",
-      slug: "correspondents",
-      description: "Community-driven content submission and cultural storytelling",
-      shortDescription: "Share Stories",
-      route: "/correspondents",
-      category: "Community"
-    },
-    {
-      id: 6,
-      name: "True Identity",
-      slug: "identity",
-      description: "Discover your cultural heritage and ancestral journey",
-      shortDescription: "Find Your Roots",
-      route: "/identity",
-      category: "Discovery"
-    }
-  ];
-
-  // Use fallback data if API data isn't available
-  const displayPlatforms = platforms || fallbackPlatforms;
-
-  const platformIcons = {
-    tv: Play,
-    marketplace: ShoppingBag,
-    research: BookOpen,
-    language: Languages,
-    correspondents: Users,
-    identity: Search,
-  };
-
-  const platformColors = {
-    tv: "bg-orange-500",
-    marketplace: "bg-amber-500", 
-    research: "bg-green-500",
-    language: "bg-purple-500",
-    correspondents: "bg-red-500",
-    identity: "bg-blue-500",
-  };
-
-  // Platform preview images and unique visual content
-  const platformPreviews = {
-    tv: {
-      image: heroImage1, // African documentary scene
-      gradient: "from-orange-500/20 to-red-500/20",
-      features: ["4K Streaming", "Live Events", "Cultural Docs"],
-      stats: "12K+ Videos"
-    },
-    marketplace: {
-      image: heroImage2, // African marketplace/crafts
-      gradient: "from-amber-500/20 to-yellow-500/20", 
-      features: ["Authentic Crafts", "Verified Vendors", "Global Shipping"],
-      stats: "5K+ Products"
-    },
-    research: {
-      image: heroImage3, // African scholars/books
-      gradient: "from-green-500/20 to-emerald-500/20",
-      features: ["Academic Papers", "Historical Archives", "Expert Insights"],
-      stats: "2K+ Articles"
-    },
-    language: {
-      image: heroImage1, // Can reuse with different treatment
-      gradient: "from-purple-500/20 to-indigo-500/20",
-      features: ["50+ Languages", "Interactive Lessons", "Cultural Context"],
-      stats: "1K+ Lessons"
-    },
-    correspondents: {
-      image: heroImage2, // Community/people focused
-      gradient: "from-red-500/20 to-pink-500/20",
-      features: ["Local Reports", "Community Stories", "Earn Rewards"],
-      stats: "800+ Reports"
-    },
-    identity: {
-      image: heroImage3, // Heritage/identity focused
-      gradient: "from-blue-500/20 to-cyan-500/20",
-      features: ["Heritage Discovery", "Cultural Journey", "Family Connections"],
-      stats: "3K+ Profiles"
+    try {
+      await apiRequest("POST", "/api/newsletter/subscribe", { email });
+      setIsSubscribed(true);
+      setEmail("");
+    } catch (error) {
+      console.error("Newsletter subscription failed:", error);
     }
   };
+
+  const totalUsers = stats?.totalUsers || 42000;
+  const totalContent = stats?.totalContent || 6200;
 
   return (
-    <div className="min-h-screen">
+    <div className="min-h-screen bg-gradient-to-br from-orange-50 via-white to-amber-50">
       {/* Navigation */}
-      <nav className="fixed top-0 w-full z-50 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 border-b">
-        <div className="container mx-auto px-4 h-16 flex items-center justify-between">
-          <div className="flex items-center space-x-2">
-            <img src={myBlakLogo} alt="MyBlak" className="h-8 w-8" />
-            <span className="font-bold text-xl text-amber-600">MyBlak</span>
-          </div>
-          
-          <div className="hidden md:flex items-center space-x-6">
-            <Link href="/marketplace">
-              <Button variant="ghost">Marketplace</Button>
-            </Link>
-            <Link href="/tv">
-              <Button variant="ghost">TV</Button>
-            </Link>
-            <Link href="/research">
-              <Button variant="ghost">Research</Button>
-            </Link>
-            <Link href="/language">
-              <Button variant="ghost">Language Hub</Button>
-            </Link>
-            <Link href="/correspondents">
-              <Button variant="ghost">Correspondents</Button>
-            </Link>
-          </div>
-
-          <div className="flex items-center space-x-2">
-            <Link href="/login">
-              <Button variant="outline">Login</Button>
-            </Link>
-            <Link href="/register">
-              <Button className="bg-amber-600 hover:bg-amber-700">Join MyBlak</Button>
-            </Link>
+      <nav className="bg-white/80 backdrop-blur-sm border-b border-orange-100 sticky top-0 z-50">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex justify-between items-center h-16">
+            <div className="flex items-center space-x-3">
+              <div className="h-10 w-10 bg-gradient-to-br from-orange-600 to-amber-600 rounded-lg flex items-center justify-center">
+                <Crown className="h-6 w-6 text-white" />
+              </div>
+              <h1 className="text-2xl font-bold bg-gradient-to-r from-orange-600 to-amber-600 bg-clip-text text-transparent">
+                MyBlak
+              </h1>
+            </div>
+            <div className="hidden md:flex items-center space-x-6">
+              <Link href="/tv" className="text-gray-600 hover:text-orange-600 transition-colors">TV</Link>
+              <Link href="/marketplace" className="text-gray-600 hover:text-orange-600 transition-colors">Marketplace</Link>
+              <Link href="/research" className="text-gray-600 hover:text-orange-600 transition-colors">Research</Link>
+              <Link href="/language-hub" className="text-gray-600 hover:text-orange-600 transition-colors">Languages</Link>
+              <Link href="/auth" className="bg-gradient-to-r from-orange-600 to-amber-600 text-white px-4 py-2 rounded-lg hover:shadow-lg transition-all">
+                Join MyBlak
+              </Link>
+            </div>
           </div>
         </div>
       </nav>
 
       {/* Hero Section */}
-      <section className="relative pt-16 min-h-screen flex items-center justify-center overflow-hidden">
-        {/* Background Pattern */}
-        <div className="absolute inset-0 opacity-5">
-          <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,rgba(251,191,36,0.3),transparent_50%)]" />
-          <div className="absolute inset-0" style={{
-            backgroundImage: `url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23f59e0b' fill-opacity='0.1'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")`,
-          }} />
-        </div>
-
-        <div className="container mx-auto px-4 text-center relative z-10">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8 }}
-            className="max-w-4xl mx-auto"
-          >
-            <h1 className="text-4xl md:text-6xl font-bold mb-6 bg-gradient-to-r from-amber-600 via-orange-500 to-red-500 bg-clip-text text-transparent">
-              Connect Africa to the World
+      <section className="relative overflow-hidden py-20 lg:py-32">
+        <div className="absolute inset-0 bg-gradient-to-r from-orange-600/10 to-amber-600/10"></div>
+        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center">
+            <h1 className="text-5xl lg:text-7xl font-bold text-gray-900 mb-6">
+              Celebrate
+              <span className="block bg-gradient-to-r from-orange-600 to-amber-600 bg-clip-text text-transparent">
+                African Heritage
+              </span>
             </h1>
-            <p className="text-xl md:text-2xl text-muted-foreground mb-8 leading-relaxed">
-              Discover authentic African culture through commerce, content, and community. 
-              Explore our comprehensive ecosystem of platforms celebrating African heritage.
+            <p className="text-xl lg:text-2xl text-gray-600 mb-8 max-w-4xl mx-auto leading-relaxed">
+              Connect with authentic African culture through streaming, marketplace, research, 
+              language learning, storytelling, and heritage discovery all in one unified platform.
             </p>
             
-            <div className="flex flex-col sm:flex-row gap-4 justify-center mb-12">
-              <Link href="/marketplace">
-                <Button size="lg" className="bg-amber-600 hover:bg-amber-700 text-lg px-8">
-                  <ShoppingBag className="mr-2 h-5 w-5" />
-                  Shop African
-                </Button>
-              </Link>
-              <Link href="/tv">
-                <Button size="lg" variant="outline" className="text-lg px-8">
-                  <Play className="mr-2 h-5 w-5" />
-                  Watch Stories
-                </Button>
-              </Link>
-            </div>
-
-            {/* Hero Images */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
-              <motion.div
-                initial={{ opacity: 0, scale: 0.9 }}
-                animate={{ opacity: 1, scale: 1 }}
-                transition={{ duration: 0.8, delay: 0.2 }}
-                className="relative group cursor-pointer"
-              >
-                <img
-                  src={heroImage1}
-                  alt="African Heritage"
-                  className="w-full h-64 object-cover rounded-lg shadow-lg group-hover:shadow-xl transition-shadow"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent rounded-lg" />
-                <div className="absolute bottom-4 left-4 text-white">
-                  <h3 className="font-semibold">Cultural Heritage</h3>
-                  <p className="text-sm opacity-90">Authentic traditions</p>
-                </div>
-              </motion.div>
-
-              <motion.div
-                initial={{ opacity: 0, scale: 0.9 }}
-                animate={{ opacity: 1, scale: 1 }}
-                transition={{ duration: 0.8, delay: 0.4 }}
-                className="relative group cursor-pointer"
-              >
-                <img
-                  src={heroImage2}
-                  alt="African Unity"
-                  className="w-full h-64 object-cover rounded-lg shadow-lg group-hover:shadow-xl transition-shadow"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent rounded-lg" />
-                <div className="absolute bottom-4 left-4 text-white">
-                  <h3 className="font-semibold">Community Unity</h3>
-                  <p className="text-sm opacity-90">Connected cultures</p>
-                </div>
-              </motion.div>
-
-              <motion.div
-                initial={{ opacity: 0, scale: 0.9 }}
-                animate={{ opacity: 1, scale: 1 }}
-                transition={{ duration: 0.8, delay: 0.6 }}
-                className="relative group cursor-pointer"
-              >
-                <img
-                  src={heroImage3}
-                  alt="African Innovation"
-                  className="w-full h-64 object-cover rounded-lg shadow-lg group-hover:shadow-xl transition-shadow"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent rounded-lg" />
-                <div className="absolute bottom-4 left-4 text-white">
-                  <h3 className="font-semibold">Modern Innovation</h3>
-                  <p className="text-sm opacity-90">Digital heritage</p>
-                </div>
-              </motion.div>
-            </div>
-          </motion.div>
-        </div>
-      </section>
-
-      {/* Enhanced Platforms Menu Section */}
-      <section className="py-20 bg-gradient-to-br from-amber-50 via-orange-50 to-red-50 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900 relative overflow-hidden">
-        {/* Background Pattern */}
-        <div className="absolute inset-0 opacity-5">
-          <div className="absolute top-10 left-10 w-32 h-32 border-2 border-amber-400 rotate-45"></div>
-          <div className="absolute top-32 right-20 w-24 h-24 border-2 border-orange-400 rotate-12"></div>
-          <div className="absolute bottom-20 left-1/4 w-28 h-28 border-2 border-red-400 -rotate-12"></div>
-          <div className="absolute bottom-32 right-16 w-20 h-20 border-2 border-yellow-400 rotate-45"></div>
-        </div>
-
-        <div className="container mx-auto px-4 relative z-10">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8 }}
-            viewport={{ once: true }}
-            className="text-center mb-16"
-          >
-            <div className="inline-flex items-center gap-2 bg-amber-100 dark:bg-amber-900/30 px-4 py-2 rounded-full mb-6">
-              <div className="w-2 h-2 bg-amber-500 rounded-full animate-pulse"></div>
-              <span className="text-amber-700 dark:text-amber-300 font-medium text-sm">6 INTERCONNECTED PLATFORMS</span>
-            </div>
-            <h2 className="text-4xl md:text-5xl font-bold mb-6 bg-gradient-to-r from-amber-600 via-orange-600 to-red-600 bg-clip-text text-transparent">
-              Platform Menu
-            </h2>
-            <p className="text-xl text-muted-foreground max-w-3xl mx-auto leading-relaxed">
-              Choose your gateway to authentic African culture. Each platform offers unique experiences, 
-              from streaming content to marketplace treasures.
-            </p>
-          </motion.div>
-
-          {/* Enhanced Platform Grid with Menu-like Design */}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 max-w-7xl mx-auto">
-            {displayPlatforms.map((platform: any, index: number) => {
-              const Icon = platformIcons[platform.slug as keyof typeof platformIcons];
-              const colorClass = platformColors[platform.slug as keyof typeof platformColors];
-              const preview = platformPreviews[platform.slug as keyof typeof platformPreviews];
-              
-              return (
-                <motion.div
-                  key={platform.id}
-                  initial={{ opacity: 0, y: 30, scale: 0.95 }}
-                  whileInView={{ opacity: 1, y: 0, scale: 1 }}
-                  transition={{ 
-                    duration: 0.6, 
-                    delay: index * 0.1,
-                    type: "spring",
-                    stiffness: 100
-                  }}
-                  viewport={{ once: true }}
-                  whileHover={{ y: -8, scale: 1.02 }}
-                  className="group"
-                >
-                  <Link href={platform.route}>
-                    <Card className="group relative overflow-hidden bg-white/90 dark:bg-gray-900/90 backdrop-blur-sm border-2 border-transparent hover:border-amber-200 dark:hover:border-amber-800 transition-all duration-500 cursor-pointer h-full shadow-xl hover:shadow-2xl">
-                      {/* Preview Image Background */}
-                      <div className="absolute inset-0 opacity-30 group-hover:opacity-40 transition-opacity duration-500">
-                        <img 
-                          src={preview?.image} 
-                          alt={platform.name}
-                          className="w-full h-full object-cover"
-                        />
-                        <div className={`absolute inset-0 bg-gradient-to-br ${preview?.gradient}`}></div>
-                      </div>
-                      
-                      {/* Content Overlay */}
-                      <div className="relative z-10 h-full flex flex-col">
-                        {/* Preview Section */}
-                        <div className="relative h-32 mb-4 rounded-t-lg overflow-hidden">
-                          <img 
-                            src={preview?.image} 
-                            alt={`${platform.name} preview`}
-                            className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
-                          />
-                          <div className={`absolute inset-0 bg-gradient-to-t ${preview?.gradient} to-transparent`}></div>
-                          
-                          {/* Platform Icon Overlay */}
-                          <div className="absolute top-3 left-3">
-                            <div className={`w-12 h-12 rounded-xl ${colorClass} flex items-center justify-center shadow-lg backdrop-blur-sm bg-opacity-90`}>
-                              <Icon className="h-6 w-6 text-white" />
-                            </div>
-                          </div>
-                          
-                          {/* Stats Badge */}
-                          <div className="absolute top-3 right-3">
-                            <div className="bg-black/50 backdrop-blur-sm text-white px-2 py-1 rounded-lg text-xs font-medium">
-                              {preview?.stats}
-                            </div>
-                          </div>
-
-                          {/* Platform Category */}
-                          <div className="absolute bottom-3 left-3">
-                            <Badge variant="secondary" className="bg-white/80 backdrop-blur-sm text-gray-900 text-xs">
-                              {platform.category || 'Platform'}
-                            </Badge>
-                          </div>
-                        </div>
-
-                        <CardHeader className="text-center pb-2 flex-shrink-0">
-                          <CardTitle className="text-xl font-bold mb-2 group-hover:text-amber-600 dark:group-hover:text-amber-400 transition-colors duration-300">
-                            {platform.name}
-                          </CardTitle>
-                          <CardDescription className="text-sm font-medium text-gray-600 dark:text-gray-300">
-                            {platform.shortDescription}
-                          </CardDescription>
-                        </CardHeader>
-
-                        <CardContent className="pt-0 flex-grow flex flex-col justify-between">
-                          <div>
-                            <p className="text-sm text-muted-foreground mb-4 leading-relaxed">
-                              {platform.description}
-                            </p>
-
-                            {/* Platform Features */}
-                            <div className="mb-4">
-                              <div className="flex flex-wrap gap-1 justify-center">
-                                {preview?.features.map((feature, idx) => (
-                                  <Badge 
-                                    key={idx} 
-                                    variant="outline" 
-                                    className="text-xs px-2 py-1 opacity-70 group-hover:opacity-100 transition-opacity"
-                                  >
-                                    {feature}
-                                  </Badge>
-                                ))}
-                              </div>
-                            </div>
-                          </div>
-
-                          {/* Enhanced Action Button */}
-                          <div className="flex items-center justify-center mt-auto">
-                            <div className="inline-flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-amber-500 to-orange-500 text-white rounded-full font-medium text-sm group-hover:from-amber-600 group-hover:to-orange-600 group-hover:shadow-lg transform group-hover:scale-105 transition-all duration-300">
-                              <span>Enter Platform</span>
-                              <ArrowRight className="h-4 w-4 group-hover:translate-x-1 transition-transform duration-300" />
-                            </div>
-                          </div>
-
-                          {/* Platform Status */}
-                          <div className="mt-3 flex justify-center items-center gap-4 text-xs text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity duration-300 delay-200">
-                            <div className="flex items-center gap-1">
-                              <div className="w-1.5 h-1.5 bg-green-500 rounded-full animate-pulse"></div>
-                              <span>Live</span>
-                            </div>
-                            <div className="flex items-center gap-1">
-                              <Users className="h-3 w-3" />
-                              <span>{Math.floor(Math.random() * 15 + 10)}K+ active</span>
-                            </div>
-                          </div>
-                        </CardContent>
-                      </div>
-
-                      {/* Enhanced Hover Effects */}
-                      <div className="absolute inset-0 border-2 border-amber-400/50 rounded-lg opacity-0 group-hover:opacity-100 scale-105 group-hover:scale-100 transition-all duration-500"></div>
-                      
-                      {/* Floating Elements */}
-                      <div className="absolute -top-2 -right-2 w-4 h-4 bg-amber-400 rounded-full opacity-0 group-hover:opacity-100 group-hover:animate-bounce transition-all duration-300 delay-200"></div>
-                      <div className="absolute -bottom-1 -left-1 w-3 h-3 bg-orange-400 rounded-full opacity-0 group-hover:opacity-100 group-hover:animate-pulse transition-all duration-300 delay-300"></div>
-                    </Card>
-                  </Link>
-                </motion.div>
-              );
-            })}
-          </div>
-
-          {/* Additional Menu Features */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.6 }}
-            viewport={{ once: true }}
-            className="mt-16 text-center"
-          >
-            <div className="inline-flex items-center gap-8 bg-white/50 dark:bg-gray-900/50 backdrop-blur-sm px-8 py-4 rounded-full border border-amber-200 dark:border-amber-800">
-              <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
-                <span>All platforms active</span>
-              </div>
-              <div className="w-px h-4 bg-gray-300 dark:bg-gray-600"></div>
-              <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                <Globe className="h-4 w-4" />
-                <span>50+ countries served</span>
-              </div>
-              <div className="w-px h-4 bg-gray-300 dark:bg-gray-600"></div>
-              <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                <Heart className="h-4 w-4" />
-                <span>Community driven</span>
-              </div>
-            </div>
-          </motion.div>
-        </div>
-      </section>
-
-      {/* Platform Featured Stories Section */}
-      <section className="py-20">
-        <div className="container mx-auto px-4">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8 }}
-            viewport={{ once: true }}
-            className="text-center mb-16"
-          >
-            <h2 className="text-3xl md:text-4xl font-bold mb-4">Platform Highlights</h2>
-            <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
-              Discover featured content from our Research Portal, Language Hub, and MyBlak TV
-            </p>
-          </motion.div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            {/* Research Portal Story */}
-            <motion.div
-              initial={{ opacity: 0, y: 30 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.8, delay: 0.1 }}
-              viewport={{ once: true }}
-            >
-              <Card className="group hover:shadow-xl transition-all duration-300 cursor-pointer h-full border-green-200 hover:border-green-400">
-                <div className="aspect-video bg-gradient-to-br from-green-100 to-emerald-200 rounded-t-lg overflow-hidden relative">
-                  <img
-                    src={heroImage3}
-                    alt="Ancient Mali Empire Research"
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-green-900/50 to-transparent"></div>
-                  <div className="absolute top-3 left-3">
-                    <div className="bg-green-500 text-white px-3 py-1 rounded-full text-xs font-medium flex items-center gap-1">
-                      <BookOpen className="h-3 w-3" />
-                      Research Portal
-                    </div>
-                  </div>
-                  <div className="absolute bottom-3 right-3">
-                    <Badge variant="secondary" className="bg-white/80 backdrop-blur-sm">
-                      Academic Paper
-                    </Badge>
-                  </div>
-                </div>
-                <CardHeader>
-                  <div className="flex items-center gap-2 mb-2">
-                    <Badge variant="secondary">
-                      <MapPin className="h-3 w-3 mr-1" />
-                      Mali
-                    </Badge>
-                    <Badge variant="outline">Historical Research</Badge>
-                  </div>
-                  <CardTitle className="group-hover:text-green-600 transition-colors">
-                    The Great Libraries of Timbuktu: Ancient Centers of Learning
-                  </CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <p className="text-muted-foreground mb-4 text-sm leading-relaxed">
-                    Explore the rich intellectual heritage of medieval Timbuktu, home to some of the world's greatest centers of Islamic scholarship and learning.
-                  </p>
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center text-sm text-muted-foreground">
-                      <Star className="h-4 w-4 mr-1 fill-current text-amber-500" />
-                      24,567 views
-                    </div>
-                    <a
-                      href="/research"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center text-sm font-medium text-green-600 hover:text-green-700 transition-colors"
-                      onClick={(e) => {
-                        e.preventDefault();
-                        window.open('/research', '_blank', 'noopener,noreferrer');
-                      }}
-                    >
-                      Read Research
-                      <ArrowRight className="ml-1 h-3 w-3" />
-                    </a>
-                  </div>
-                </CardContent>
-              </Card>
-            </motion.div>
-
-            {/* Language Hub Story */}
-            <motion.div
-              initial={{ opacity: 0, y: 30 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.8, delay: 0.2 }}
-              viewport={{ once: true }}
-            >
-              <Card className="group hover:shadow-xl transition-all duration-300 cursor-pointer h-full border-purple-200 hover:border-purple-400">
-                <div className="aspect-video bg-gradient-to-br from-purple-100 to-indigo-200 rounded-t-lg overflow-hidden relative">
-                  <img
-                    src={heroImage1}
-                    alt="Yoruba Language Learning"
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-purple-900/50 to-transparent"></div>
-                  <div className="absolute top-3 left-3">
-                    <div className="bg-purple-500 text-white px-3 py-1 rounded-full text-xs font-medium flex items-center gap-1">
-                      <Languages className="h-3 w-3" />
-                      Language Hub
-                    </div>
-                  </div>
-                  <div className="absolute bottom-3 right-3">
-                    <Badge variant="secondary" className="bg-white/80 backdrop-blur-sm">
-                      Interactive Course
-                    </Badge>
-                  </div>
-                </div>
-                <CardHeader>
-                  <div className="flex items-center gap-2 mb-2">
-                    <Badge variant="secondary">
-                      <MapPin className="h-3 w-3 mr-1" />
-                      Nigeria
-                    </Badge>
-                    <Badge variant="outline">Yoruba Language</Badge>
-                  </div>
-                  <CardTitle className="group-hover:text-purple-600 transition-colors">
-                    Master Yoruba: From Greetings to Cultural Expressions
-                  </CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <p className="text-muted-foreground mb-4 text-sm leading-relaxed">
-                    Learn authentic Yoruba through immersive lessons that connect language to culture, featuring native speakers and traditional contexts.
-                  </p>
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center text-sm text-muted-foreground">
-                      <Star className="h-4 w-4 mr-1 fill-current text-amber-500" />
-                      18,943 learners
-                    </div>
-                    <a
-                      href="/language"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center text-sm font-medium text-purple-600 hover:text-purple-700 transition-colors"
-                      onClick={(e) => {
-                        e.preventDefault();
-                        window.open('/language', '_blank', 'noopener,noreferrer');
-                      }}
-                    >
-                      Start Learning
-                      <ArrowRight className="ml-1 h-3 w-3" />
-                    </a>
-                  </div>
-                </CardContent>
-              </Card>
-            </motion.div>
-
-            {/* MyBlak TV Story */}
-            <motion.div
-              initial={{ opacity: 0, y: 30 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.8, delay: 0.3 }}
-              viewport={{ once: true }}
-            >
-              <Card className="group hover:shadow-xl transition-all duration-300 cursor-pointer h-full border-orange-200 hover:border-orange-400">
-                <div className="aspect-video bg-gradient-to-br from-orange-100 to-red-200 rounded-t-lg overflow-hidden relative">
-                  <img
-                    src={heroImage2}
-                    alt="Ethiopian Coffee Ceremony Documentary"
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-orange-900/50 to-transparent"></div>
-                  <div className="absolute top-3 left-3">
-                    <div className="bg-orange-500 text-white px-3 py-1 rounded-full text-xs font-medium flex items-center gap-1">
-                      <Play className="h-3 w-3" />
-                      MyBlak TV
-                    </div>
-                  </div>
-                  <div className="absolute bottom-3 right-3">
-                    <Badge variant="secondary" className="bg-white/80 backdrop-blur-sm">
-                      Documentary
-                    </Badge>
-                  </div>
-                  <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-                    <div className="w-16 h-16 bg-white/90 backdrop-blur-sm rounded-full flex items-center justify-center">
-                      <Play className="h-8 w-8 text-orange-600 ml-1" />
-                    </div>
-                  </div>
-                </div>
-                <CardHeader>
-                  <div className="flex items-center gap-2 mb-2">
-                    <Badge variant="secondary">
-                      <MapPin className="h-3 w-3 mr-1" />
-                      Ethiopia
-                    </Badge>
-                    <Badge variant="outline">Cultural Tradition</Badge>
-                  </div>
-                  <CardTitle className="group-hover:text-orange-600 transition-colors">
-                    Sacred Grounds: The Ethiopian Coffee Ceremony
-                  </CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <p className="text-muted-foreground mb-4 text-sm leading-relaxed">
-                    Experience the spiritual and social significance of Ethiopia's ancient coffee ceremony, a ritual that brings communities together.
-                  </p>
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center text-sm text-muted-foreground">
-                      <Star className="h-4 w-4 mr-1 fill-current text-amber-500" />
-                      156,780 views
-                    </div>
-                    <a
-                      href="/tv"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center text-sm font-medium text-orange-600 hover:text-orange-700 transition-colors"
-                      onClick={(e) => {
-                        e.preventDefault();
-                        window.open('/tv', '_blank', 'noopener,noreferrer');
-                      }}
-                    >
-                      Watch Now
-                      <ArrowRight className="ml-1 h-3 w-3" />
-                    </a>
-                  </div>
-                </CardContent>
-              </Card>
-            </motion.div>
-          </div>
-
-          {/* Call to Action for More Content */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.4 }}
-            viewport={{ once: true }}
-            className="text-center mt-12"
-          >
-            <div className="inline-flex items-center gap-6 bg-gradient-to-r from-amber-50 to-orange-50 dark:from-amber-900/20 dark:to-orange-900/20 px-8 py-4 rounded-full border border-amber-200 dark:border-amber-800">
-              <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
-                <span>Research Portal: 2,847+ articles</span>
-              </div>
-              <div className="w-px h-4 bg-gray-300 dark:bg-gray-600"></div>
-              <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                <div className="w-2 h-2 bg-purple-500 rounded-full animate-pulse"></div>
-                <span>Language Hub: 50+ languages</span>
-              </div>
-              <div className="w-px h-4 bg-gray-300 dark:bg-gray-600"></div>
-              <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                <div className="w-2 h-2 bg-orange-500 rounded-full animate-pulse"></div>
-                <span>MyBlak TV: 12,000+ videos</span>
-              </div>
-            </div>
-          </motion.div>
-        </div>
-      </section>
-
-      {/* Interactive Cultural Map Section */}
-      <section className="py-20 bg-gradient-to-br from-slate-50 via-amber-50 to-orange-50 dark:from-slate-900 dark:via-amber-900/10 dark:to-orange-900/10">
-        <div className="container mx-auto px-4">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8 }}
-            viewport={{ once: true }}
-            className="text-center mb-16"
-          >
-            <div className="inline-flex items-center gap-2 bg-amber-100 dark:bg-amber-900/30 px-4 py-2 rounded-full mb-6">
-              <Globe className="w-4 h-4 text-amber-600" />
-              <span className="text-amber-700 dark:text-amber-300 font-medium text-sm">CULTURAL EXPLORATION</span>
-            </div>
-            <h2 className="text-4xl md:text-5xl font-bold mb-6 bg-gradient-to-r from-amber-600 via-orange-600 to-red-600 bg-clip-text text-transparent">
-              African Cultural Map
-            </h2>
-            <p className="text-xl text-muted-foreground max-w-3xl mx-auto leading-relaxed">
-              Explore the rich tapestry of African cultures, tribes, ethnicities, and livelihoods across all regions of the continent. 
-              Click on any region to discover their unique heritage, traditions, and way of life.
-            </p>
-          </motion.div>
-
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.2 }}
-            viewport={{ once: true }}
-            className="bg-white dark:bg-gray-900 rounded-2xl shadow-2xl overflow-hidden border border-amber-200 dark:border-amber-800"
-          >
-            <div className="p-6 border-b border-gray-200 dark:border-gray-700">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-3">
-                  <div className="w-3 h-3 bg-green-500 rounded-full animate-pulse"></div>
-                  <span className="text-sm font-medium text-muted-foreground">Interactive Cultural Explorer</span>
-                </div>
-                <div className="flex items-center gap-4 text-xs text-muted-foreground">
-                  <span className="flex items-center gap-1">
-                    <Users className="h-3 w-3" />
-                    1.3B+ People
-                  </span>
-                  <span className="flex items-center gap-1">
-                    <Globe className="h-3 w-3" />
-                    54 Countries
-                  </span>
-                  <span className="flex items-center gap-1">
-                    <Heart className="h-3 w-3" />
-                    2000+ Languages
-                  </span>
-                </div>
-              </div>
-            </div>
-            
-            <InteractiveCulturalMap />
-            
-            <div className="p-6 bg-gradient-to-r from-amber-50 to-orange-50 dark:from-amber-900/20 dark:to-orange-900/20 border-t border-gray-200 dark:border-gray-700">
-              <div className="grid grid-cols-2 md:grid-cols-5 gap-4 text-center">
-                <div className="space-y-1">
-                  <div className="text-2xl font-bold text-orange-600">5</div>
-                  <div className="text-xs text-muted-foreground">Major Regions</div>
-                </div>
-                <div className="space-y-1">
-                  <div className="text-2xl font-bold text-green-600">1000+</div>
-                  <div className="text-xs text-muted-foreground">Ethnic Groups</div>
-                </div>
-                <div className="space-y-1">
-                  <div className="text-2xl font-bold text-blue-600">2000+</div>
-                  <div className="text-xs text-muted-foreground">Languages</div>
-                </div>
-                <div className="space-y-1">
-                  <div className="text-2xl font-bold text-purple-600">100+</div>
-                  <div className="text-xs text-muted-foreground">Traditional Crafts</div>
-                </div>
-                <div className="space-y-1">
-                  <div className="text-2xl font-bold text-red-600">∞</div>
-                  <div className="text-xs text-muted-foreground">Cultural Practices</div>
-                </div>
-              </div>
-            </div>
-          </motion.div>
-
-          {/* Additional Cultural Insights */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.4 }}
-            viewport={{ once: true }}
-            className="mt-12 text-center"
-          >
-            <div className="inline-flex items-center gap-6 bg-white/50 dark:bg-gray-900/50 backdrop-blur-sm px-8 py-4 rounded-full border border-amber-200 dark:border-amber-800">
-              <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                <div className="w-2 h-2 bg-orange-500 rounded-full animate-pulse"></div>
-                <span>Click regions to explore cultures</span>
-              </div>
-              <div className="w-px h-4 bg-gray-300 dark:bg-gray-600"></div>
-              <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
-                <span>Discover tribal heritage</span>
-              </div>
-              <div className="w-px h-4 bg-gray-300 dark:bg-gray-600"></div>
-              <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                <div className="w-2 h-2 bg-blue-500 rounded-full animate-pulse"></div>
-                <span>Learn traditional livelihoods</span>
-              </div>
-            </div>
-          </motion.div>
-        </div>
-      </section>
-
-      {/* MyBlak Community Section */}
-      <section className="py-20 bg-gradient-to-b from-slate-50 to-white dark:from-slate-900 dark:to-background">
-        <div className="container mx-auto px-4">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8 }}
-            viewport={{ once: true }}
-            className="text-center mb-16"
-          >
-            <div className="inline-flex items-center gap-2 bg-amber-100 dark:bg-amber-900/30 px-4 py-2 rounded-full mb-6">
-              <MessageSquare className="w-4 h-4 text-amber-600" />
-              <span className="text-amber-700 dark:text-amber-300 font-medium text-sm">SOCIAL COMMUNITY</span>
-            </div>
-            <h2 className="text-4xl md:text-5xl font-bold mb-6 bg-gradient-to-r from-amber-600 via-orange-600 to-red-600 bg-clip-text text-transparent">
-              MyBlak Community
-            </h2>
-            <p className="text-xl text-muted-foreground max-w-3xl mx-auto leading-relaxed">
-              Connect with the global African diaspora. Share your cultural stories, traditions, and experiences. 
-              {!isAuthenticated && " Sign in to join the conversation and interact with the community."}
-            </p>
-          </motion.div>
-
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.2 }}
-            viewport={{ once: true }}
-            className="bg-white dark:bg-gray-900 rounded-2xl shadow-2xl overflow-hidden border border-amber-200 dark:border-amber-800"
-          >
-            <div className="p-6 border-b border-gray-200 dark:border-gray-700">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-3">
-                  <div className="w-3 h-3 bg-green-500 rounded-full animate-pulse"></div>
-                  <span className="text-sm font-medium text-muted-foreground">
-                    {isAuthenticated ? "Interactive Community Feed" : "Featured Community Highlights"}
-                  </span>
-                </div>
-                <div className="flex items-center gap-4 text-xs text-muted-foreground">
-                  <span className="flex items-center gap-1">
-                    <Users className="h-3 w-3" />
-                    25K+ Members
-                  </span>
-                  <span className="flex items-center gap-1">
-                    <MessageSquare className="h-3 w-3" />
-                    5K+ Stories
-                  </span>
-                  <span className="flex items-center gap-1">
-                    <Heart className="h-3 w-3" />
-                    50K+ Interactions
-                  </span>
-                </div>
-              </div>
-            </div>
-            
-            <div className="p-6">
-              <CommunityFeed isAuthenticated={isAuthenticated} user={user} />
-            </div>
-
-            {!isAuthenticated && (
-              <div className="p-6 bg-gradient-to-r from-amber-50 to-orange-50 dark:from-amber-900/20 dark:to-orange-900/20 border-t border-gray-200 dark:border-gray-700">
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-center">
-                  <div className="space-y-1">
-                    <div className="text-2xl font-bold text-amber-600">Share</div>
-                    <div className="text-xs text-muted-foreground">Cultural Stories</div>
-                  </div>
-                  <div className="space-y-1">
-                    <div className="text-2xl font-bold text-orange-600">Connect</div>
-                    <div className="text-xs text-muted-foreground">With Diaspora</div>
-                  </div>
-                  <div className="space-y-1">
-                    <div className="text-2xl font-bold text-red-600">Learn</div>
-                    <div className="text-xs text-muted-foreground">Traditions</div>
-                  </div>
-                  <div className="space-y-1">
-                    <div className="text-2xl font-bold text-purple-600">Celebrate</div>
-                    <div className="text-xs text-muted-foreground">Heritage</div>
-                  </div>
-                </div>
-              </div>
-            )}
-          </motion.div>
-
-          {/* Community Features */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.4 }}
-            viewport={{ once: true }}
-            className="mt-12 text-center"
-          >
-            <div className="inline-flex items-center gap-6 bg-white/50 dark:bg-gray-900/50 backdrop-blur-sm px-8 py-4 rounded-full border border-amber-200 dark:border-amber-800">
-              <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                <div className="w-2 h-2 bg-amber-500 rounded-full animate-pulse"></div>
-                <span>Share cultural experiences</span>
-              </div>
-              <div className="w-px h-4 bg-gray-300 dark:bg-gray-600"></div>
-              <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                <div className="w-2 h-2 bg-orange-500 rounded-full animate-pulse"></div>
-                <span>Connect with diaspora</span>
-              </div>
-              <div className="w-px h-4 bg-gray-300 dark:bg-gray-600"></div>
-              <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                <div className="w-2 h-2 bg-red-500 rounded-full animate-pulse"></div>
-                <span>Celebrate heritage together</span>
-              </div>
-            </div>
-          </motion.div>
-        </div>
-      </section>
-
-      {/* Newsletter Section */}
-      <section className="py-20 bg-gradient-to-r from-amber-600 to-orange-500">
-        <div className="container mx-auto px-4">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8 }}
-            viewport={{ once: true }}
-            className="text-center text-white"
-          >
-            <h2 className="text-3xl md:text-4xl font-bold mb-4">Stay Connected</h2>
-            <p className="text-xl mb-8 opacity-90 max-w-2xl mx-auto">
-              Join our newsletter for the latest stories, vendor highlights, and cultural celebrations
-            </p>
-            
-            <div className="max-w-md mx-auto flex gap-2">
-              <Input
-                type="email"
-                placeholder="Enter your email"
-                className="bg-white text-black"
-              />
-              <Button variant="secondary" className="bg-white text-amber-600 hover:bg-gray-100">
-                Subscribe
+            <div className="flex flex-col sm:flex-row gap-4 justify-center items-center mb-12">
+              <Button asChild size="lg" className="bg-gradient-to-r from-orange-600 to-amber-600 hover:from-orange-700 hover:to-amber-700 shadow-xl">
+                <Link href="/tv">
+                  <Play className="h-5 w-5 mr-2" />
+                  Start Watching
+                </Link>
+              </Button>
+              <Button asChild variant="outline" size="lg" className="border-orange-200 hover:bg-orange-50">
+                <Link href="/marketplace">
+                  <Store className="h-5 w-5 mr-2" />
+                  Explore Marketplace
+                </Link>
               </Button>
             </div>
-            
-            <p className="text-sm mt-4 opacity-75">
-              Join 50,000+ subscribers celebrating African culture worldwide
+
+            {/* Platform Stats */}
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-6 max-w-2xl mx-auto">
+              <div className="text-center">
+                <div className="text-3xl font-bold text-orange-600">{totalUsers.toLocaleString()}+</div>
+                <div className="text-gray-600 text-sm">Community Members</div>
+              </div>
+              <div className="text-center">
+                <div className="text-3xl font-bold text-orange-600">{totalContent.toLocaleString()}+</div>
+                <div className="text-gray-600 text-sm">Cultural Content</div>
+              </div>
+              <div className="text-center">
+                <div className="text-3xl font-bold text-orange-600">50+</div>
+                <div className="text-gray-600 text-sm">African Languages</div>
+              </div>
+              <div className="text-center">
+                <div className="text-3xl font-bold text-orange-600">54</div>
+                <div className="text-gray-600 text-sm">Countries Covered</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Platform Showcase */}
+      <section className="py-20 bg-white">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center mb-16">
+            <h2 className="text-4xl font-bold text-gray-900 mb-4">
+              Explore Our Platforms
+            </h2>
+            <p className="text-xl text-gray-600 max-w-3xl mx-auto">
+              Six integrated platforms that celebrate African culture, heritage, and knowledge
             </p>
-          </motion.div>
+          </div>
+
+          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+            {platforms.map((platform) => (
+              <Link key={platform.id} href={platform.route}>
+                <Card className={cn(
+                  "group h-full cursor-pointer transition-all duration-300 hover:shadow-xl border-2",
+                  platform.bgColor,
+                  "hover:scale-105"
+                )}>
+                  <CardHeader>
+                    <div className="flex items-center justify-between mb-4">
+                      <div className={cn("p-3 rounded-xl", platform.bgColor, platform.color)}>
+                        {platform.icon}
+                      </div>
+                      <ChevronRight className="h-5 w-5 text-gray-400 group-hover:text-orange-600 transition-colors" />
+                    </div>
+                    <CardTitle className="text-xl font-bold text-gray-900 group-hover:text-orange-600 transition-colors">
+                      {platform.name}
+                    </CardTitle>
+                    <CardDescription className="text-gray-600 leading-relaxed">
+                      {platform.description}
+                    </CardDescription>
+                  </CardHeader>
+                  {platform.stats && (
+                    <CardContent>
+                      <div className="flex justify-between items-center text-sm text-gray-500">
+                        <span className="flex items-center gap-1">
+                          <Eye className="h-4 w-4" />
+                          {platform.stats.content.toLocaleString()} items
+                        </span>
+                        <span className="flex items-center gap-1">
+                          <Users className="h-4 w-4" />
+                          {platform.stats.users.toLocaleString()} users
+                        </span>
+                      </div>
+                    </CardContent>
+                  )}
+                </Card>
+              </Link>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Featured Stories */}
+      <section className="py-20 bg-gradient-to-br from-orange-50 to-amber-50">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center mb-16">
+            <h2 className="text-4xl font-bold text-gray-900 mb-4">
+              Featured Stories
+            </h2>
+            <p className="text-xl text-gray-600 max-w-3xl mx-auto">
+              Discover authentic stories, research, and cultural insights from across our platforms
+            </p>
+          </div>
+
+          <div className="grid lg:grid-cols-3 gap-8">
+            {featuredStories.map((story, index) => (
+              <Card key={story.id} className={cn(
+                "group cursor-pointer transition-all duration-300 hover:shadow-xl",
+                index === activeStoryIndex && "ring-2 ring-orange-400 shadow-xl"
+              )}>
+                <div className="aspect-video bg-gradient-to-br from-gray-100 to-gray-200 rounded-t-lg overflow-hidden">
+                  <img 
+                    src={story.image} 
+                    alt={story.title}
+                    className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300"
+                  />
+                </div>
+                <CardHeader>
+                  <div className="flex items-center justify-between mb-2">
+                    <Badge variant="outline" className="text-orange-600 border-orange-200">
+                      {story.category}
+                    </Badge>
+                    <span className="text-sm text-gray-500 flex items-center gap-1">
+                      <Clock className="h-4 w-4" />
+                      {story.readTime}
+                    </span>
+                  </div>
+                  <CardTitle className="text-lg font-bold text-gray-900 group-hover:text-orange-600 transition-colors line-clamp-2">
+                    {story.title}
+                  </CardTitle>
+                  <CardDescription className="text-gray-600 line-clamp-3">
+                    {story.excerpt}
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <div className="flex items-center justify-between">
+                    <span className="text-sm text-gray-500">By {story.author}</span>
+                    <Button variant="ghost" size="sm" className="text-orange-600 hover:bg-orange-50">
+                      Read More
+                      <ArrowRight className="h-4 w-4 ml-1" />
+                    </Button>
+                  </div>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Community Testimonials */}
+      <section className="py-20 bg-white">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center mb-16">
+            <h2 className="text-4xl font-bold text-gray-900 mb-4">
+              Community Voices
+            </h2>
+            <p className="text-xl text-gray-600 max-w-3xl mx-auto">
+              Hear from our global community of users, creators, and cultural ambassadors
+            </p>
+          </div>
+
+          <div className="grid lg:grid-cols-3 gap-8">
+            {testimonials.map((testimonial) => (
+              <Card key={testimonial.id} className="group hover:shadow-xl transition-all duration-300">
+                <CardHeader>
+                  <div className="flex items-center gap-4 mb-4">
+                    <img 
+                      src={testimonial.avatar} 
+                      alt={testimonial.name}
+                      className="w-12 h-12 rounded-full object-cover"
+                    />
+                    <div>
+                      <h4 className="font-semibold text-gray-900">{testimonial.name}</h4>
+                      <p className="text-sm text-gray-500 flex items-center gap-1">
+                        <MapPin className="h-3 w-3" />
+                        {testimonial.location}
+                      </p>
+                    </div>
+                  </div>
+                  <div className="flex gap-1 mb-4">
+                    {[...Array(testimonial.rating)].map((_, i) => (
+                      <Star key={i} className="h-4 w-4 fill-orange-400 text-orange-400" />
+                    ))}
+                  </div>
+                </CardHeader>
+                <CardContent>
+                  <p className="text-gray-700 italic mb-4">"{testimonial.content}"</p>
+                  <Badge variant="outline" className="text-orange-600 border-orange-200">
+                    {testimonial.role}
+                  </Badge>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Newsletter Signup */}
+      <section className="py-20 bg-gradient-to-r from-orange-600 to-amber-600">
+        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+          <div className="bg-white/10 backdrop-blur-sm rounded-2xl p-8 lg:p-12">
+            <h2 className="text-4xl font-bold text-white mb-4">
+              Stay Connected with MyBlak
+            </h2>
+            <p className="text-xl text-orange-100 mb-8 max-w-2xl mx-auto">
+              Get the latest updates on African culture, new content releases, and community highlights
+            </p>
+
+            {isSubscribed ? (
+              <div className="bg-green-500/20 text-white p-6 rounded-lg">
+                <Award className="h-12 w-12 mx-auto mb-4" />
+                <h3 className="text-xl font-semibold mb-2">Welcome to the MyBlak Community!</h3>
+                <p>Thank you for subscribing. You'll receive our latest updates soon.</p>
+              </div>
+            ) : (
+              <form onSubmit={handleNewsletterSubmit} className="max-w-md mx-auto">
+                <div className="flex gap-4">
+                  <Input
+                    type="email"
+                    placeholder="Enter your email address"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    className="flex-1 bg-white/90 border-white/20 focus:border-white text-gray-900"
+                    required
+                  />
+                  <Button type="submit" variant="secondary" className="bg-white text-orange-600 hover:bg-orange-50">
+                    <Mail className="h-4 w-4 mr-2" />
+                    Subscribe
+                  </Button>
+                </div>
+                <p className="text-orange-100 text-sm mt-4">
+                  Join 25,000+ subscribers celebrating African heritage
+                </p>
+              </form>
+            )}
+          </div>
         </div>
       </section>
 
       {/* Footer */}
-      <footer className="bg-background border-t py-12">
-        <div className="container mx-auto px-4">
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
+      <footer className="bg-gray-900 text-white py-16">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
             <div>
-              <div className="flex items-center space-x-2 mb-4">
-                <img src={myBlakLogo} alt="MyBlak" className="h-8 w-8" />
-                <span className="font-bold text-xl text-amber-600">MyBlak</span>
+              <div className="flex items-center space-x-3 mb-6">
+                <div className="h-10 w-10 bg-gradient-to-br from-orange-600 to-amber-600 rounded-lg flex items-center justify-center">
+                  <Crown className="h-6 w-6 text-white" />
+                </div>
+                <h3 className="text-2xl font-bold">MyBlak</h3>
               </div>
-              <p className="text-muted-foreground">
-                Connecting Africa to the world through authentic cultural experiences.
+              <p className="text-gray-400 leading-relaxed">
+                Celebrating African heritage through authentic content, community, and cultural connection.
               </p>
             </div>
             
             <div>
-              <h3 className="font-semibold mb-4">Platforms</h3>
-              <ul className="space-y-2 text-muted-foreground">
-                <li><Link href="/marketplace">Marketplace</Link></li>
-                <li><Link href="/tv">MyBlak TV</Link></li>
-                <li><Link href="/research">Research Portal</Link></li>
-                <li><Link href="/language">Language Hub</Link></li>
+              <h4 className="font-semibold mb-4">Platforms</h4>
+              <ul className="space-y-2 text-gray-400">
+                <li><Link href="/tv" className="hover:text-orange-400 transition-colors">MyBlak TV</Link></li>
+                <li><Link href="/marketplace" className="hover:text-orange-400 transition-colors">Marketplace</Link></li>
+                <li><Link href="/research" className="hover:text-orange-400 transition-colors">Research Portal</Link></li>
+                <li><Link href="/language-hub" className="hover:text-orange-400 transition-colors">Language Hub</Link></li>
+                <li><Link href="/correspondents" className="hover:text-orange-400 transition-colors">Correspondents</Link></li>
+                <li><Link href="/true-identity" className="hover:text-orange-400 transition-colors">True Identity</Link></li>
               </ul>
             </div>
             
             <div>
-              <h3 className="font-semibold mb-4">Community</h3>
-              <ul className="space-y-2 text-muted-foreground">
-                <li><Link href="/correspondents">Correspondents</Link></li>
-                <li><Link href="/identity">True Identity</Link></li>
-                <li><Link href="/about">About Us</Link></li>
-                <li><Link href="/contact">Contact</Link></li>
+              <h4 className="font-semibold mb-4">Community</h4>
+              <ul className="space-y-2 text-gray-400">
+                <li><Link href="/auth" className="hover:text-orange-400 transition-colors">Join MyBlak</Link></li>
+                <li><Link href="/seller" className="hover:text-orange-400 transition-colors">Become a Vendor</Link></li>
+                <li><Link href="/correspondents" className="hover:text-orange-400 transition-colors">Become a Correspondent</Link></li>
+                <li><Link href="/profile" className="hover:text-orange-400 transition-colors">User Profile</Link></li>
               </ul>
             </div>
             
             <div>
-              <h3 className="font-semibold mb-4">Support</h3>
-              <ul className="space-y-2 text-muted-foreground">
-                <li><Link href="/help">Help Center</Link></li>
-                <li><Link href="/privacy">Privacy Policy</Link></li>
-                <li><Link href="/terms">Terms of Service</Link></li>
-                <li><Link href="/seller">Become a Seller</Link></li>
+              <h4 className="font-semibold mb-4">Support</h4>
+              <ul className="space-y-2 text-gray-400">
+                <li><a href="#" className="hover:text-orange-400 transition-colors">Help Center</a></li>
+                <li><a href="#" className="hover:text-orange-400 transition-colors">Contact Us</a></li>
+                <li><a href="#" className="hover:text-orange-400 transition-colors">Privacy Policy</a></li>
+                <li><a href="#" className="hover:text-orange-400 transition-colors">Terms of Service</a></li>
               </ul>
             </div>
           </div>
           
-          <div className="border-t mt-8 pt-8 text-center text-muted-foreground">
-            <p>&copy; 2024 MyBlak. All rights reserved. Celebrating African heritage worldwide.</p>
+          <Separator className="my-8 bg-gray-700" />
+          
+          <div className="flex flex-col md:flex-row justify-between items-center">
+            <p className="text-gray-400">
+              © 2025 MyBlak. Celebrating African heritage worldwide.
+            </p>
+            <div className="flex items-center gap-4 mt-4 md:mt-0">
+              <span className="text-gray-400 text-sm">Made with</span>
+              <Heart className="h-4 w-4 text-red-500" />
+              <span className="text-gray-400 text-sm">for the African diaspora</span>
+            </div>
           </div>
         </div>
       </footer>

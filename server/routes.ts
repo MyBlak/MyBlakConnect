@@ -263,6 +263,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  const httpServer = createServer(app);
+  // Register enhanced routes
+  const { registerEnhancedRoutes } = await import("./routes-enhanced");
+  const httpServer = await registerEnhancedRoutes(app);
   return httpServer;
 }

@@ -1,748 +1,496 @@
-import React, { useState, useEffect } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { useState, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
+import { apiRequest } from "@/lib/queryClient";
+import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { 
-  Play, 
-  Search, 
-  Filter, 
-  Clock,
-  Eye,
-  Star,
-  Plus,
-  User,
-  Settings,
-  Moon,
-  Sun,
-  Lock,
-  LogIn,
-  Video,
-  Heart,
-  Share2,
-  Download,
-  Volume2,
-  Maximize,
-  Pause,
-  SkipBack,
-  SkipForward,
-  ThumbsUp,
-  ThumbsDown,
-  MessageSquare,
-  BookmarkPlus,
-  Headphones,
-  Monitor,
-  Smartphone,
-  Cast,
-  MoreVertical,
-  ChevronLeft,
-  ChevronRight,
-  Grid3X3,
-  List,
-  TrendingUp,
-  Award,
-  Globe
+  Play, Search, Filter, Star, Eye, Clock, Globe,
+  Tv, Home, Heart, Bookmark, Share, Volume2,
+  SkipBack, SkipForward, Pause, Maximize,
+  TrendingUp, Users, Crown, ArrowLeft
 } from "lucide-react";
-import { useTheme } from "@/components/ThemeProvider";
-import { useAuth } from "@/hooks/useAuth";
-import { useToast } from "@/hooks/use-toast";
-import myBlakLogo from "@assets/Blak logo _1750303556251.png";
+import { cn } from "@/lib/utils";
 
 interface TvContent {
   id: string;
   title: string;
   description: string;
   category: string;
-  author: string;
-  tags: string[];
-  quality: string;
-  videoUrl?: string;
   thumbnailUrl?: string;
-  duration: number;
+  videoUrl?: string;
+  duration?: number;
   views: number;
   likes: number;
   rating: number;
-  ratingCount: number;
-  isPublished: boolean;
+  culturalOrigin?: string;
+  language: string;
+  educationalValue?: string;
   isFeatured: boolean;
   isPremium: boolean;
-  culturalOrigin: string;
-  language: string;
-  educationalValue: string;
-  ageRating: string;
-  releaseYear: number;
-  castMembers: string[];
-  crew: any;
-  culturalContext: string;
-  subcategory: string;
-  slug: string;
   createdAt: string;
-  updatedAt: string;
 }
 
+const categories = [
+  "All", "History", "Folklore", "Documentaries", 
+  "Interviews", "Culture & Rituals", "Music & Arts"
+];
+
 export default function TV() {
-  const [searchTerm, setSearchTerm] = useState("");
-  const [selectedCategory, setSelectedCategory] = useState("all");
-  const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
-  const [selectedVideo, setSelectedVideo] = useState<TvContent | null>(null);
+  const [selectedCategory, setSelectedCategory] = useState("All");
+  const [searchQuery, setSearchQuery] = useState("");
+  const [selectedContent, setSelectedContent] = useState<TvContent | null>(null);
   const [isPlaying, setIsPlaying] = useState(false);
-  const [showPlayer, setShowPlayer] = useState(false);
-  const [currentTime, setCurrentTime] = useState(0);
-  const [duration, setDuration] = useState(0);
-  const [volume, setVolume] = useState(1);
-  const [isFullscreen, setIsFullscreen] = useState(false);
-  const [quality, setQuality] = useState("HD");
-  const [showControls, setShowControls] = useState(true);
-  const [isLiked, setIsLiked] = useState(false);
-  const [isBookmarked, setIsBookmarked] = useState(false);
-  
-  const { theme } = useTheme();
-  const toggleTheme = () => {}; // Placeholder for theme toggle
-  const { user, isAuthenticated } = useAuth();
-  const { toast } = useToast();
+  const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
 
-  // Fetch TV content from API
-  const { data: tvContent = [], isLoading, error, refetch } = useQuery({
-    queryKey: ["/api/tv/content"],
-    retry: 3,
-    refetchInterval: 15000, // Refresh every 15 seconds
-    staleTime: 5000, // Consider data stale after 5 seconds
+  // Fetch TV content
+  const { data: content = [], isLoading, error } = useQuery({
+    queryKey: ["/api/tv/content", selectedCategory, searchQuery],
+    queryFn: () => {
+      const params = new URLSearchParams();
+      if (selectedCategory !== "All") params.append("category", selectedCategory);
+      if (searchQuery.trim()) params.append("search", searchQuery.trim());
+      return apiRequest("GET", `/api/tv/content?${params.toString()}`);
+    },
   });
 
-  // Log content for debugging
-  useEffect(() => {
-    if (Array.isArray(tvContent) && tvContent.length > 0) {
-      console.log(`TV Platform loaded ${tvContent.length} published content items:`, tvContent.map((c: any) => ({ id: c.id, title: c.title, category: c.category })));
-    } else {
-      console.log('No TV content loaded or empty array');
-    }
-  }, [tvContent]);
+  // Featured content
+  const featuredContent = content.filter((item: TvContent) => item.isFeatured).slice(0, 5);
+  const regularContent = content.filter((item: TvContent) => !item.isFeatured);
 
-  const categories = [
-    { id: "all", name: "All", color: "bg-gray-500", icon: Grid3X3 },
-    { id: "history", name: "History", color: "bg-blue-500", icon: Award },
-    { id: "folklore", name: "Folklore", color: "bg-purple-500", icon: BookmarkPlus },
-    { id: "documentaries", name: "Documentaries", color: "bg-green-500", icon: Video },
-    { id: "interviews", name: "Interviews", color: "bg-orange-500", icon: MessageSquare },
-    { id: "culture", name: "Culture & Rituals", color: "bg-red-500", icon: Globe },
-    { id: "music", name: "Music & Arts", color: "bg-pink-500", icon: Headphones },
-  ];
-
-  // Filter content based on search and category
-  const filteredContent = (tvContent as TvContent[]).filter((content) => {
-    const matchesSearch = !searchTerm || 
-      content.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      content.description.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      content.author.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      content.culturalOrigin.toLowerCase().includes(searchTerm.toLowerCase());
-    
-    const matchesCategory = selectedCategory === "all" || content.category === selectedCategory;
-    
-    return matchesSearch && matchesCategory && content.isPublished;
-  });
-
-  const featuredContent = (tvContent as TvContent[]).filter(content => content.isFeatured && content.isPublished);
-  const trendingContent = (tvContent as TvContent[])
-    .filter(content => content.isPublished)
-    .sort((a, b) => b.views - a.views)
-    .slice(0, 6);
-
-  const handleVideoClick = (video: TvContent) => {
-    if (!isAuthenticated) {
-      toast({
-        title: "Authentication Required",
-        description: "Please log in to watch videos.",
-        variant: "destructive",
-      });
-      return;
-    }
-    
-    setSelectedVideo(video);
-    setShowPlayer(true);
-    setIsPlaying(true);
-    setCurrentTime(0);
-    setDuration(video.duration || 1800); // Default 30 minutes
-  };
-
-  const handlePlayPause = () => {
-    setIsPlaying(!isPlaying);
-  };
-
-  const handleSeek = (time: number) => {
-    setCurrentTime(time);
-  };
-
-  const handleVolumeChange = (newVolume: number) => {
-    setVolume(newVolume);
-  };
-
-  const handleQualityChange = (newQuality: string) => {
-    setQuality(newQuality);
-  };
-
-  const handleLike = () => {
-    setIsLiked(!isLiked);
-    toast({
-      title: isLiked ? "Removed from likes" : "Added to likes",
-      description: isLiked ? "Video removed from your liked videos" : "Video added to your liked videos",
-    });
-  };
-
-  const handleBookmark = () => {
-    setIsBookmarked(!isBookmarked);
-    toast({
-      title: isBookmarked ? "Removed from watchlist" : "Added to watchlist",
-      description: isBookmarked ? "Video removed from your watchlist" : "Video saved to your watchlist",
-    });
-  };
-
-  const formatDuration = (seconds: number) => {
-    const hours = Math.floor(seconds / 3600);
-    const minutes = Math.floor((seconds % 3600) / 60);
+  const formatDuration = (seconds?: number) => {
+    if (!seconds) return "N/A";
+    const mins = Math.floor(seconds / 60);
     const secs = seconds % 60;
-    
-    if (hours > 0) {
-      return `${hours}:${minutes.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
-    }
-    return `${minutes}:${secs.toString().padStart(2, '0')}`;
+    return `${mins}:${secs.toString().padStart(2, '0')}`;
   };
 
-  const formatViews = (views: number) => {
-    if (views >= 1000000) {
-      return `${(views / 1000000).toFixed(1)}M`;
-    } else if (views >= 1000) {
-      return `${(views / 1000).toFixed(1)}K`;
-    }
-    return views.toString();
+  const handlePlay = (contentItem: TvContent) => {
+    setSelectedContent(contentItem);
+    setIsPlaying(true);
   };
 
-  // Video Player Component
-  const VideoPlayer = () => {
-    if (!selectedVideo) return null;
+  const closePlayer = () => {
+    setSelectedContent(null);
+    setIsPlaying(false);
+  };
 
+  if (isLoading) {
     return (
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        exit={{ opacity: 0 }}
-        className="fixed inset-0 bg-black z-50 flex items-center justify-center"
-      >
-        {/* Video Container */}
-        <div className="relative w-full h-full max-w-7xl mx-auto">
-          {/* Video Element Placeholder */}
-          <div className="w-full h-full bg-gray-900 flex items-center justify-center relative group">
-            <img 
-              src={selectedVideo.thumbnailUrl || "/api/placeholder/1920/1080"}
-              alt={selectedVideo.title}
-              className="w-full h-full object-cover"
-            />
-            
-            {/* Video Overlay */}
-            <div className="absolute inset-0 bg-black/30" />
-            
-            {/* Play/Pause Button */}
-            <motion.button
-              whileHover={{ scale: 1.1 }}
-              whileTap={{ scale: 0.9 }}
-              onClick={handlePlayPause}
-              className="absolute inset-0 flex items-center justify-center"
-            >
-              {isPlaying ? (
-                <Pause className="h-20 w-20 text-white bg-black/50 rounded-full p-4" />
-              ) : (
-                <Play className="h-20 w-20 text-white bg-black/50 rounded-full p-4" />
-              )}
-            </motion.button>
-
-            {/* Video Controls */}
-            <AnimatePresence>
-              {showControls && (
-                <motion.div
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: 20 }}
-                  className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/80 to-transparent p-6"
-                >
-                  {/* Progress Bar */}
-                  <div className="w-full mb-4">
-                    <div className="flex items-center gap-2 text-white text-sm mb-2">
-                      <span>{formatDuration(currentTime)}</span>
-                      <div className="flex-1 bg-gray-600 rounded-full h-1 relative">
-                        <div 
-                          className="bg-amber-500 h-1 rounded-full"
-                          style={{ width: `${(currentTime / duration) * 100}%` }}
-                        />
-                      </div>
-                      <span>{formatDuration(duration)}</span>
-                    </div>
-                  </div>
-
-                  {/* Control Buttons */}
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-4">
-                      <Button variant="ghost" size="sm" onClick={() => handleSeek(Math.max(0, currentTime - 10))}>
-                        <SkipBack className="h-5 w-5 text-white" />
-                      </Button>
-                      
-                      <Button variant="ghost" size="sm" onClick={handlePlayPause}>
-                        {isPlaying ? <Pause className="h-6 w-6 text-white" /> : <Play className="h-6 w-6 text-white" />}
-                      </Button>
-                      
-                      <Button variant="ghost" size="sm" onClick={() => handleSeek(Math.min(duration, currentTime + 10))}>
-                        <SkipForward className="h-5 w-5 text-white" />
-                      </Button>
-
-                      <div className="flex items-center gap-2">
-                        <Volume2 className="h-5 w-5 text-white" />
-                        <div className="w-20 bg-gray-600 rounded-full h-1">
-                          <div 
-                            className="bg-white h-1 rounded-full"
-                            style={{ width: `${volume * 100}%` }}
-                          />
-                        </div>
-                      </div>
-
-                      <span className="text-white text-sm">{quality}</span>
-                    </div>
-
-                    <div className="flex items-center gap-2">
-                      <Button variant="ghost" size="sm" onClick={handleLike}>
-                        <ThumbsUp className={`h-5 w-5 ${isLiked ? 'text-amber-500' : 'text-white'}`} />
-                      </Button>
-                      
-                      <Button variant="ghost" size="sm" onClick={handleBookmark}>
-                        <BookmarkPlus className={`h-5 w-5 ${isBookmarked ? 'text-amber-500' : 'text-white'}`} />
-                      </Button>
-                      
-                      <Button variant="ghost" size="sm">
-                        <Share2 className="h-5 w-5 text-white" />
-                      </Button>
-                      
-                      <Button variant="ghost" size="sm" onClick={() => setIsFullscreen(!isFullscreen)}>
-                        <Maximize className="h-5 w-5 text-white" />
-                      </Button>
-                      
-                      <Button variant="ghost" size="sm" onClick={() => setShowPlayer(false)}>
-                        <span className="text-white text-xl">×</span>
-                      </Button>
-                    </div>
-                  </div>
-                </motion.div>
-              )}
-            </AnimatePresence>
-          </div>
-
-          {/* Video Info Sidebar */}
-          <motion.div
-            initial={{ x: "100%" }}
-            animate={{ x: 0 }}
-            className="absolute top-0 right-0 w-96 h-full bg-gray-900 bg-opacity-95 p-6 overflow-y-auto"
-          >
-            <div className="space-y-6">
-              <div>
-                <h2 className="text-xl font-bold text-white mb-2">{selectedVideo.title}</h2>
-                <p className="text-gray-300 text-sm mb-4">{selectedVideo.description}</p>
-                
-                <div className="flex items-center gap-4 text-sm text-gray-400 mb-4">
-                  <span className="flex items-center gap-1">
-                    <Eye className="h-4 w-4" />
-                    {formatViews(selectedVideo.views)} views
-                  </span>
-                  <span className="flex items-center gap-1">
-                    <ThumbsUp className="h-4 w-4" />
-                    {selectedVideo.likes}
-                  </span>
-                  <span className="flex items-center gap-1">
-                    <Star className="h-4 w-4 fill-current text-yellow-500" />
-                    {selectedVideo.rating.toFixed(1)}
-                  </span>
-                </div>
-
-                <div className="flex flex-wrap gap-2 mb-4">
-                  <Badge variant="secondary">{selectedVideo.category}</Badge>
-                  <Badge variant="outline">{selectedVideo.culturalOrigin}</Badge>
-                  <Badge variant="outline">{selectedVideo.language}</Badge>
-                  <Badge variant="outline">{selectedVideo.ageRating}</Badge>
-                </div>
-              </div>
-
-              <div>
-                <h3 className="text-lg font-semibold text-white mb-2">Creator</h3>
-                <div className="flex items-center gap-3">
-                  <Avatar>
-                    <AvatarImage src="/api/placeholder/40/40" />
-                    <AvatarFallback>{selectedVideo.author.charAt(0)}</AvatarFallback>
-                  </Avatar>
-                  <div>
-                    <p className="text-white font-medium">{selectedVideo.author}</p>
-                    <p className="text-gray-400 text-sm">Cultural Heritage Specialist</p>
-                  </div>
-                </div>
-              </div>
-
-              <div>
-                <h3 className="text-lg font-semibold text-white mb-2">Cultural Context</h3>
-                <p className="text-gray-300 text-sm">{selectedVideo.culturalContext}</p>
-              </div>
-
-              <div>
-                <h3 className="text-lg font-semibold text-white mb-2">Educational Value</h3>
-                <p className="text-gray-300 text-sm">{selectedVideo.educationalValue}</p>
-              </div>
-
-              {selectedVideo.castMembers && selectedVideo.castMembers.length > 0 && (
-                <div>
-                  <h3 className="text-lg font-semibold text-white mb-2">Featured</h3>
-                  <ul className="space-y-1">
-                    {selectedVideo.castMembers.map((member, index) => (
-                      <li key={index} className="text-gray-300 text-sm">{member}</li>
-                    ))}
-                  </ul>
-                </div>
-              )}
-
-              {selectedVideo.tags && selectedVideo.tags.length > 0 && (
-                <div>
-                  <h3 className="text-lg font-semibold text-white mb-2">Tags</h3>
-                  <div className="flex flex-wrap gap-2">
-                    {selectedVideo.tags.map((tag, index) => (
-                      <Badge key={index} variant="outline" className="text-xs">
-                        {tag}
-                      </Badge>
-                    ))}
-                  </div>
-                </div>
-              )}
-            </div>
-          </motion.div>
+      <div className="min-h-screen bg-gray-900 text-white flex items-center justify-center">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-16 w-16 border-4 border-red-600 border-t-transparent mx-auto mb-4"></div>
+          <p className="text-red-400 font-medium">Loading MyBlak TV...</p>
         </div>
-      </motion.div>
+      </div>
     );
-  };
+  }
 
   return (
-    <div className="min-h-screen bg-black text-white">
-      {/* Header */}
-      <header className="bg-gray-900 border-b border-gray-800">
-        <div className="container mx-auto px-4 py-4">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-4">
-              <img src={myBlakLogo} alt="MyBlak" className="h-10 w-auto" />
-              <div>
-                <h1 className="text-2xl font-bold text-amber-500">MyBlak TV</h1>
-                <p className="text-sm text-gray-400">Celebrating African Heritage</p>
+    <div className="min-h-screen bg-gray-900 text-white">
+      {/* Video Player Modal */}
+      {selectedContent && (
+        <div className="fixed inset-0 bg-black/95 z-50 flex items-center justify-center">
+          <div className="w-full max-w-6xl mx-4">
+            {/* Video Player */}
+            <div className="relative aspect-video bg-black rounded-lg overflow-hidden mb-6">
+              <div className="absolute inset-0 bg-gradient-to-br from-red-600/20 to-orange-600/20 flex items-center justify-center">
+                <div className="text-center">
+                  <Play className="h-24 w-24 text-white/80 mx-auto mb-4" />
+                  <h3 className="text-2xl font-bold text-white mb-2">{selectedContent.title}</h3>
+                  <p className="text-white/70">Video player simulation</p>
+                </div>
+              </div>
+              
+              {/* Video Controls */}
+              <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/80 to-transparent p-4">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-4">
+                    <Button size="sm" variant="ghost" className="text-white hover:bg-white/20">
+                      <SkipBack className="h-4 w-4" />
+                    </Button>
+                    <Button 
+                      size="sm" 
+                      variant="ghost" 
+                      className="text-white hover:bg-white/20"
+                      onClick={() => setIsPlaying(!isPlaying)}
+                    >
+                      {isPlaying ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
+                    </Button>
+                    <Button size="sm" variant="ghost" className="text-white hover:bg-white/20">
+                      <SkipForward className="h-4 w-4" />
+                    </Button>
+                    <Button size="sm" variant="ghost" className="text-white hover:bg-white/20">
+                      <Volume2 className="h-4 w-4" />
+                    </Button>
+                  </div>
+                  
+                  <div className="flex items-center gap-2">
+                    <span className="text-sm text-white/70">
+                      {formatDuration(selectedContent.duration)}
+                    </span>
+                    <Button size="sm" variant="ghost" className="text-white hover:bg-white/20">
+                      <Maximize className="h-4 w-4" />
+                    </Button>
+                  </div>
+                </div>
               </div>
             </div>
-            
+
+            {/* Content Info */}
+            <div className="grid md:grid-cols-3 gap-6">
+              <div className="md:col-span-2">
+                <h2 className="text-3xl font-bold mb-4">{selectedContent.title}</h2>
+                <p className="text-gray-300 mb-6">{selectedContent.description}</p>
+                
+                <div className="flex flex-wrap gap-2 mb-6">
+                  <Badge className="bg-red-600 hover:bg-red-700">
+                    {selectedContent.category}
+                  </Badge>
+                  {selectedContent.culturalOrigin && (
+                    <Badge variant="outline" className="text-white border-gray-600">
+                      <Globe className="h-3 w-3 mr-1" />
+                      {selectedContent.culturalOrigin}
+                    </Badge>
+                  )}
+                  <Badge variant="outline" className="text-white border-gray-600">
+                    {selectedContent.language}
+                  </Badge>
+                  {selectedContent.isPremium && (
+                    <Badge className="bg-orange-600 hover:bg-orange-700">
+                      <Crown className="h-3 w-3 mr-1" />
+                      Premium
+                    </Badge>
+                  )}
+                </div>
+
+                <div className="flex items-center gap-6 text-sm text-gray-400">
+                  <div className="flex items-center gap-1">
+                    <Eye className="h-4 w-4" />
+                    {selectedContent.views.toLocaleString()} views
+                  </div>
+                  <div className="flex items-center gap-1">
+                    <Heart className="h-4 w-4" />
+                    {selectedContent.likes.toLocaleString()} likes
+                  </div>
+                  <div className="flex items-center gap-1">
+                    <Star className="h-4 w-4" />
+                    {selectedContent.rating.toFixed(1)} rating
+                  </div>
+                </div>
+              </div>
+
+              <div className="space-y-4">
+                <div className="flex gap-2">
+                  <Button variant="outline" className="flex-1 border-gray-600 hover:bg-gray-800">
+                    <Heart className="h-4 w-4 mr-2" />
+                    Like
+                  </Button>
+                  <Button variant="outline" className="border-gray-600 hover:bg-gray-800">
+                    <Bookmark className="h-4 w-4" />
+                  </Button>
+                  <Button variant="outline" className="border-gray-600 hover:bg-gray-800">
+                    <Share className="h-4 w-4" />
+                  </Button>
+                </div>
+
+                {selectedContent.educationalValue && (
+                  <Card className="bg-gray-800 border-gray-700">
+                    <CardHeader>
+                      <CardTitle className="text-lg text-white">Educational Value</CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                      <p className="text-gray-300 text-sm">{selectedContent.educationalValue}</p>
+                    </CardContent>
+                  </Card>
+                )}
+
+                <Button 
+                  onClick={closePlayer}
+                  variant="outline" 
+                  className="w-full border-gray-600 hover:bg-gray-800"
+                >
+                  <ArrowLeft className="h-4 w-4 mr-2" />
+                  Back to Browse
+                </Button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Header */}
+      <div className="border-b border-gray-800 bg-gray-900/80 backdrop-blur-sm sticky top-0 z-40">
+        <div className="max-w-7xl mx-auto px-4 py-4">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-4">
+              <Link href="/" className="flex items-center gap-2 text-red-400 hover:text-red-300">
+                <Home className="h-5 w-5" />
+                <span className="text-sm">Back to MyBlak</span>
+              </Link>
+              <div className="flex items-center gap-3">
+                <div className="h-10 w-10 bg-gradient-to-br from-red-600 to-orange-600 rounded-lg flex items-center justify-center">
+                  <Tv className="h-6 w-6 text-white" />
+                </div>
+                <h1 className="text-2xl font-bold">MyBlak TV</h1>
+              </div>
+            </div>
+
+            {/* Search */}
             <div className="flex items-center gap-4">
               <div className="relative">
-                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
+                <Search className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
                 <Input
-                  type="text"
-                  placeholder="Search content..."
-                  value={searchTerm}
-                  onChange={(e) => setSearchTerm(e.target.value)}
-                  className="pl-10 w-80 bg-gray-800 border-gray-700 text-white placeholder-gray-400 focus:border-amber-500"
+                  placeholder="Search African content..."
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  className="pl-10 w-80 bg-gray-800 border-gray-700 text-white placeholder:text-gray-400"
                 />
               </div>
               
-              <div className="flex items-center gap-2">
+              <div className="flex gap-2">
                 <Button
                   variant={viewMode === "grid" ? "default" : "outline"}
                   size="sm"
                   onClick={() => setViewMode("grid")}
+                  className="bg-red-600 hover:bg-red-700"
                 >
-                  <Grid3X3 className="h-4 w-4" />
+                  Grid
                 </Button>
                 <Button
                   variant={viewMode === "list" ? "default" : "outline"}
                   size="sm"
                   onClick={() => setViewMode("list")}
+                  className="bg-red-600 hover:bg-red-700"
                 >
-                  <List className="h-4 w-4" />
+                  List
                 </Button>
               </div>
+            </div>
+          </div>
+        </div>
+      </div>
 
-              <Button variant="outline" size="sm" onClick={toggleTheme}>
-                {theme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+      {/* Main Content */}
+      <div className="max-w-7xl mx-auto px-4 py-8">
+        {/* Category Tabs */}
+        <Tabs value={selectedCategory} onValueChange={setSelectedCategory} className="mb-8">
+          <TabsList className="bg-gray-800 border-gray-700">
+            {categories.map((category) => (
+              <TabsTrigger 
+                key={category} 
+                value={category}
+                className="data-[state=active]:bg-red-600 data-[state=active]:text-white"
+              >
+                {category}
+              </TabsTrigger>
+            ))}
+          </TabsList>
+        </Tabs>
+
+        {error ? (
+          <Card className="bg-gray-800 border-gray-700">
+            <CardContent className="p-8 text-center">
+              <Tv className="h-16 w-16 text-gray-600 mx-auto mb-4" />
+              <h3 className="text-xl font-semibold text-white mb-2">
+                Unable to Load Content
+              </h3>
+              <p className="text-gray-400 mb-6">
+                We're having trouble loading the content. Please try again later.
+              </p>
+              <Button 
+                onClick={() => window.location.reload()} 
+                className="bg-red-600 hover:bg-red-700"
+              >
+                Retry
               </Button>
-
-              {isAuthenticated ? (
-                <div className="flex items-center gap-2">
-                  <Avatar>
-                    <AvatarImage src="/api/placeholder/40/40" />
-                    <AvatarFallback>U</AvatarFallback>
-                  </Avatar>
-                  <span className="text-sm">User</span>
-                </div>
-              ) : (
-                <Button onClick={() => window.location.href = '/api/login'}>
-                  <LogIn className="h-4 w-4 mr-2" />
-                  Sign In
-                </Button>
-              )}
-            </div>
-          </div>
-        </div>
-      </header>
-
-      {/* Hero Section - Featured Content */}
-      {featuredContent.length > 0 && (
-        <section className="relative h-[70vh] overflow-hidden">
-          <div 
-            className="absolute inset-0 bg-cover bg-center"
-            style={{ 
-              backgroundImage: `url(${featuredContent[0]?.thumbnailUrl || '/api/placeholder/1920/1080'})` 
-            }}
-          />
-          <div className="absolute inset-0 bg-gradient-to-r from-black/80 via-black/50 to-transparent" />
-          
-          <div className="relative h-full flex items-center">
-            <div className="container mx-auto px-4">
-              <div className="max-w-2xl">
-                <Badge className="mb-4 bg-amber-600 text-white">Featured</Badge>
-                <h2 className="text-5xl font-bold mb-4">{featuredContent[0]?.title}</h2>
-                <p className="text-xl text-gray-300 mb-6 line-clamp-3">
-                  {featuredContent[0]?.description}
-                </p>
-                
-                <div className="flex items-center gap-4 mb-6 text-sm text-gray-300">
-                  <span className="flex items-center gap-1">
-                    <Star className="h-4 w-4 fill-current text-yellow-500" />
-                    {featuredContent[0]?.rating.toFixed(1)}
-                  </span>
-                  <span>{featuredContent[0]?.releaseYear}</span>
-                  <span>{featuredContent[0]?.ageRating}</span>
-                  <span>{formatDuration(featuredContent[0]?.duration || 1800)}</span>
-                </div>
-                
-                <div className="flex gap-4">
-                  <Button 
-                    size="lg" 
-                    className="bg-white text-black hover:bg-gray-200"
-                    onClick={() => handleVideoClick(featuredContent[0])}
-                  >
-                    <Play className="mr-2 h-5 w-5" />
-                    Watch Now
-                  </Button>
-                  <Button size="lg" variant="outline" className="border-white text-white hover:bg-white hover:text-black">
-                    <Plus className="mr-2 h-5 w-5" />
-                    My List
-                  </Button>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-      )}
-
-      {/* Categories */}
-      <section className="py-8">
-        <div className="container mx-auto px-4">
-          <div className="flex overflow-x-auto gap-4 pb-4">
-            {categories.map((category) => {
-              const IconComponent = category.icon;
-              return (
-                <Button
-                  key={category.id}
-                  variant={selectedCategory === category.id ? "default" : "outline"}
-                  onClick={() => setSelectedCategory(category.id)}
-                  className={`whitespace-nowrap flex items-center gap-2 ${
-                    selectedCategory === category.id 
-                      ? "bg-amber-600 hover:bg-amber-700" 
-                      : "border-gray-600 text-gray-300 hover:bg-gray-800"
-                  }`}
-                >
-                  <IconComponent className="h-4 w-4" />
-                  {category.name}
-                </Button>
-              );
-            })}
-          </div>
-        </div>
-      </section>
-
-      {/* Trending Section */}
-      {trendingContent.length > 0 && (
-        <section className="py-8">
-          <div className="container mx-auto px-4">
-            <div className="flex items-center gap-2 mb-6">
-              <TrendingUp className="h-6 w-6 text-amber-500" />
-              <h2 className="text-2xl font-bold">Trending Now</h2>
-            </div>
-            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
-              {trendingContent.map((content, index) => (
-                <motion.div
-                  key={content.id}
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.5, delay: index * 0.1 }}
-                  className="relative group cursor-pointer"
-                  onClick={() => handleVideoClick(content)}
-                >
-                  <div className="aspect-video bg-gray-800 rounded-lg overflow-hidden">
-                    <img 
-                      src={content.thumbnailUrl || "/api/placeholder/320/180"} 
-                      alt={content.title}
-                      className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300"
-                    />
-                    <div className="absolute inset-0 bg-black/0 group-hover:bg-black/30 transition-colors flex items-center justify-center">
-                      <Play className="h-8 w-8 text-white opacity-0 group-hover:opacity-100 transition-opacity" />
-                    </div>
-                    <div className="absolute top-2 left-2">
-                      <Badge className="bg-red-600 text-white text-xs">#{index + 1}</Badge>
-                    </div>
-                  </div>
-                  <h3 className="text-sm font-medium mt-2 line-clamp-2">{content.title}</h3>
-                </motion.div>
-              ))}
-            </div>
-          </div>
-        </section>
-      )}
-
-      {/* Main Content Section */}
-      <section className="py-8">
-        <div className="container mx-auto px-4">
-          <div className="flex items-center justify-between mb-6">
-            <h2 className="text-2xl font-bold">
-              {selectedCategory === "all" ? "All Content" : categories.find(c => c.id === selectedCategory)?.name}
-            </h2>
-            <div className="text-sm text-gray-400">
-              {filteredContent.length} video{filteredContent.length !== 1 ? 's' : ''} found
-            </div>
-          </div>
-
-          {/* Content Grid/List */}
-          {isLoading ? (
-            <div className={`grid ${viewMode === "grid" ? "grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4" : "grid-cols-1"} gap-6`}>
-              {[...Array(8)].map((_, i) => (
-                <div key={i} className="bg-gray-800 rounded-lg animate-pulse">
-                  <div className="aspect-video bg-gray-700 rounded-t-lg"></div>
-                  <div className="p-4 space-y-2">
-                    <div className="h-4 bg-gray-700 rounded w-3/4"></div>
-                    <div className="h-3 bg-gray-700 rounded w-1/2"></div>
-                  </div>
-                </div>
-              ))}
-            </div>
-          ) : filteredContent.length > 0 ? (
-            <div className={`grid ${viewMode === "grid" ? "grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4" : "grid-cols-1"} gap-6`}>
-              {filteredContent.map((content, index) => (
-                <motion.div
-                  key={content.id}
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.5, delay: index * 0.05 }}
-                >
-                  <Card className="bg-gray-900 border-gray-800 hover:bg-gray-800 transition-colors cursor-pointer group overflow-hidden" onClick={() => handleVideoClick(content)}>
-                    <div className={`${viewMode === "grid" ? "aspect-video" : "aspect-video md:aspect-auto md:h-48"} bg-gray-800 rounded-t-lg overflow-hidden relative`}>
-                      <img 
-                        src={content.thumbnailUrl || "/api/placeholder/320/180"} 
-                        alt={content.title}
-                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                      />
-                      <div className="absolute inset-0 bg-black/0 group-hover:bg-black/30 transition-colors flex items-center justify-center">
-                        <Play className="h-8 w-8 text-white opacity-0 group-hover:opacity-100 transition-opacity" />
-                      </div>
-                      <div className="absolute top-2 right-2 flex gap-1">
-                        <Eye className="h-4 w-4 text-white" />
-                        <span className="text-xs text-white">{formatViews(content.views)}</span>
-                      </div>
-                      {content.isFeatured && (
-                        <div className="absolute top-2 left-2">
-                          <Badge className="bg-red-600 text-white">Featured</Badge>
+            </CardContent>
+          </Card>
+        ) : (
+          <>
+            {/* Featured Content */}
+            {featuredContent.length > 0 && (
+              <div className="mb-12">
+                <h2 className="text-2xl font-bold mb-6 flex items-center gap-2">
+                  <Star className="h-6 w-6 text-orange-400" />
+                  Featured Content
+                </h2>
+                <div className="grid lg:grid-cols-2 xl:grid-cols-3 gap-6">
+                  {featuredContent.map((item: TvContent) => (
+                    <Card 
+                      key={item.id} 
+                      className="bg-gray-800 border-gray-700 hover:border-red-600 transition-all cursor-pointer group"
+                      onClick={() => handlePlay(item)}
+                    >
+                      <div className="aspect-video bg-gradient-to-br from-red-600/20 to-orange-600/20 rounded-t-lg relative overflow-hidden">
+                        <div className="absolute inset-0 flex items-center justify-center group-hover:bg-black/20 transition-colors">
+                          <Play className="h-12 w-12 text-white/80 group-hover:scale-110 transition-transform" />
                         </div>
-                      )}
-                      {content.isPremium && (
-                        <div className="absolute bottom-2 left-2">
-                          <Badge className="bg-amber-600 text-white flex items-center gap-1">
-                            <Award className="h-3 w-3" />
+                        <Badge className="absolute top-3 left-3 bg-orange-600 hover:bg-orange-700">
+                          Featured
+                        </Badge>
+                        {item.isPremium && (
+                          <Badge className="absolute top-3 right-3 bg-yellow-600 hover:bg-yellow-700">
+                            <Crown className="h-3 w-3 mr-1" />
                             Premium
                           </Badge>
+                        )}
+                      </div>
+                      <CardHeader>
+                        <CardTitle className="text-white line-clamp-2">{item.title}</CardTitle>
+                        <CardDescription className="text-gray-400 line-clamp-2">
+                          {item.description}
+                        </CardDescription>
+                      </CardHeader>
+                      <CardContent>
+                        <div className="flex items-center justify-between text-sm text-gray-400 mb-3">
+                          <Badge variant="outline" className="text-red-400 border-red-600">
+                            {item.category}
+                          </Badge>
+                          <span>{formatDuration(item.duration)}</span>
                         </div>
-                      )}
-                      <div className="absolute bottom-2 right-2">
-                        <Badge variant="secondary" className="bg-black/70 text-white border-none text-xs">
-                          {formatDuration(content.duration || 1800)}
-                        </Badge>
-                      </div>
-                    </div>
-                    <CardContent className="p-4">
-                      <div className="flex items-center gap-2 mb-2">
-                        <Badge variant="secondary" className="bg-orange-100 text-orange-800 text-xs">
-                          {content.category}
-                        </Badge>
-                        <Badge variant="outline" className="text-xs">
-                          {content.culturalOrigin}
-                        </Badge>
-                      </div>
-                      <h3 className="font-semibold text-white group-hover:text-amber-500 transition-colors mb-2 line-clamp-2">
-                        {content.title}
-                      </h3>
-                      <p className="text-sm text-gray-400 mb-3 line-clamp-2">
-                        {content.description}
-                      </p>
-                      <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-4">
-                          <div className="flex items-center">
-                            <Star className="h-4 w-4 fill-current text-yellow-500 mr-1" />
-                            <span className="text-sm text-gray-300">{content.rating.toFixed(1)}</span>
-                          </div>
-                          <div className="flex items-center text-gray-400">
-                            <span className="text-xs">By {content.author}</span>
-                          </div>
+                        <div className="flex items-center justify-between text-sm text-gray-500">
+                          <span className="flex items-center gap-1">
+                            <Eye className="h-3 w-3" />
+                            {item.views.toLocaleString()}
+                          </span>
+                          <span className="flex items-center gap-1">
+                            <Heart className="h-3 w-3" />
+                            {item.likes.toLocaleString()}
+                          </span>
+                          <span className="flex items-center gap-1">
+                            <Star className="h-3 w-3" />
+                            {item.rating.toFixed(1)}
+                          </span>
                         </div>
-                        <Button size="sm" variant="outline" className="border-amber-500 text-amber-500 hover:bg-amber-500 hover:text-black">
-                          <Play className="h-3 w-3 mr-1" />
-                          Watch
-                        </Button>
-                      </div>
-                    </CardContent>
-                  </Card>
-                </motion.div>
-              ))}
-            </div>
-          ) : (
-            <div className="text-center py-12">
-              <div className="text-gray-400 mb-4">
-                <Video className="h-12 w-12 mx-auto mb-4 opacity-50" />
-                <p className="text-lg">No content found</p>
-                <p className="text-sm mt-2">Try adjusting your search or category filter</p>
+                      </CardContent>
+                    </Card>
+                  ))}
+                </div>
               </div>
-            </div>
-          )}
-        </div>
-      </section>
+            )}
 
-      {/* Video Player Modal */}
-      <AnimatePresence>
-        {showPlayer && <VideoPlayer />}
-      </AnimatePresence>
+            {/* Regular Content */}
+            <div className="mb-12">
+              <h2 className="text-2xl font-bold mb-6 flex items-center gap-2">
+                <TrendingUp className="h-6 w-6 text-red-400" />
+                {selectedCategory === "All" ? "All Content" : selectedCategory}
+              </h2>
+              
+              {content.length === 0 ? (
+                <Card className="bg-gray-800 border-gray-700">
+                  <CardContent className="p-12 text-center">
+                    <Search className="h-16 w-16 text-gray-600 mx-auto mb-4" />
+                    <h3 className="text-xl font-semibold text-white mb-2">
+                      No Content Found
+                    </h3>
+                    <p className="text-gray-400 mb-6">
+                      {searchQuery ? 
+                        `No content matches "${searchQuery}". Try different keywords.` :
+                        "No content available in this category yet."
+                      }
+                    </p>
+                    {searchQuery && (
+                      <Button 
+                        onClick={() => setSearchQuery("")}
+                        variant="outline"
+                        className="border-gray-600 hover:bg-gray-800"
+                      >
+                        Clear Search
+                      </Button>
+                    )}
+                  </CardContent>
+                </Card>
+              ) : (
+                <div className={cn(
+                  viewMode === "grid" 
+                    ? "grid md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6"
+                    : "space-y-4"
+                )}>
+                  {regularContent.map((item: TvContent) => (
+                    <Card 
+                      key={item.id} 
+                      className={cn(
+                        "bg-gray-800 border-gray-700 hover:border-red-600 transition-all cursor-pointer group",
+                        viewMode === "list" && "flex flex-row"
+                      )}
+                      onClick={() => handlePlay(item)}
+                    >
+                      <div className={cn(
+                        "bg-gradient-to-br from-red-600/20 to-orange-600/20 relative overflow-hidden",
+                        viewMode === "grid" ? "aspect-video rounded-t-lg" : "w-48 rounded-l-lg"
+                      )}>
+                        <div className="absolute inset-0 flex items-center justify-center group-hover:bg-black/20 transition-colors">
+                          <Play className="h-8 w-8 text-white/80 group-hover:scale-110 transition-transform" />
+                        </div>
+                        {item.isPremium && (
+                          <Badge className="absolute top-2 right-2 bg-yellow-600 hover:bg-yellow-700 text-xs">
+                            <Crown className="h-3 w-3 mr-1" />
+                            Premium
+                          </Badge>
+                        )}
+                      </div>
+                      <div className="flex-1 p-4">
+                        <h3 className="font-semibold text-white mb-2 line-clamp-2">{item.title}</h3>
+                        <p className="text-gray-400 text-sm mb-3 line-clamp-2">{item.description}</p>
+                        
+                        <div className="flex items-center justify-between text-xs text-gray-500 mb-2">
+                          <Badge variant="outline" className="text-red-400 border-red-600 text-xs">
+                            {item.category}
+                          </Badge>
+                          <span>{formatDuration(item.duration)}</span>
+                        </div>
+                        
+                        <div className="flex items-center justify-between text-xs text-gray-500">
+                          <span className="flex items-center gap-1">
+                            <Eye className="h-3 w-3" />
+                            {item.views.toLocaleString()}
+                          </span>
+                          <span className="flex items-center gap-1">
+                            <Heart className="h-3 w-3" />
+                            {item.likes.toLocaleString()}
+                          </span>
+                          <span className="flex items-center gap-1">
+                            <Star className="h-3 w-3" />
+                            {item.rating.toFixed(1)}
+                          </span>
+                        </div>
+                      </div>
+                    </Card>
+                  ))}
+                </div>
+              )}
+            </div>
+          </>
+        )}
+      </div>
 
       {/* Footer */}
-      <footer className="bg-gray-900 border-t border-gray-800 mt-16">
-        <div className="container mx-auto px-4 py-8">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-4">
-              <img src={myBlakLogo} alt="MyBlak" className="h-8 w-auto" />
-              <div>
-                <p className="text-sm text-gray-400">© 2024 MyBlak TV. Celebrating African Heritage.</p>
-              </div>
-            </div>
-            <div className="flex gap-4">
-              <Button variant="ghost" size="sm">About</Button>
-              <Button variant="ghost" size="sm">Privacy</Button>
-              <Button variant="ghost" size="sm">Terms</Button>
-              <Button variant="ghost" size="sm">Support</Button>
-            </div>
+      <div className="border-t border-gray-800 bg-gray-900/80 backdrop-blur-sm">
+        <div className="max-w-7xl mx-auto px-4 py-8 text-center">
+          <h3 className="text-xl font-semibold mb-4">MyBlak TV</h3>
+          <p className="text-gray-400 mb-6">
+            Celebrating African heritage through authentic documentaries, cultural stories, and educational content.
+          </p>
+          <div className="flex justify-center items-center gap-4 text-sm text-gray-500">
+            <span className="flex items-center gap-1">
+              <Users className="h-4 w-4" />
+              42,000+ viewers
+            </span>
+            <span className="flex items-center gap-1">
+              <Tv className="h-4 w-4" />
+              500+ videos
+            </span>
+            <span className="flex items-center gap-1">
+              <Globe className="h-4 w-4" />
+              54 countries
+            </span>
           </div>
         </div>
-      </footer>
+      </div>
     </div>
   );
 }

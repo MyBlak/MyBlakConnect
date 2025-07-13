@@ -1,87 +1,100 @@
-import { Switch, Route } from "wouter";
+import { Switch, Route, useLocation } from "wouter";
+import { lazy, Suspense } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
-import { ThemeProvider } from "@/components/ThemeProvider";
+import { cn } from "@/lib/utils";
 
-// Main Platform Pages
-import Home from "@/pages/Home";
-import Marketplace from "@/pages/Marketplace";
-import TV from "@/pages/TV";
-import Research from "@/pages/Research";
-import LanguageHub from "@/pages/LanguageHub";
-import Correspondents from "@/pages/Correspondents";
-import TrueIdentity from "@/pages/TrueIdentity";
+// Platform Pages
+const Home = lazy(() => import("./pages/Home"));
+const TV = lazy(() => import("./pages/TV"));
+const Marketplace = lazy(() => import("./pages/Marketplace"));
+const Research = lazy(() => import("./pages/Research"));
+const LanguageHub = lazy(() => import("./pages/LanguageHub"));
+const Correspondents = lazy(() => import("./pages/Correspondents"));
+const TrueIdentity = lazy(() => import("./pages/TrueIdentity"));
 
-// Admin Portal Pages
-import AdminDashboard from "@/pages/admin/Dashboard";
-import AdminUsers from "@/pages/admin/Users";
-import AdminContent from "@/pages/admin/Content";
-import AdminAnalytics from "@/pages/admin/Analytics";
-import AdminSettings from "@/pages/admin/Settings";
-import TvCms from "@/pages/admin/TvCms";
-import AdminRouter from "@/pages/admin/AdminRouter";
+// User & Auth Pages
+const Auth = lazy(() => import("./pages/auth/Auth"));
+const UserProfile = lazy(() => import("./pages/user-profile"));
 
-// Seller Portal Pages
-import SellerDashboard from "@/pages/seller/Dashboard";
-import SellerProducts from "@/pages/seller/Products";
-import SellerOrders from "@/pages/seller/Orders";
-import SellerAnalytics from "@/pages/seller/Analytics";
-import SellerSettings from "@/pages/seller/Settings";
+// Admin Portal
+const AdminRouter = lazy(() => import("./pages/admin/AdminRouter"));
 
-// Auth Pages
-import Login from "@/pages/auth/Login";
-import Register from "@/pages/auth/Register";
+// Seller Dashboard
+const SellerDashboard = lazy(() => import("./pages/seller/Dashboard"));
 
-// Utility Pages
-import NotFound from "@/pages/NotFound";
+// Error Pages
+const NotFound = lazy(() => import("./pages/NotFound"));
 
 const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
-      staleTime: 5 * 60 * 1000, // 5 minutes
       retry: 1,
+      staleTime: 30 * 1000, // 30 seconds
     },
   },
 });
 
-function App() {
+// Loading Component
+function LoadingSpinner() {
+  return (
+    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-orange-50 to-amber-50">
+      <div className="text-center">
+        <div className="animate-spin rounded-full h-16 w-16 border-4 border-orange-600 border-t-transparent mx-auto mb-4"></div>
+        <p className="text-orange-600 font-medium">Loading MyBlak...</p>
+      </div>
+    </div>
+  );
+}
+
+export default function App() {
+  const [location] = useLocation();
+  
+  // Determine if we're on an admin route
+  const isAdminRoute = location.startsWith("/admin");
+  const isSellerRoute = location.startsWith("/seller");
+  
   return (
     <QueryClientProvider client={queryClient}>
-      <ThemeProvider defaultTheme="light" storageKey="myblak-theme">
-        <div className="min-h-screen bg-background text-foreground">
+      <div className={cn(
+        "min-h-screen",
+        isAdminRoute && "bg-gray-50",
+        isSellerRoute && "bg-blue-50",
+        !isAdminRoute && !isSellerRoute && "bg-white"
+      )}>
+        <Suspense fallback={<LoadingSpinner />}>
           <Switch>
             {/* Main Platform Routes */}
             <Route path="/" component={Home} />
-            <Route path="/marketplace" component={Marketplace} />
             <Route path="/tv" component={TV} />
+            <Route path="/marketplace" component={Marketplace} />
             <Route path="/research" component={Research} />
-            <Route path="/language" component={LanguageHub} />
+            <Route path="/language-hub" component={LanguageHub} />
             <Route path="/correspondents" component={Correspondents} />
-            <Route path="/identity" component={TrueIdentity} />
+            <Route path="/true-identity" component={TrueIdentity} />
             
             {/* Authentication Routes */}
-            <Route path="/login" component={Login} />
-            <Route path="/register" component={Register} />
+            <Route path="/auth/*" component={Auth} />
+            <Route path="/login" component={Auth} />
+            <Route path="/register" component={Auth} />
+            
+            {/* User Profile Routes */}
+            <Route path="/profile" component={UserProfile} />
+            <Route path="/profile/*" component={UserProfile} />
             
             {/* Admin Portal Routes */}
-            <Route path="/admin" component={AdminRouter} />
             <Route path="/admin/*" component={AdminRouter} />
             
-            {/* Seller Portal Routes */}
-            <Route path="/seller" component={SellerDashboard} />
-            <Route path="/seller/products" component={SellerProducts} />
-            <Route path="/seller/orders" component={SellerOrders} />
-            <Route path="/seller/analytics" component={SellerAnalytics} />
-            <Route path="/seller/settings" component={SellerSettings} />
+            {/* Seller Dashboard Routes */}
+            <Route path="/seller/*" component={SellerDashboard} />
             
             {/* 404 Route */}
             <Route component={NotFound} />
           </Switch>
-          <Toaster />
-        </div>
-      </ThemeProvider>
+        </Suspense>
+        
+        <Toaster />
+      </div>
     </QueryClientProvider>
   );
 }
-
-export default App;
