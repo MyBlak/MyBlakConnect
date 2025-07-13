@@ -36,7 +36,7 @@ router.post('/register', async (req, res) => {
       firstName,
       lastName,
       role,
-      tier: 'free',
+      tier: 'basic',
       isActive: true,
     });
 

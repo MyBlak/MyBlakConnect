@@ -1,6 +1,6 @@
 import { db } from "./db";
 import { eq, desc, and, or, like, count, sql, asc } from "drizzle-orm";
-import * as schema from "@shared/schema-enhanced";
+import * as schema from "@shared/schema";
 import type {
   User, InsertUser, UserProfile, InsertUserProfile,
   AdminRole, InsertAdminRole, AdminLog, InsertAdminLog,
@@ -129,6 +129,7 @@ export interface IEnhancedStorage {
   // ===== NEWSLETTER & CONTENT =====
   createNewsletter(newsletter: InsertNewsletter): Promise<Newsletter>;
   getNewsletters(limit?: number): Promise<Newsletter[]>;
+  getNewsletterByEmail(email: string): Promise<Newsletter | undefined>;
   
   createGlobalContent(content: InsertGlobalContent): Promise<GlobalContent>;
   getGlobalContent(platform: string, contentType?: string): Promise<GlobalContent[]>;
@@ -702,8 +703,24 @@ export class EnhancedDatabaseStorage implements IEnhancedStorage {
   // ===== NEWSLETTER & CONTENT =====
   
   async createNewsletter(newsletter: InsertNewsletter): Promise<Newsletter> {
-    const [newNewsletter] = await db.insert(schema.newsletters).values(newsletter).returning();
-    return newNewsletter;
+    try {
+      const [newNewsletter] = await db.insert(schema.newsletters).values(newsletter).returning();
+      return newNewsletter;
+    } catch (error) {
+      console.error("Error creating newsletter:", error);
+      throw error;
+    }
+  }
+
+  async getNewsletterByEmail(email: string): Promise<Newsletter | undefined> {
+    try {
+      const [newsletter] = await db.select().from(schema.newsletters)
+        .where(eq(schema.newsletters.email, email));
+      return newsletter;
+    } catch (error) {
+      console.error("Error getting newsletter by email:", error);
+      return undefined;
+    }
   }
   
   async getNewsletters(limit = 100): Promise<Newsletter[]> {
@@ -744,25 +761,81 @@ export class EnhancedDatabaseStorage implements IEnhancedStorage {
   // ===== ANALYTICS & STATS =====
   
   async getPlatformStats(): Promise<any> {
-    const userCount = await db.select({ count: count() }).from(schema.users);
-    const tvContentCount = await db.select({ count: count() }).from(schema.tvContent);
-    const vendorCount = await db.select({ count: count() }).from(schema.vendors);
-    const productCount = await db.select({ count: count() }).from(schema.products);
-    const researchCount = await db.select({ count: count() }).from(schema.researchArticles);
-    const courseCount = await db.select({ count: count() }).from(schema.languageCourses);
-    const storyCount = await db.select({ count: count() }).from(schema.correspondentStories);
-    const postCount = await db.select({ count: count() }).from(schema.communityPosts);
-    
-    return {
-      users: userCount[0].count,
-      tvContent: tvContentCount[0].count,
-      vendors: vendorCount[0].count,
-      products: productCount[0].count,
-      research: researchCount[0].count,
-      courses: courseCount[0].count,
-      stories: storyCount[0].count,
-      posts: postCount[0].count,
-    };
+    try {
+      // Get basic stats that we know exist
+      const userCount = await db.select({ count: count() }).from(schema.users);
+      const tvContentCount = await db.select({ count: count() }).from(schema.tvContent);
+      
+      // Initialize with default values for tables that might not exist
+      let stats = {
+        users: userCount[0].count || 0,
+        tvContent: tvContentCount[0].count || 0,
+        vendors: 0,
+        products: 0,
+        research: 0,
+        courses: 0,
+        stories: 0,
+        posts: 0,
+      };
+
+      // Try to get additional stats from tables that might exist
+      try {
+        const vendorCount = await db.select({ count: count() }).from(schema.vendors);
+        stats.vendors = vendorCount[0].count || 0;
+      } catch (e) {
+        // vendors table doesn't exist, keep default 0
+      }
+
+      try {
+        const productCount = await db.select({ count: count() }).from(schema.products);
+        stats.products = productCount[0].count || 0;
+      } catch (e) {
+        // products table doesn't exist, keep default 0
+      }
+
+      try {
+        const researchCount = await db.select({ count: count() }).from(schema.researchArticles);
+        stats.research = researchCount[0].count || 0;
+      } catch (e) {
+        // research_articles table doesn't exist, keep default 0
+      }
+
+      try {
+        const courseCount = await db.select({ count: count() }).from(schema.languageCourses);
+        stats.courses = courseCount[0].count || 0;
+      } catch (e) {
+        // language_courses table doesn't exist, keep default 0
+      }
+
+      try {
+        const storyCount = await db.select({ count: count() }).from(schema.correspondentStories);
+        stats.stories = storyCount[0].count || 0;
+      } catch (e) {
+        // correspondent_stories table doesn't exist, keep default 0
+      }
+
+      try {
+        const postCount = await db.select({ count: count() }).from(schema.communityPosts);
+        stats.posts = postCount[0].count || 0;
+      } catch (e) {
+        // community_posts table doesn't exist, keep default 0
+      }
+
+      return stats;
+    } catch (error) {
+      console.error("Error getting platform stats:", error);
+      // Return default stats if everything fails
+      return {
+        users: 0,
+        tvContent: 0,
+        vendors: 0,
+        products: 0,
+        research: 0,
+        courses: 0,
+        stories: 0,
+        posts: 0,
+      };
+    }
   }
   
   async getUserStats(): Promise<any> {

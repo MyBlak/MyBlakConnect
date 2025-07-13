@@ -23,7 +23,7 @@ import { z } from "zod";
 
 // Enhanced Users table with comprehensive fields
 export const users = pgTable("users", {
-  id: uuid("id").defaultRandom().primaryKey(),
+  id: varchar("id", { length: 100 }).primaryKey(),
   email: varchar("email", { length: 255 }).unique().notNull(),
   username: varchar("username", { length: 100 }).unique(),
   firstName: varchar("first_name", { length: 100 }),

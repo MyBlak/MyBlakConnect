@@ -3,6 +3,7 @@ import { createServer, type Server } from "http";
 import { enhancedStorage } from "./storage-enhanced";
 import { authenticateToken, requireRole, requireTier, requireAdmin, generateToken, validateEmail } from "./auth-enhanced";
 import type { AuthenticatedRequest } from "./auth-enhanced";
+import * as schema from "@shared/schema";
 import { registerTvAdminRoutesEnhanced } from "./tv-admin-routes-enhanced";
 
 export async function registerEnhancedRoutes(app: Express): Promise<Server> {
@@ -70,7 +71,7 @@ export async function registerEnhancedRoutes(app: Express): Promise<Server> {
         email,
         firstName,
         lastName,
-        role: "user",
+        role: "buyer",
         tier: "basic",
         isActive: true,
         isVerified: false,
