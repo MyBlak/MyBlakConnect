@@ -35,7 +35,7 @@ export default function InteractiveCulturalMap() {
     {
       id: "west-africa",
       name: "West Africa",
-      coordinates: { x: 35, y: 45 },
+      coordinates: { x: 32, y: 50 },
       countries: ["Nigeria", "Ghana", "Senegal", "Mali", "Burkina Faso", "Ivory Coast"],
       majorTribes: ["Yoruba", "Igbo", "Hausa", "Akan", "Wolof", "Mandinka"],
       languages: ["Yoruba", "Igbo", "Hausa", "Twi", "Wolof", "French"],
@@ -52,7 +52,7 @@ export default function InteractiveCulturalMap() {
     {
       id: "east-africa",
       name: "East Africa",
-      coordinates: { x: 65, y: 45 },
+      coordinates: { x: 68, y: 48 },
       countries: ["Ethiopia", "Kenya", "Tanzania", "Uganda", "Rwanda", "Burundi"],
       majorTribes: ["Maasai", "Kikuyu", "Oromo", "Amhara", "Tutsi", "Hutu"],
       languages: ["Swahili", "Amharic", "Oromo", "Kikuyu", "Luganda", "Kinyarwanda"],
@@ -69,7 +69,7 @@ export default function InteractiveCulturalMap() {
     {
       id: "southern-africa",
       name: "Southern Africa",
-      coordinates: { x: 50, y: 75 },
+      coordinates: { x: 48, y: 78 },
       countries: ["South Africa", "Zimbabwe", "Botswana", "Namibia", "Zambia", "Lesotho"],
       majorTribes: ["Zulu", "Xhosa", "Shona", "Ndebele", "Tswana", "San"],
       languages: ["Zulu", "Xhosa", "Shona", "Afrikaans", "English", "Tswana"],
@@ -86,7 +86,7 @@ export default function InteractiveCulturalMap() {
     {
       id: "central-africa",
       name: "Central Africa",
-      coordinates: { x: 50, y: 55 },
+      coordinates: { x: 48, y: 58 },
       countries: ["Democratic Republic of Congo", "Cameroon", "Central African Republic", "Chad", "Gabon"],
       majorTribes: ["Bantu peoples", "Pygmy groups", "Fang", "Bamileke", "Sara"],
       languages: ["Lingala", "French", "Sango", "Fang", "Bamileke", "Sara"],
@@ -101,9 +101,9 @@ export default function InteractiveCulturalMap() {
       modernInfluence: ["Environmental conservation", "Mining industry", "Music fusion", "Cultural preservation"]
     },
     {
-      id: "north-africa",
+      id: "north-africa", 
       name: "North Africa",
-      coordinates: { x: 50, y: 25 },
+      coordinates: { x: 50, y: 28 },
       countries: ["Egypt", "Libya", "Tunisia", "Algeria", "Morocco", "Sudan"],
       majorTribes: ["Arabs", "Berbers", "Nubians", "Copts", "Tuareg"],
       languages: ["Arabic", "Berber languages", "French", "Coptic", "Nubian"],
@@ -142,46 +142,67 @@ export default function InteractiveCulturalMap() {
         </filter>
       </defs>
 
-      {/* Accurate Africa continent outline based on real geography */}
+      {/* Accurate Africa continent outline based on real geographical shape */}
       <path
-        d="M 50 8 
-           C 55 8 60 9 65 12 
-           C 70 15 74 19 76 24 
-           C 78 29 78 34 77 39 
-           C 76 44 74 49 73 54 
-           C 72 59 72 64 73 68 
-           C 74 72 75 76 74 80 
-           C 73 84 70 87 66 89 
-           C 62 91 57 91 52 90 
-           C 47 89 42 87 38 84 
-           C 34 81 31 77 29 72 
-           C 27 67 26 62 26 57 
-           C 26 52 27 47 28 42 
-           C 29 37 30 32 32 27 
-           C 34 22 37 17 41 14 
-           C 45 11 49 9 50 8 Z
-           
-           M 25 40
-           C 23 40 22 42 22 44
-           C 22 46 23 48 25 48
-           C 27 48 28 46 28 44
-           C 28 42 27 40 25 40 Z"
+        d="M 50 8
+           C 54 8 58 10 62 12
+           C 66 14 69 17 72 21
+           C 74 25 75 29 76 33
+           C 77 37 77 41 78 45
+           C 79 49 79 53 78 57
+           C 77 61 75 65 73 68
+           C 70 72 66 75 62 77
+           C 58 79 54 80 50 81
+           C 46 80 42 79 38 77
+           C 34 75 30 72 27 68
+           C 25 65 23 61 22 57
+           C 21 53 21 49 22 45
+           C 23 41 23 37 24 33
+           C 25 29 26 25 28 21
+           C 31 17 34 14 38 12
+           C 42 10 46 8 50 8 Z"
         fill="url(#africaGradient)"
         stroke="#d97706"
         strokeWidth="0.8"
         className="drop-shadow-lg"
       />
 
+      {/* Horn of Africa (Somalia/Ethiopia extension) */}
+      <path
+        d="M 72 41
+           C 75 40 78 42 79 45
+           C 80 48 79 51 77 53
+           C 75 55 72 54 71 52
+           C 70 50 70 47 71 44
+           C 71 42 71 41 72 41 Z"
+        fill="url(#africaGradient)"
+        stroke="#d97706"
+        strokeWidth="0.6"
+        className="drop-shadow-lg"
+      />
+
+      {/* Madagascar (small island off the east coast) */}
+      <ellipse
+        cx="78"
+        cy="72"
+        rx="2"
+        ry="6"
+        fill="url(#africaGradient)"
+        stroke="#d97706"
+        strokeWidth="0.4"
+        className="drop-shadow-sm"
+      />
+
       {/* Regional boundaries - subtle dividing lines */}
-      <g stroke="#d97706" strokeWidth="0.4" fill="none" opacity="0.4">
+      <g stroke="#d97706" strokeWidth="0.3" fill="none" opacity="0.35">
         {/* Sahara Desert southern boundary */}
-        <line x1="30" y1="35" x2="75" y2="35" strokeDasharray="3,2" />
+        <line x1="28" y1="38" x2="75" y2="38" strokeDasharray="3,2" />
         {/* Central-Southern Africa boundary */}
-        <line x1="32" y1="65" x2="72" y2="65" strokeDasharray="3,2" />
+        <line x1="30" y1="68" x2="70" y2="68" strokeDasharray="3,2" />
         {/* East-West Africa boundary */}
-        <line x1="52" y1="25" x2="52" y2="75" strokeDasharray="3,2" />
-        {/* Horn of Africa outline */}
-        <line x1="60" y1="40" x2="70" y2="45" strokeDasharray="2,1" />
+        <line x1="50" y1="28" x2="50" y2="78" strokeDasharray="3,2" />
+        {/* Horn of Africa extension */}
+        <path d="M 65 42 Q 72 40 75 44" strokeDasharray="2,1" />
       </g>
 
       {/* Regional markers with accurate positioning */}
@@ -214,23 +235,40 @@ export default function InteractiveCulturalMap() {
         </g>
       ))}
 
-      {/* Add geographical features and country labels */}
-      <g className="fill-gray-600 text-xs font-medium pointer-events-none" style={{ fontSize: '2.5px' }}>
-        {/* Major countries positioned geographically accurate */}
-        <text x="55" y="28" textAnchor="middle">EGYPT</text>
-        <text x="33" y="48" textAnchor="middle">NIGERIA</text>
-        <text x="68" y="48" textAnchor="middle">ETHIOPIA</text>
-        <text x="48" y="82" textAnchor="middle">SOUTH AFRICA</text>
-        <text x="48" y="62" textAnchor="middle">D.R. CONGO</text>
-        <text x="42" y="32" textAnchor="middle">LIBYA</text>
-        <text x="65" y="55" textAnchor="middle">KENYA</text>
+      {/* Accurate country labels positioned on real geography */}
+      <g className="fill-gray-600 text-xs font-medium pointer-events-none" style={{ fontSize: '2.2px' }}>
+        {/* North Africa */}
+        <text x="58" y="32" textAnchor="middle">EGYPT</text>
+        <text x="40" y="32" textAnchor="middle">LIBYA</text>
+        <text x="30" y="30" textAnchor="middle">MOROCCO</text>
+        <text x="46" y="30" textAnchor="middle">ALGERIA</text>
+        
+        {/* West Africa */}
+        <text x="32" y="52" textAnchor="middle">NIGERIA</text>
+        <text x="26" y="48" textAnchor="middle">GHANA</text>
+        <text x="22" y="52" textAnchor="middle">SENEGAL</text>
+        
+        {/* East Africa */}
+        <text x="70" y="46" textAnchor="middle">ETHIOPIA</text>
+        <text x="68" y="56" textAnchor="middle">KENYA</text>
+        <text x="66" y="62" textAnchor="middle">TANZANIA</text>
+        
+        {/* Central Africa */}
+        <text x="46" y="60" textAnchor="middle">D.R. CONGO</text>
+        <text x="52" y="54" textAnchor="middle">CAMEROON</text>
+        
+        {/* Southern Africa */}
+        <text x="46" y="80" textAnchor="middle">SOUTH AFRICA</text>
+        <text x="40" y="76" textAnchor="middle">NAMIBIA</text>
+        <text x="54" y="76" textAnchor="middle">BOTSWANA</text>
       </g>
       
-      {/* Geographical features */}
-      <g className="fill-amber-600 text-xs font-light pointer-events-none" style={{ fontSize: '1.8px' }}>
-        <text x="50" y="30" textAnchor="middle">Sahara Desert</text>
-        <text x="50" y="70" textAnchor="middle">Kalahari</text>
-        <text x="38" y="58" textAnchor="middle">Congo Basin</text>
+      {/* Major geographical features */}
+      <g className="fill-amber-700 text-xs font-light pointer-events-none" style={{ fontSize: '1.5px' }}>
+        <text x="48" y="34" textAnchor="middle">SAHARA DESERT</text>
+        <text x="44" y="74" textAnchor="middle">KALAHARI</text>
+        <text x="42" y="60" textAnchor="middle">CONGO BASIN</text>
+        <text x="72" y="42" textAnchor="middle">HORN OF AFRICA</text>
       </g>
     </svg>
   );
