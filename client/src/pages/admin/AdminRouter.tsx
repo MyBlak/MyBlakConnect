@@ -57,7 +57,8 @@ function AdminRouter() {
         <Route path="/admin/settings" component={AdminSettings} />
         
         {/* Platform CMS Routes */}
-        <Route path="/admin/tv" component={TvContentCRM} />
+        <Route path="/admin/tv" component={lazy(() => import("./TvContentManager"))} />
+        <Route path="/admin/tv-cms" component={lazy(() => import("./TvContentManager"))} />
         {/* <Route path="/admin/marketplace-cms" component={MarketplaceCms} />
         <Route path="/admin/language-cms" component={LanguageCms} />
         <Route path="/admin/research-cms" component={ResearchCms} />

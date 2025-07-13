@@ -6,6 +6,7 @@ import { authRoutes } from "./auth-routes";
 import { registerTvRoutes } from "./tv-routes";
 import { registerTvAdminRoutes } from "./tv-admin-routes";
 import { registerTvAdminRoutesNew } from "./tv-admin-routes-new";
+import { registerTvAdminRoutesEnhanced } from "./tv-admin-routes-enhanced";
 import { authenticateToken, requireRole, requireTier, hasFeatureAccess } from "./auth";
 import type { AuthenticatedRequest } from "./auth";
 import { insertNewsletterSchema, insertVendorSchema, insertProductSchema } from "@shared/schema";
@@ -244,8 +245,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Register TV admin routes
-  registerTvAdminRoutes(app);
+  // Register TV admin routes (enhanced routes first to override conflicts)
+  registerTvAdminRoutesEnhanced(app);
+  registerTvAdminRoutesNew(app);
+  // registerTvAdminRoutes(app); // Commented out to avoid conflicts
 
   // Add TV content endpoint for frontend (public access)
   app.get("/api/tv/content", async (req, res) => {
