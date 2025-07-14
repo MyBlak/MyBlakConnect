@@ -758,7 +758,19 @@ export class EnhancedDatabaseStorage implements IEnhancedStorage {
   
   async createNewsletter(newsletter: InsertNewsletter): Promise<Newsletter> {
     try {
-      const [newNewsletter] = await db.insert(schema.newsletters).values(newsletter).returning();
+      const insertData = {
+        email: newsletter.email,
+        ...(newsletter.first_name && { first_name: newsletter.first_name }),
+        ...(newsletter.last_name && { last_name: newsletter.last_name }),
+        ...(newsletter.interests && { interests: newsletter.interests }),
+        ...(newsletter.preferences && { preferences: newsletter.preferences }),
+        source: newsletter.source || 'website',
+        is_active: newsletter.is_active ?? true
+      };
+      
+      const [newNewsletter] = await db.insert(schema.newsletters)
+        .values(insertData)
+        .returning();
       return newNewsletter;
     } catch (error) {
       console.error("Error creating newsletter:", error);
@@ -779,8 +791,8 @@ export class EnhancedDatabaseStorage implements IEnhancedStorage {
   
   async getNewsletters(limit = 100): Promise<Newsletter[]> {
     const newsletters = await db.select().from(schema.newsletters)
-      .where(eq(schema.newsletters.isActive, true))
-      .orderBy(desc(schema.newsletters.createdAt))
+      .where(eq(schema.newsletters.is_active, true))
+      .orderBy(desc(schema.newsletters.created_at))
       .limit(limit);
     return newsletters;
   }
@@ -911,7 +923,7 @@ export class EnhancedDatabaseStorage implements IEnhancedStorage {
     try {
       const publishedTv = await db.select({ count: count() })
         .from(schema.tvContent)
-        .where(eq(schema.tvContent.isPublished, true));
+        .where(eq(schema.tvContent.is_published, true));
       
       return {
         publishedTv: publishedTv[0]?.count || 0,

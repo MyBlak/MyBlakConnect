@@ -356,10 +356,10 @@ export async function registerEnhancedRoutes(app: Express): Promise<Server> {
       
       const newsletter = await enhancedStorage.createNewsletter({
         email,
-        firstName,
-        lastName,
+        first_name: firstName,
+        last_name: lastName,
         preferences: {},
-        isActive: true,
+        is_active: true,
         source: "website",
       });
       

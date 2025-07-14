@@ -263,10 +263,14 @@ export const tvContent = pgTable("tv_content", {
 export const newsletters = pgTable("newsletters", {
   id: uuid("id").primaryKey().defaultRandom(),
   email: varchar("email", { length: 255 }).unique().notNull(),
+  first_name: varchar("first_name", { length: 100 }),
+  last_name: varchar("last_name", { length: 100 }),
   interests: jsonb("interests"), // cultural interests, platforms
-  location: varchar("location", { length: 100 }),
-  isActive: boolean("is_active").default(true),
-  subscribedAt: timestamp("subscribed_at").defaultNow(),
+  preferences: jsonb("preferences"),
+  source: varchar("source", { length: 100 }),
+  is_active: boolean("is_active").default(true),
+  created_at: timestamp("created_at").defaultNow(),
+  updated_at: timestamp("updated_at").defaultNow(),
 });
 
 // Platform definitions
