@@ -7,6 +7,7 @@ import { registerTvRoutes } from "./tv-routes";
 import { registerTvAdminRoutes } from "./tv-admin-routes";
 import { registerTvAdminRoutesNew } from "./tv-admin-routes-new";
 import { registerTvAdminRoutesEnhanced } from "./tv-admin-routes-enhanced";
+import correspondentRoutes from "./correspondent-routes";
 import { authenticateToken, requireRole, requireTier, hasFeatureAccess } from "./auth";
 import type { AuthenticatedRequest } from "./auth";
 import { insertNewsletterSchema, insertVendorSchema, insertProductSchema } from "@shared/schema";
@@ -31,6 +32,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   
   // Register TV admin routes
   registerTvAdminRoutes(app);
+  
+  // Register correspondent routes
+  app.use(correspondentRoutes);
   // Newsletter subscription
   app.post("/api/newsletter/subscribe", async (req, res) => {
     try {

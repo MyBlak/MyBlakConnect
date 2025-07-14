@@ -1,0 +1,219 @@
+This prompt serves as a full-stack instruction set for an AI agent or development system to generate and manage the multi-platform infrastructure of MyBlak, a unified digital ecosystem for Black and African identity, commerce, education, media, and heritage.
+
+🧱 CORE ARCHITECTURE & SYSTEM DESIGN
+
+1. Unified Authentication & Access Control
+
+Centralized authentication system for all platforms (SSO model).
+
+User types: User (Buyer), Seller, Correspondent, Admin Staff.
+
+Users have access tiers: Free, Basic, Premium, Legacy+.
+
+Each account type has tiered privileges across platforms.
+
+Secure, encrypted credential management.
+
+2. User Journey Overview
+
+Users can browse all public platforms (TV, Research, True Identity, Marketplace, Language Hub), but functionality and depth depend on tier.
+
+Sellers register, verify identity, list and manage products, track orders, receive payments.
+
+Correspondents sign up or are recruited, submit multimedia content (videos, articles, photos), receive approval, and earn payouts.
+
+Admin Staff monitor and manage all platform operations, content, analytics, and user behavior.
+
+3. Access Levels & Account Roles
+
+User Roles (Buyers):
+
+Access to personalized dashboards.
+
+Tier-based content, product discounts, language access, and cultural tools.
+
+Seller Roles:
+
+Seller portal includes: product manager, profile editor, order tracker, sales analytics, payout manager.
+
+Select relevant categories during onboarding (e.g., Fashion > Ankara > Men).
+
+Correspondent Roles:
+
+Dashboard to upload reports, media, interviews.
+
+Tag content by region, story type, topic.
+
+Submit metadata, captions, transcriptions.
+
+Admin Roles:
+
+Super Admin: Full access across all platforms.
+
+Platform Manager: Controls one major unit (e.g., TV, Marketplace).
+
+Content Manager: Reviews, approves, and edits media/content.
+
+Vendor Support: Oversees seller onboarding, orders, complaints.
+
+Research Editor: Curates academic submissions and archival content.
+
+🗃 DATABASE & CMS DESIGN
+
+1. Centralized Database
+
+Stores all user data, activity logs, product inventory, content submissions, content metadata, family submissions (True Identity), learning progress (Language Hub).
+
+Cross-platform compatibility and auditability.
+
+2. CMS Capabilities
+
+Dynamic CMS for platform managers and editors to:
+
+Publish/schedule videos, articles, podcast episodes.
+
+Update cultural profiles, language modules.
+
+Approve seller and correspondent uploads.
+
+Link content to locations on the interactive map.
+
+3. Analytics Integration
+
+Track platform-specific and global behavior (views, purchases, lesson completions).
+
+AI personalization layer optional.
+
+🌍 PLATFORM PROMPTS (x6)
+
+1. MyBlak TV (Media Platform)
+
+Video-on-demand portal for Black and African stories.
+
+Categories: Documentaries, Folklore, Diaspora Voices, Culture & Style, Afro-Current Affairs.
+
+Features: multilingual subtitles, playlist curation, comment/like/save.
+
+Creator dashboard for upload and metadata tagging.
+
+2. Language Hub
+
+Learning portal for African languages and dialects.
+
+Course structure: Language > Modules > Lessons > Quizzes.
+
+Features: audio + text + video, gamification, certificate generation.
+
+User-generated content allowed but must be reviewed by admin.
+
+3. True Identity (Cultural & Ancestral Map)
+
+Interactive world map of 54 African countries + Black diaspora nations.
+
+For each location: history, ethnicities, language, customs, festivals, monarchs, notable figures, and spiritual practices.
+
+Tier-based access: Legacy+ = deepest historical and genealogical tools.
+
+Upload feature for family/clan data (pending approval).
+
+4. Marketplace
+
+E-commerce portal for sellers across Africa and the diaspora.
+
+Categories: Fashion, Beauty, Art, Books, Food, Spiritual Items, Accessories.
+
+Seller Portal:
+
+Add/edit products, media uploads, SEO metadata.
+
+Set shipping regions, view reviews, track analytics.
+
+Payout settings and sales history.
+
+Integration with payment gateways (Flutterwave, Stripe) and shipping APIs.
+
+5. Research Portal
+
+Digital library for historical, linguistic, political, spiritual, and cultural research.
+
+Content formats: Articles, PDFs, Podcasts, Maps, Videos.
+
+Categories include: Colonial Resistance, Pre-Colonial Trade, Oral Literature, Languages, Monarchies.
+
+Admin CMS for uploading citations, tagging, and access control.
+
+Premium tiers unlock archived documents.
+
+6. Correspondents Platform
+
+Portal for local reporters to submit firsthand reports.
+
+Accepts videos, articles, audio clips, photo series.
+
+Admin can assign reporting tasks.
+
+Correspondent portal tracks: submission status, earnings, assignment list.
+
+🛠 ADMIN PORTAL PROMPT
+
+Features:
+
+Unified interface for managing users, roles, content, sellers, correspondents.
+
+Permissions matrix to restrict by platform.
+
+Access to dashboards, analytics, and moderation logs.
+
+Can publish platform-wide alerts or feature promotions.
+
+Controls:
+
+Add/Edit/Delete: Users, Sellers, Correspondents, Admins.
+
+Review pending seller approvals and correspondent uploads.
+
+Access map editor: update locations, regions, and link content.
+
+Schedule or publish CMS content across platforms.
+
+🗺 INTERACTIVE MAP PROMPT
+
+Region Scope:
+
+5 African regions: West, East, North, Central, Southern Africa.
+
+Diaspora black nations: Caribbean, South America, North America, Europe.
+
+Map Features:
+
+Clickable regions, expandable down to village/town level.
+
+Filters: Language, Festival, Clan, Spiritual Tradition, Art, Historical Era.
+
+Data overlays based on tier (Legacy+ unlocks ancestral exploration toolkit).
+
+Users can explore content (video, articles, podcasts) pinned to map locations.
+
+Data Per Country/Town:
+
+Population, Languages, Ethnic Groups
+
+Cultural Practices, Arts & Crafts, Spiritual Beliefs
+
+Historical Highlights, Monarchs, National Heroes
+
+Livelihoods, Migration Patterns, Local Festivals
+
+🔐 SECURITY & INTEGRATIONS
+
+SSL encryption, 2FA for sensitive roles.
+
+Modular APIs for 3rd party tools: payment, translation, delivery, analytics.
+
+All platforms responsive and mobile-first.
+
+Future-ready for AI personalization and learning engines.
+
+NOTE TO AI AGENTS & DEVELOPERS:
+This master prompt governs the architecture and functionality of the MyBlak digital ecosystem. Each platform must be modular but fully integrated. Role-based access must be enforced across all data, and analytics must feed into both administrative dashboards and user personalization models. Use this prompt to build, review, test, and refine the full user experience and backend infrastructure for MyBlak.
+

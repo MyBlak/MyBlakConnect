@@ -34,8 +34,8 @@ export const users = pgTable("users", {
   firstName: varchar("first_name", { length: 100 }),
   lastName: varchar("last_name", { length: 100 }),
   profileImageUrl: varchar("profile_image_url", { length: 500 }),
-  role: varchar("role", { length: 50 }).notNull().default("buyer"), // buyer, seller, admin, correspondent, researcher
-  tier: varchar("tier", { length: 50 }).notNull().default("free"), // free, basic, premium, elite
+  role: varchar("role", { length: 50 }).notNull().default("user"), // user, seller, correspondent, admin, researcher
+  tier: varchar("tier", { length: 50 }).notNull().default("free"), // free, basic, premium, legacy_plus
   culturalBackground: jsonb("cultural_background"), // {country, tribe, languages, traditions}
   location: jsonb("location"), // {country, state, city, coordinates}
   isVerified: boolean("is_verified").default(false),
@@ -322,6 +322,107 @@ export const locations = pgTable("locations", {
   contentCount: integer("content_count").default(0),
   vendorCount: integer("vendor_count").default(0),
 });
+
+// User tier access controls
+export const tierPermissions = pgTable("tier_permissions", {
+  id: serial("id").primaryKey(),
+  tier: varchar("tier", { length: 50 }).notNull(),
+  platform: varchar("platform", { length: 50 }).notNull(), // tv, marketplace, research, language, correspondents, true_identity
+  features: jsonb("features").notNull(), // array of accessible features
+  limits: jsonb("limits"), // usage limits per tier
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+// Correspondent earnings and submissions
+export const correspondentSubmissions = pgTable("correspondent_submissions", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  correspondentId: uuid("correspondent_id").references(() => users.id).notNull(),
+  title: varchar("title", { length: 200 }).notNull(),
+  description: text("description"),
+  submissionType: varchar("submission_type", { length: 50 }).notNull(), // video, article, audio, photo_series
+  content: jsonb("content"), // URLs and metadata for submitted content
+  location: jsonb("location"), // where the story originated
+  tags: jsonb("tags"), // topic tags for categorization
+  status: varchar("status", { length: 50 }).default("pending"), // pending, approved, rejected, published
+  earnings: decimal("earnings", { precision: 10, scale: 2 }).default("0.00"),
+  viewCount: integer("view_count").default(0),
+  approvedBy: uuid("approved_by").references(() => users.id),
+  rejectionReason: text("rejection_reason"),
+  publishedAt: timestamp("published_at"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// Language learning progress tracking
+export const languageLearningProgress = pgTable("language_learning_progress", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  userId: uuid("user_id").references(() => users.id).notNull(),
+  languageCode: varchar("language_code", { length: 10 }).notNull(),
+  courseId: varchar("course_id", { length: 100 }).notNull(),
+  lessonId: varchar("lesson_id", { length: 100 }),
+  progressPercentage: integer("progress_percentage").default(0),
+  completedLessons: jsonb("completed_lessons"), // array of completed lesson IDs
+  certificates: jsonb("certificates"), // earned certificates
+  streakDays: integer("streak_days").default(0),
+  lastStudiedAt: timestamp("last_studied_at"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// Research submissions and papers
+export const researchPapers = pgTable("research_papers", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  authorId: uuid("author_id").references(() => users.id).notNull(),
+  title: varchar("title", { length: 300 }).notNull(),
+  abstract: text("abstract"),
+  content: text("content"),
+  category: varchar("category", { length: 100 }).notNull(),
+  culturalRegion: varchar("cultural_region", { length: 100 }),
+  methodology: varchar("methodology", { length: 100 }),
+  keywords: jsonb("keywords"),
+  citations: integer("citations").default(0),
+  downloadCount: integer("download_count").default(0),
+  tierAccess: varchar("tier_access", { length: 50 }).default("free"),
+  isPeerReviewed: boolean("is_peer_reviewed").default(false),
+  isPublished: boolean("is_published").default(false),
+  publishedAt: timestamp("published_at"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// True Identity family data submissions
+export const familySubmissions = pgTable("family_submissions", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  userId: uuid("user_id").references(() => users.id).notNull(),
+  familyName: varchar("family_name", { length: 200 }).notNull(),
+  clanName: varchar("clan_name", { length: 200 }),
+  tribalAffiliation: varchar("tribal_affiliation", { length: 200 }),
+  originCountry: varchar("origin_country", { length: 100 }),
+  originRegion: varchar("origin_region", { length: 100 }),
+  genealogyData: jsonb("genealogy_data"), // family tree information
+  culturalPractices: jsonb("cultural_practices"),
+  oralHistory: text("oral_history"),
+  supportingDocuments: jsonb("supporting_documents"), // uploaded document URLs
+  status: varchar("status", { length: 50 }).default("pending"), // pending, verified, published
+  verifiedBy: uuid("verified_by").references(() => users.id),
+  isPublic: boolean("is_public").default(false),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// Export types for TypeScript
+export type User = typeof users.$inferSelect;
+export type InsertUser = typeof users.$inferInsert;
+export type Vendor = typeof vendors.$inferSelect;
+export type InsertVendor = typeof vendors.$inferInsert;
+export type Product = typeof products.$inferSelect;
+export type InsertProduct = typeof products.$inferInsert;
+export type TvContent = typeof tvContent.$inferSelect;
+export type InsertTvContent = typeof tvContent.$inferInsert;
+export type CorrespondentSubmission = typeof correspondentSubmissions.$inferSelect;
+export type InsertCorrespondentSubmission = typeof correspondentSubmissions.$inferInsert;
+export type ResearchPaper = typeof researchPapers.$inferSelect;
+export type InsertResearchPaper = typeof researchPapers.$inferInsert;
 
 // Testimonials
 export const testimonials = pgTable("testimonials", {
