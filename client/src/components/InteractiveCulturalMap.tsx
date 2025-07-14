@@ -36,86 +36,86 @@ export default function InteractiveCulturalMap() {
       id: "west-africa",
       name: "West Africa",
       coordinates: { x: 35, y: 50 },
-      countries: ["Nigeria", "Ghana", "Senegal", "Mali", "Burkina Faso", "Ivory Coast"],
-      majorTribes: ["Yoruba", "Igbo", "Hausa", "Akan", "Wolof", "Mandinka"],
-      languages: ["Yoruba", "Igbo", "Hausa", "Twi", "Wolof", "French"],
-      traditions: ["Kente weaving", "Yoruba drumming", "Griots storytelling", "Ancestral veneration"],
-      livelihoods: ["Agriculture", "Trading", "Artisan crafts", "Fishing", "Herding"],
-      highlights: ["Ancient Kingdoms of Mali & Songhai", "Timbuktu manuscripts", "Benin Bronzes"],
-      population: 400000000,
-      description: "Home to diverse cultures with rich oral traditions, complex kingdoms, and artistic heritage.",
-      artifacts: ["Benin Bronzes", "Kente cloth", "Talking drums", "Akan gold weights"],
-      festivals: ["Yam Festival", "Durbar Festival", "Homowo Festival", "Adae Festival"],
-      spirituality: ["Yoruba Orisha", "Akan Ancestral Worship", "Islamic Sufism", "Traditional Healing"],
-      modernInfluence: ["Afrobeats music", "Nollywood cinema", "Fashion design", "Tech innovation"]
+      countries: ["Nigeria", "Ghana", "Senegal", "Mali", "Burkina Faso", "Ivory Coast", "Guinea", "Sierra Leone", "Liberia", "Benin", "Togo", "Niger", "Mauritania", "Gambia", "Guinea-Bissau", "Cape Verde"],
+      majorTribes: ["Yoruba", "Igbo", "Hausa-Fulani", "Akan", "Wolof", "Mandinka", "Dogon", "Mossi", "Fon", "Ewe", "Temne", "Mende", "Tuareg", "Bambara"],
+      languages: ["Hausa", "Yoruba", "Igbo", "Fula/Fulfulde", "Akan/Twi", "Wolof", "Mandinka", "French", "English", "Portuguese", "Arabic", "Songhay", "Mossi"],
+      traditions: ["Griot oral histories", "Ancestral veneration", "Mask ceremonies", "Praise singing", "Traditional medicine", "Age-grade systems", "Community festivals", "Royal court traditions"],
+      livelihoods: ["Agriculture (millet, sorghum, yams, cassava)", "Cattle herding", "Fishing", "Gold mining", "Salt trading", "Craftsmanship", "Textile production", "Market trading"],
+      highlights: ["Ancient Mali Empire", "Timbuktu manuscripts", "Great Mosque of Djenné", "Benin City bronzes", "Ashanti Golden Stool", "Gorée Island", "Dogon cliff dwellings", "University of Sankore"],
+      population: 411000000,
+      description: "Africa's most populous region, home to ancient trading empires, diverse ecosystems from Sahel to rainforest, and over 300 ethnic groups with rich oral traditions.",
+      artifacts: ["Kente cloth", "Benin bronzes", "Dogon sculptures", "Akan gold weights", "Bogolanfini mud cloth", "Djembe drums", "Fulani jewelry", "Yoruba beadwork", "Ashanti stools"],
+      festivals: ["Yam Festival (Nigeria)", "Durbar Festival (Nigeria)", "Damba Festival (Ghana)", "Tabaski (Senegal)", "Festival au Désert (Mali)", "Homowo (Ghana)", "Osun-Osogbo (Nigeria)", "Fête des Masques (Burkina Faso)"],
+      spirituality: ["Yoruba Orisha traditions", "Akan ancestral worship", "Islamic Sufism", "Vodun practices", "Traditional healing", "Christian denominations", "Animist beliefs", "Syncretic religions"],
+      modernInfluence: ["Afrobeats and Highlife music", "Nollywood film industry", "Contemporary African fashion", "Fintech innovation (M-Pesa variants)", "Agricultural technology", "Renewable energy projects"]
     },
     {
       id: "east-africa",
       name: "East Africa",
       coordinates: { x: 82, y: 52 },
-      countries: ["Ethiopia", "Kenya", "Tanzania", "Uganda", "Rwanda", "Burundi"],
-      majorTribes: ["Maasai", "Kikuyu", "Oromo", "Amhara", "Tutsi", "Hutu"],
-      languages: ["Swahili", "Amharic", "Oromo", "Kikuyu", "Luganda", "Kinyarwanda"],
-      traditions: ["Maasai warrior culture", "Coffee ceremonies", "Rift Valley pastoralism", "Mountain agriculture"],
-      livelihoods: ["Pastoralism", "Coffee farming", "Tourism", "Highland agriculture", "Fishing"],
-      highlights: ["Cradle of humanity", "Great Rift Valley", "Mount Kilimanjaro", "Ethiopian Christianity"],
-      population: 450000000,
-      description: "Birthplace of humanity with ancient civilizations, highland cultures, and nomadic traditions.",
-      artifacts: ["Ethiopian Orthodox crosses", "Maasai jewelry", "Coptic manuscripts", "Rock churches"],
-      festivals: ["Timkat (Epiphany)", "Maasai Eunoto", "Kuomboka Festival", "Irreecha Festival"],
-      spirituality: ["Ethiopian Orthodox", "Traditional Oromo beliefs", "Maasai spirituality", "Ubuntu philosophy"],
-      modernInfluence: ["Coffee culture", "Conservation efforts", "Distance running", "Mobile banking"]
+      countries: ["Ethiopia", "Kenya", "Tanzania", "Uganda", "Rwanda", "Burundi", "South Sudan", "Eritrea", "Djibouti", "Somalia", "Comoros", "Seychelles", "Mauritius", "Madagascar"],
+      majorTribes: ["Oromo", "Amhara", "Tigray", "Kikuyu", "Luhya", "Luo", "Maasai", "Chagga", "Baganda", "Tutsi", "Hutu", "Twa", "Somali", "Afar", "Dinka", "Nuer"],
+      languages: ["Swahili", "Amharic", "Oromo", "Tigrinya", "Kikuyu", "Luo", "Luganda", "Kinyarwanda", "Kirundi", "Somali", "Afar", "English", "French", "Arabic", "Dinka"],
+      traditions: ["Age-grade systems", "Coffee ceremonies", "Cattle culture", "Oral poetry", "Traditional courts", "Rain-making ceremonies", "Warrior traditions", "Harvest rituals", "Clan systems"],
+      livelihoods: ["Pastoralism", "Coffee cultivation", "Tea farming", "Tourism", "Wildlife conservation", "Fishing", "Subsistence agriculture", "Beekeeping", "Spice trade"],
+      highlights: ["Lalibela rock churches", "Olduvai Gorge", "Mount Kilimanjaro", "Ngorongoro Crater", "Source of the Nile", "Great Migration", "Aksum obelisks", "Zanzibar Stone Town", "Lucy fossil"],
+      population: 455000000,
+      description: "The cradle of humanity and coffee, featuring the Great Rift Valley, diverse highland and lowland cultures, and the source of the world's longest river.",
+      artifacts: ["Ethiopian crosses", "Maasai beadwork", "Makonde carvings", "Kisii soapstone", "Rwandan baskets", "Traditional shields and spears", "Coffee ceremony sets", "Coptic manuscripts"],
+      festivals: ["Timkat (Ethiopia)", "Irreecha (Ethiopia)", "Maasai Eunoto ceremony", "Kwita Izina (Rwanda)", "Sauti za Busara (Tanzania)", "Lamu Festival (Kenya)", "Enkutatash (Ethiopia)"],
+      spirituality: ["Ethiopian Orthodox Christianity", "Traditional Oromo beliefs", "Maasai spirituality", "Ubuntu philosophy", "Islamic traditions", "Catholic missions", "Protestant denominations", "Ancestral worship"],
+      modernInfluence: ["Mobile money innovation (M-Pesa)", "Conservation technology", "Distance running excellence", "Coffee industry development", "Renewable energy", "Ecotourism growth", "Tech hubs"]
     },
     {
       id: "southern-africa",
       name: "Southern Africa",
       coordinates: { x: 58, y: 78 },
-      countries: ["South Africa", "Zimbabwe", "Botswana", "Namibia", "Zambia", "Lesotho"],
-      majorTribes: ["Zulu", "Xhosa", "Shona", "Ndebele", "Tswana", "San"],
-      languages: ["Zulu", "Xhosa", "Shona", "Afrikaans", "English", "Tswana"],
-      traditions: ["Ubuntu philosophy", "San rock art", "Zulu warrior traditions", "Shona sculpture"],
-      livelihoods: ["Mining", "Agriculture", "Tourism", "Hunting-gathering", "Cattle herding"],
-      highlights: ["Great Zimbabwe ruins", "Diamond mining", "Ubuntu philosophy", "Nelson Mandela legacy"],
-      population: 180000000,
-      description: "Region of ancient kingdoms, mineral wealth, and the struggle for freedom and equality.",
-      artifacts: ["Great Zimbabwe structures", "San rock paintings", "Ndebele art", "Zulu shields"],
-      festivals: ["Heritage Day", "Umhlanga (Reed Dance)", "Kuomboka", "Incwala Festival"],
-      spirituality: ["Ubuntu philosophy", "Ancestral veneration", "San shamanism", "Christian missions"],
-      modernInfluence: ["Anti-apartheid movement", "Mining technology", "Wildlife conservation", "Ubuntu in business"]
+      countries: ["South Africa", "Zimbabwe", "Botswana", "Namibia", "Zambia", "Lesotho", "Eswatini", "Malawi", "Mozambique", "Angola"],
+      majorTribes: ["Zulu", "Xhosa", "Sotho", "Tswana", "Shona", "Ndebele", "Ovambo", "Herero", "San/Khoikhoi", "Chewa", "Makua", "Ovimbundu", "Swazi", "Venda"],
+      languages: ["Zulu", "Xhosa", "Afrikaans", "English", "Sotho", "Tswana", "Shona", "Ndebele", "Portuguese", "Chichewa", "Oshiwambo", "Umbundu", "SiSwati", "Tshivenda"],
+      traditions: ["Ubuntu philosophy", "Praise poetry", "Rock art traditions", "Initiation ceremonies", "Traditional healing", "Rainmaking rituals", "Ancestor veneration", "Oral histories", "Cattle culture"],
+      livelihoods: ["Mining (diamonds, gold, platinum)", "Commercial agriculture", "Wildlife tourism", "Cattle ranching", "Subsistence farming", "Fishing", "Traditional crafts", "Viticulture"],
+      highlights: ["Victoria Falls", "Table Mountain", "Kruger National Park", "Drakensberg Mountains", "Okavango Delta", "Namib Desert", "Great Zimbabwe ruins", "Robben Island", "Blyde River Canyon"],
+      population: 174000000,
+      description: "A region of stunning natural diversity and mineral wealth, home to ancient San cultures, the anti-apartheid struggle, and the Ubuntu philosophy of human interconnectedness.",
+      artifacts: ["Ndebele geometric art", "Zulu shields and spears", "San rock paintings", "Shona stone sculptures", "Namibian gems", "Traditional pottery", "Basotho blankets", "Wire art"],
+      festivals: ["Heritage Day (South Africa)", "Umhlanga Reed Dance (Eswatini)", "Kuomboka Festival (Zambia)", "HIFA Festival (Zimbabwe)", "Windhoek Carnival (Namibia)", "Morija Arts Festival (Lesotho)"],
+      spirituality: ["Ubuntu philosophy", "Ancestral veneration", "San shamanism", "Zionist churches", "Traditional healing", "Christian missions", "Islamic communities", "Badimo beliefs"],
+      modernInfluence: ["Anti-apartheid legacy", "Mining technology advancement", "Wildlife conservation leadership", "Democracy movements", "Cultural tourism", "Arts and literature renaissance", "Wine industry"]
     },
     {
       id: "central-africa",
       name: "Central Africa",
       coordinates: { x: 55, y: 60 },
-      countries: ["Democratic Republic of Congo", "Cameroon", "Central African Republic", "Chad", "Gabon"],
-      majorTribes: ["Bantu peoples", "Pygmy groups", "Fang", "Bamileke", "Sara"],
-      languages: ["Lingala", "French", "Sango", "Fang", "Bamileke", "Sara"],
-      traditions: ["Rainforest cultures", "Mask carving", "Bantu migrations", "River civilizations"],
-      livelihoods: ["Forestry", "Mining", "River fishing", "Hunting-gathering", "Agriculture"],
-      highlights: ["Congo River", "Rainforest biodiversity", "Ancient Bantu migrations", "Mineral wealth"],
-      population: 180000000,
-      description: "Heart of Africa with dense rainforests, diverse Bantu cultures, and rich mineral resources.",
-      artifacts: ["Kuba textiles", "Fang masks", "Pygmy music", "Traditional sculptures"],
-      festivals: ["Ngondo Festival", "Bantu cultural celebrations", "Forest spirit ceremonies"],
-      spirituality: ["Bantu ancestral beliefs", "Forest spirits", "Pygmy shamanism", "Christian missions"],
-      modernInfluence: ["Environmental conservation", "Mining industry", "Music fusion", "Cultural preservation"]
+      countries: ["Democratic Republic of Congo", "Cameroon", "Central African Republic", "Chad", "Gabon", "Equatorial Guinea", "Republic of Congo", "São Tomé and Príncipe"],
+      majorTribes: ["Bantu peoples", "Baka", "Twa", "Mbuti", "Efe", "Fang", "Beti", "Sara", "Mongo", "Luba", "Kongo", "Chokwe", "Bamileke", "Fulani"],
+      languages: ["Lingala", "Kikongo", "Tshiluba", "Swahili", "Sango", "French", "Sara", "Fang", "Beti", "Portuguese", "Spanish", "Baka", "Twa"],
+      traditions: ["Forest spirituality", "Polyrhythmic drumming", "Ancestral storytelling", "Traditional healing", "Initiation rites", "Mask ceremonies", "River festivals", "Community governance", "Oral literature"],
+      livelihoods: ["Forest resource harvesting", "Subsistence agriculture", "River fishing", "Artisanal mining", "Hunting and gathering", "Palm oil production", "Timber industry", "Cacao farming"],
+      highlights: ["Congo Basin rainforest", "Sangha Trinational Park", "Lopé National Park", "Dja Biosphere Reserve", "Ancient Bantu migrations", "Kuba Kingdom artifacts", "Lobé Falls", "Mount Cameroon"],
+      population: 185000000,
+      description: "The heart of Africa's rainforest, home to indigenous forest peoples with profound ecological knowledge and spiritual connections to the world's second-largest tropical forest.",
+      artifacts: ["Fang masks", "Kuba textiles", "Chokwe sculptures", "Bamileke royal regalia", "Sao bronze artifacts", "Traditional drums", "Forest medicines", "Raffia cloth", "Mbuti nets"],
+      festivals: ["Ngondo Festival (Cameroon)", "Drak Festival (Chad)", "Nguon Festival (Cameroon)", "Festival Panafricain (Gabon)", "Traditional mask festivals", "Honey festivals"],
+      spirituality: ["Bantu ancestral beliefs", "Forest spirits worship", "Bwiti religion", "Catholic missions", "Protestant denominations", "Traditional healing practices", "Animist traditions", "Syncretism"],
+      modernInfluence: ["Environmental conservation efforts", "Sustainable forestry initiatives", "Ecotourism development", "Music fusion genres", "Cultural preservation programs", "Climate change research", "Mining technology"]
     },
     {
       id: "north-africa", 
       name: "North Africa",
       coordinates: { x: 60, y: 25 },
-      countries: ["Egypt", "Libya", "Tunisia", "Algeria", "Morocco", "Sudan"],
-      majorTribes: ["Arabs", "Berbers", "Nubians", "Copts", "Tuareg"],
-      languages: ["Arabic", "Berber languages", "French", "Coptic", "Nubian"],
-      traditions: ["Islamic scholarship", "Berber crafts", "Desert nomadism", "Ancient Egyptian heritage"],
-      livelihoods: ["Agriculture", "Trade", "Nomadic herding", "Fishing", "Tourism"],
-      highlights: ["Ancient Egypt", "Islamic Golden Age", "Sahara Desert", "Mediterranean trade"],
-      population: 240000000,
-      description: "Crossroads of Africa, Arabia, and the Mediterranean with ancient civilizations and Islamic culture.",
-      artifacts: ["Pyramids", "Islamic calligraphy", "Berber jewelry", "Coptic textiles"],
-      festivals: ["Eid celebrations", "Berber New Year", "Coptic Christmas", "Desert festivals"],
-      spirituality: ["Islam", "Coptic Christianity", "Berber beliefs", "Ancient Egyptian legacy"],
-      modernInfluence: ["Islamic scholarship", "Archaeological tourism", "Oil industry", "Cultural revival"]
+      countries: ["Egypt", "Libya", "Tunisia", "Algeria", "Morocco", "Sudan", "Western Sahara"],
+      majorTribes: ["Arabs", "Berbers/Amazigh", "Nubians", "Copts", "Tuareg", "Beja", "Fur", "Nuba", "Sahrawi", "Toubou"],
+      languages: ["Arabic", "Berber/Tamazight", "French", "Nubian languages", "Coptic", "English", "Italian", "Spanish", "Fur", "Beja"],
+      traditions: ["Desert navigation", "Carpet and textile weaving", "Islamic calligraphy", "Hospitality customs", "Sufi practices", "Traditional architecture", "Oral poetry", "Astronomical knowledge", "Water management"],
+      livelihoods: ["Agriculture (Nile valley)", "Nomadic pastoralism", "Trans-Saharan trade", "Tourism", "Oil and gas industry", "Fishing", "Artisan crafts", "Date palm cultivation", "Salt mining"],
+      highlights: ["Pyramids of Giza", "Valley of the Kings", "Sahara Desert", "Atlas Mountains", "Ancient Carthage", "Leptis Magna", "Philae Temple", "Tassili n'Ajjer rock art", "University of Al-Azhar"],
+      population: 246000000,
+      description: "The crossroads of Africa, Asia, and Europe, featuring ancient civilizations along the Nile, vast Saharan landscapes, and the cultural bridge between Sub-Saharan Africa and the Mediterranean world.",
+      artifacts: ["Berber jewelry and carpets", "Nubian pottery", "Coptic textiles", "Tuareg silver work", "Islamic manuscripts", "Pharaonic treasures", "Traditional weapons", "Decorative tiles", "Calligraphy"],
+      festivals: ["Sham el-Nessim (Egypt)", "Festival of the Sahara (Tunisia)", "Yennayer (Berber New Year)", "Gnawa Festival (Morocco)", "Abu Simbel Festival (Egypt)", "Timgad Festival (Algeria)", "Coptic Easter"],
+      spirituality: ["Sunni Islam", "Coptic Orthodox Christianity", "Sufi mysticism", "Berber traditional beliefs", "Maronite Christianity", "Traditional healing", "Folk Islam", "Ancient Egyptian influences"],
+      modernInfluence: ["Islamic scholarship centers", "Archaeological tourism", "Renewable energy projects", "Cultural heritage preservation", "Modern Arabic literature", "Film industry development", "Mediterranean trade"]
     }
   ];
 
@@ -465,13 +465,13 @@ export default function InteractiveCulturalMap() {
               <CardHeader>
                 <CardTitle className="text-lg flex items-center gap-2">
                   <Users className="w-5 h-5 text-orange-600" />
-                  Cultural Diversity
+                  African Cultural Diversity
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-4">
                 <div className="grid grid-cols-2 gap-4">
                   <div className="text-center">
-                    <div className="text-2xl font-bold text-orange-600">2000+</div>
+                    <div className="text-2xl font-bold text-orange-600">2100+</div>
                     <div className="text-xs text-gray-600 dark:text-gray-300">Languages</div>
                   </div>
                   <div className="text-center">
@@ -483,8 +483,8 @@ export default function InteractiveCulturalMap() {
                     <div className="text-xs text-gray-600 dark:text-gray-300">Countries</div>
                   </div>
                   <div className="text-center">
-                    <div className="text-2xl font-bold text-orange-600">1.3B+</div>
-                    <div className="text-xs text-gray-600 dark:text-gray-300">People</div>
+                    <div className="text-2xl font-bold text-orange-600">1.47B</div>
+                    <div className="text-xs text-gray-600 dark:text-gray-300">People (2024)</div>
                   </div>
                 </div>
               </CardContent>
