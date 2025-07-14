@@ -230,33 +230,33 @@ export const content = pgTable("content", {
 export const tvContent = pgTable("tv_content", {
   id: uuid("id").primaryKey().defaultRandom(),
   title: varchar("title", { length: 200 }).notNull(),
-  slug: varchar("slug", { length: 200 }).unique().notNull(),
+  slug: varchar("slug", { length: 200 }).unique(),
   description: text("description"),
-  thumbnailUrl: varchar("thumbnail_url", { length: 500 }),
-  videoUrl: varchar("video_url", { length: 500 }),
+  thumbnail_url: varchar("thumbnail_url", { length: 500 }),
+  video_url: varchar("video_url", { length: 500 }),
   duration: integer("duration"), // in seconds
   category: varchar("category", { length: 100 }).notNull(), // Documentary, Series, Film, etc.
   subcategory: varchar("subcategory", { length: 100 }), // Cultural, Historical, Educational, etc.
-  culturalOrigin: varchar("cultural_origin", { length: 100 }), // Yoruba, Igbo, Swahili, etc.
+  cultural_origin: varchar("cultural_origin", { length: 100 }), // Yoruba, Igbo, Swahili, etc.
   language: varchar("language", { length: 50 }).default("English"),
-  isPublished: boolean("is_published").default(false),
-  isFeatured: boolean("is_featured").default(false),
-  isPremium: boolean("is_premium").default(false),
+  is_published: boolean("is_published").default(false),
+  is_featured: boolean("is_featured").default(false),
+  is_premium: boolean("is_premium").default(false),
   tags: jsonb("tags"),
-  cast: jsonb("cast"),
+  cast_members: jsonb("cast_members"),
   crew: jsonb("crew"),
-  culturalContext: text("cultural_context"),
-  educationalValue: text("educational_value"),
-  ageRating: varchar("age_rating", { length: 10 }).default("PG"),
+  cultural_context: text("cultural_context"),
+  educational_value: text("educational_value"),
+  age_rating: varchar("age_rating", { length: 10 }).default("PG"),
   views: integer("views").default(0),
   likes: integer("likes").default(0),
   rating: decimal("rating", { precision: 3, scale: 2 }).default("0.00"),
-  ratingCount: integer("rating_count").default(0),
-  releaseYear: integer("release_year"),
-  authorId: uuid("author_id").references(() => users.id),
-  publishedAt: timestamp("published_at"),
-  createdAt: timestamp("created_at").defaultNow(),
-  updatedAt: timestamp("updated_at").defaultNow(),
+  rating_count: integer("rating_count").default(0),
+  release_year: integer("release_year"),
+  creator_id: uuid("creator_id").references(() => users.id),
+  published_at: timestamp("published_at"),
+  created_at: timestamp("created_at").defaultNow(),
+  updated_at: timestamp("updated_at").defaultNow(),
 });
 
 // Newsletter subscriptions

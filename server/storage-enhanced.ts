@@ -234,23 +234,59 @@ export class EnhancedDatabaseStorage implements IEnhancedStorage {
   }
   
   async getTvContent(limit = 20, offset = 0): Promise<TvContent[]> {
-    const content = await db.select().from(schema.tvContent)
-      .where(eq(schema.tvContent.isPublished, true))
-      .orderBy(desc(schema.tvContent.createdAt))
+    const content = await db.select({
+      id: schema.tvContent.id,
+      title: schema.tvContent.title,
+      description: schema.tvContent.description,
+      category: schema.tvContent.category,
+      thumbnail_url: schema.tvContent.thumbnail_url,
+      video_url: schema.tvContent.video_url,
+      duration: schema.tvContent.duration,
+      views: schema.tvContent.views,
+      likes: schema.tvContent.likes,
+      rating: schema.tvContent.rating,
+      is_published: schema.tvContent.is_published,
+      is_featured: schema.tvContent.is_featured,
+      is_premium: schema.tvContent.is_premium,
+      cultural_origin: schema.tvContent.cultural_origin,
+      language: schema.tvContent.language,
+      created_at: schema.tvContent.created_at,
+      updated_at: schema.tvContent.updated_at
+    }).from(schema.tvContent)
+      .where(eq(schema.tvContent.is_published, true))
+      .orderBy(desc(schema.tvContent.created_at))
       .limit(limit)
       .offset(offset);
     return content;
   }
   
   async getTvContentById(id: string): Promise<TvContent | undefined> {
-    const [content] = await db.select().from(schema.tvContent)
+    const [content] = await db.select({
+      id: schema.tvContent.id,
+      title: schema.tvContent.title,
+      description: schema.tvContent.description,
+      category: schema.tvContent.category,
+      thumbnail_url: schema.tvContent.thumbnail_url,
+      video_url: schema.tvContent.video_url,
+      duration: schema.tvContent.duration,
+      views: schema.tvContent.views,
+      likes: schema.tvContent.likes,
+      rating: schema.tvContent.rating,
+      is_published: schema.tvContent.is_published,
+      is_featured: schema.tvContent.is_featured,
+      is_premium: schema.tvContent.is_premium,
+      cultural_origin: schema.tvContent.cultural_origin,
+      language: schema.tvContent.language,
+      created_at: schema.tvContent.created_at,
+      updated_at: schema.tvContent.updated_at
+    }).from(schema.tvContent)
       .where(eq(schema.tvContent.id, id));
     return content;
   }
   
   async updateTvContent(id: string, updates: Partial<TvContent>): Promise<TvContent | undefined> {
     const [updatedContent] = await db.update(schema.tvContent)
-      .set({ ...updates, updatedAt: new Date() })
+      .set({ ...updates, updated_at: new Date() })
       .where(eq(schema.tvContent.id, id))
       .returning();
     return updatedContent;
@@ -262,12 +298,30 @@ export class EnhancedDatabaseStorage implements IEnhancedStorage {
   }
   
   async getTvContentByCategory(category: string, limit = 20): Promise<TvContent[]> {
-    const content = await db.select().from(schema.tvContent)
+    const content = await db.select({
+      id: schema.tvContent.id,
+      title: schema.tvContent.title,
+      description: schema.tvContent.description,
+      category: schema.tvContent.category,
+      thumbnail_url: schema.tvContent.thumbnail_url,
+      video_url: schema.tvContent.video_url,
+      duration: schema.tvContent.duration,
+      views: schema.tvContent.views,
+      likes: schema.tvContent.likes,
+      rating: schema.tvContent.rating,
+      is_published: schema.tvContent.is_published,
+      is_featured: schema.tvContent.is_featured,
+      is_premium: schema.tvContent.is_premium,
+      cultural_origin: schema.tvContent.cultural_origin,
+      language: schema.tvContent.language,
+      created_at: schema.tvContent.created_at,
+      updated_at: schema.tvContent.updated_at
+    }).from(schema.tvContent)
       .where(and(
         eq(schema.tvContent.category, category),
-        eq(schema.tvContent.isPublished, true)
+        eq(schema.tvContent.is_published, true)
       ))
-      .orderBy(desc(schema.tvContent.createdAt))
+      .orderBy(desc(schema.tvContent.created_at))
       .limit(limit);
     return content;
   }

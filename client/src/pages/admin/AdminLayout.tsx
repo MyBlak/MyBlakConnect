@@ -1,139 +1,157 @@
+import { useState } from "react";
 import { Link, useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
-import { Separator } from "@/components/ui/separator";
-import { 
-  Settings, Users, BarChart3, Tv, Home, LogOut,
-  Crown, Shield, Menu, X, Bell, Search
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import {
+  Home,
+  Users,
+  FileText,
+  BarChart3,
+  Settings,
+  Menu,
+  LogOut,
+  User,
+  Tv,
+  Store,
+  BookOpen,
+  Globe,
+  MessageSquare,
+  Shield,
+  X
 } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { useState } from "react";
-
-interface AdminUser {
-  id: string;
-  email: string;
-  role: string;
-  isAuthenticated: boolean;
-}
 
 interface AdminLayoutProps {
   children: React.ReactNode;
-  user: AdminUser;
+  user: {
+    id: string;
+    email: string;
+    role: string;
+  };
   onLogout: () => void;
 }
 
-const navigation = [
-  { name: "Dashboard", href: "/admin/dashboard", icon: BarChart3 },
-  { name: "TV Content", href: "/admin/tv-content", icon: Tv },
-  { name: "Users", href: "/admin/users", icon: Users },
-  { name: "Analytics", href: "/admin/analytics", icon: BarChart3 },
-  { name: "Settings", href: "/admin/settings", icon: Settings },
-];
-
 export default function AdminLayout({ children, user, onLogout }: AdminLayoutProps) {
-  const [location] = useLocation();
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [location] = useLocation();
+
+  const navigation = [
+    { name: "Dashboard", href: "/admin", icon: Home },
+    { name: "TV Content", href: "/admin/tv-content", icon: Tv },
+    { name: "Users", href: "/admin/users", icon: Users },
+    { name: "Marketplace", href: "/admin/marketplace", icon: Store },
+    { name: "Research", href: "/admin/research", icon: BookOpen },
+    { name: "Languages", href: "/admin/languages", icon: Globe },
+    { name: "Correspondents", href: "/admin/correspondents", icon: MessageSquare },
+    { name: "Analytics", href: "/admin/analytics", icon: BarChart3 },
+    { name: "Settings", href: "/admin/settings", icon: Settings },
+  ];
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
       {/* Mobile sidebar overlay */}
       {sidebarOpen && (
         <div 
-          className="fixed inset-0 z-40 bg-black/50 lg:hidden"
+          className="fixed inset-0 z-40 lg:hidden"
           onClick={() => setSidebarOpen(false)}
-        />
+        >
+          <div className="fixed inset-0 bg-gray-600 bg-opacity-75" />
+        </div>
       )}
 
-      {/* Sidebar */}
+      {/* Mobile sidebar */}
       <div className={cn(
-        "fixed inset-y-0 left-0 z-50 w-64 bg-white border-r border-gray-200 transform transition-transform lg:translate-x-0",
+        "fixed inset-y-0 left-0 z-50 w-64 bg-white dark:bg-gray-800 transform transition-transform duration-200 ease-in-out lg:translate-x-0 lg:static lg:inset-0",
         sidebarOpen ? "translate-x-0" : "-translate-x-full"
       )}>
         <div className="flex flex-col h-full">
           {/* Header */}
-          <div className="flex items-center justify-between p-6 border-b border-gray-200">
-            <div className="flex items-center gap-3">
-              <div className="h-10 w-10 bg-gradient-to-br from-orange-600 to-amber-600 rounded-lg flex items-center justify-center">
-                <Crown className="h-6 w-6 text-white" />
+          <div className="flex items-center justify-between h-16 px-4 border-b border-gray-200 dark:border-gray-700">
+            <div className="flex items-center space-x-3">
+              <div className="w-8 h-8 bg-orange-600 rounded-lg flex items-center justify-center">
+                <Shield className="w-5 h-5 text-white" />
               </div>
               <div>
-                <h1 className="text-xl font-bold text-gray-900">MyBlak Admin</h1>
-                <p className="text-sm text-gray-500">Control Panel</p>
+                <h1 className="text-lg font-semibold text-gray-900 dark:text-white">
+                  MyBlak Admin
+                </h1>
               </div>
             </div>
             <Button
               variant="ghost"
               size="sm"
-              className="lg:hidden"
               onClick={() => setSidebarOpen(false)}
+              className="lg:hidden"
             >
               <X className="h-5 w-5" />
             </Button>
           </div>
 
           {/* Navigation */}
-          <nav className="flex-1 p-4 space-y-2">
+          <nav className="flex-1 px-4 py-4 space-y-2 overflow-y-auto">
             {navigation.map((item) => {
               const isActive = location === item.href || 
-                (item.href === "/admin/dashboard" && location === "/admin");
+                (item.href !== "/admin" && location.startsWith(item.href));
               
               return (
                 <Link key={item.name} href={item.href}>
-                  <Button
-                    variant={isActive ? "default" : "ghost"}
-                    className={cn(
-                      "w-full justify-start gap-3",
-                      isActive ? "bg-orange-600 hover:bg-orange-700 text-white" : "hover:bg-gray-100"
-                    )}
-                    onClick={() => setSidebarOpen(false)}
-                  >
-                    <item.icon className="h-5 w-5" />
+                  <a className={cn(
+                    "flex items-center px-3 py-2 text-sm font-medium rounded-md transition-colors",
+                    isActive
+                      ? "bg-orange-100 text-orange-700 dark:bg-orange-900 dark:text-orange-200"
+                      : "text-gray-600 hover:bg-gray-100 hover:text-gray-900 dark:text-gray-300 dark:hover:bg-gray-700 dark:hover:text-white"
+                  )}>
+                    <item.icon className="mr-3 h-5 w-5" />
                     {item.name}
-                  </Button>
+                  </a>
                 </Link>
               );
             })}
           </nav>
 
-          {/* User Info & Logout */}
-          <div className="p-4 border-t border-gray-200">
-            <Card>
-              <CardContent className="p-4">
-                <div className="flex items-center gap-3 mb-4">
-                  <div className="h-10 w-10 bg-gradient-to-br from-orange-600 to-amber-600 rounded-full flex items-center justify-center">
-                    <Shield className="h-5 w-5 text-white" />
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <p className="text-sm font-medium text-gray-900 truncate">
+          {/* User menu */}
+          <div className="border-t border-gray-200 dark:border-gray-700 p-4">
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="ghost" className="w-full justify-start">
+                  <Avatar className="h-8 w-8 mr-3">
+                    <AvatarFallback>
+                      {user.email.charAt(0).toUpperCase()}
+                    </AvatarFallback>
+                  </Avatar>
+                  <div className="flex-1 text-left">
+                    <p className="text-sm font-medium text-gray-900 dark:text-white">
                       {user.email}
                     </p>
-                    <p className="text-xs text-gray-500 uppercase tracking-wide">
-                      {user.role}
+                    <p className="text-xs text-gray-500 dark:text-gray-400 capitalize">
+                      {user.role.replace('_', ' ')}
                     </p>
                   </div>
-                </div>
-                
-                <Separator className="mb-4" />
-                
-                <div className="space-y-2">
-                  <Link href="/">
-                    <Button variant="outline" className="w-full justify-start gap-2" size="sm">
-                      <Home className="h-4 w-4" />
-                      Back to MyBlak
-                    </Button>
-                  </Link>
-                  <Button 
-                    variant="outline" 
-                    className="w-full justify-start gap-2 text-red-600 hover:text-red-700 hover:bg-red-50" 
-                    size="sm"
-                    onClick={onLogout}
-                  >
-                    <LogOut className="h-4 w-4" />
-                    Sign Out
-                  </Button>
-                </div>
-              </CardContent>
-            </Card>
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-56">
+                <DropdownMenuItem>
+                  <User className="mr-2 h-4 w-4" />
+                  Profile
+                </DropdownMenuItem>
+                <DropdownMenuItem>
+                  <Settings className="mr-2 h-4 w-4" />
+                  Settings
+                </DropdownMenuItem>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem onClick={onLogout}>
+                  <LogOut className="mr-2 h-4 w-4" />
+                  Sign out
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
           </div>
         </div>
       </div>
@@ -141,44 +159,22 @@ export default function AdminLayout({ children, user, onLogout }: AdminLayoutPro
       {/* Main content */}
       <div className="lg:pl-64">
         {/* Top bar */}
-        <div className="sticky top-0 z-40 bg-white border-b border-gray-200 px-4 py-4 lg:px-8">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-4">
-              <Button
-                variant="ghost"
-                size="sm"
-                className="lg:hidden"
-                onClick={() => setSidebarOpen(true)}
-              >
-                <Menu className="h-5 w-5" />
-              </Button>
-              
-              <div>
-                <h2 className="text-2xl font-bold text-gray-900">
-                  {navigation.find(item => 
-                    location === item.href || 
-                    (item.href === "/admin/dashboard" && location === "/admin")
-                  )?.name || "Admin Panel"}
-                </h2>
-                <p className="text-sm text-gray-500">
-                  Manage your MyBlak platform
-                </p>
-              </div>
-            </div>
-
-            <div className="flex items-center gap-4">
-              <Button variant="ghost" size="sm">
-                <Bell className="h-5 w-5" />
-              </Button>
-              <Button variant="ghost" size="sm">
-                <Search className="h-5 w-5" />
-              </Button>
-            </div>
+        <div className="sticky top-0 z-10 bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 lg:hidden">
+          <div className="flex items-center justify-between h-16 px-4">
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => setSidebarOpen(true)}
+            >
+              <Menu className="h-5 w-5" />
+            </Button>
+            <span className="font-semibold">Admin Portal</span>
+            <div className="w-8" /> {/* Spacer */}
           </div>
         </div>
 
-        {/* Content */}
-        <main className="p-4 lg:p-8">
+        {/* Page content */}
+        <main className="min-h-screen p-4 lg:p-8">
           {children}
         </main>
       </div>
