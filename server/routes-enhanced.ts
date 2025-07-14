@@ -117,12 +117,7 @@ export async function registerEnhancedRoutes(app: Express): Promise<Server> {
         return res.status(404).json({ message: "User not found" });
       }
       
-      const profile = await enhancedStorage.getUserProfile(user.id);
-      
-      res.json({
-        ...user,
-        profile
-      });
+      res.json(user);
     } catch (error) {
       console.error("Get user error:", error);
       res.status(500).json({ message: "Failed to get user" });
