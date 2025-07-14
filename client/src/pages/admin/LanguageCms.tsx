@@ -14,6 +14,21 @@ import {
 } from "lucide-react";
 
 function LanguageCms() {
+  const languages = [
+    { id: "1", name: "Yoruba", region: "West Africa", speakers: "40M+", courses: 12, status: "active" },
+    { id: "2", name: "Swahili", region: "East Africa", speakers: "100M+", courses: 18, status: "active" },
+    { id: "3", name: "Amharic", region: "East Africa", speakers: "32M+", courses: 8, status: "active" },
+    { id: "4", name: "Igbo", region: "West Africa", speakers: "27M+", courses: 10, status: "pending" },
+    { id: "5", name: "Hausa", region: "West Africa", speakers: "70M+", courses: 15, status: "active" },
+  ];
+
+  const courses = [
+    { id: "1", title: "Yoruba Basics", language: "Yoruba", level: "Beginner", students: 1250, rating: 4.8 },
+    { id: "2", title: "Swahili Grammar", language: "Swahili", level: "Intermediate", students: 980, rating: 4.9 },
+    { id: "3", title: "Amharic Conversations", language: "Amharic", level: "Advanced", students: 520, rating: 4.7 },
+    { id: "4", title: "Hausa for Business", language: "Hausa", level: "Intermediate", students: 750, rating: 4.6 },
+  ];
+
   return (
     <div className="space-y-6">
       <div className="flex justify-between items-center">
@@ -37,7 +52,7 @@ function LanguageCms() {
             <Languages className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">24</div>
+            <div className="text-2xl font-bold">{languages.length}</div>
             <p className="text-xs text-muted-foreground">
               African languages available
             </p>
@@ -50,7 +65,7 @@ function LanguageCms() {
             <BookOpen className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">156</div>
+            <div className="text-2xl font-bold">{courses.length}</div>
             <p className="text-xs text-muted-foreground">
               Total learning courses
             </p>
@@ -63,7 +78,7 @@ function LanguageCms() {
             <Users className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">8,431</div>
+            <div className="text-2xl font-bold">{courses.reduce((sum, course) => sum + course.students, 0).toLocaleString()}</div>
             <p className="text-xs text-muted-foreground">
               Active language learners
             </p>
@@ -72,13 +87,13 @@ function LanguageCms() {
 
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Completions</CardTitle>
+            <CardTitle className="text-sm font-medium">Avg Rating</CardTitle>
             <Trophy className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">2,341</div>
+            <div className="text-2xl font-bold">4.8</div>
             <p className="text-xs text-muted-foreground">
-              Course completions
+              Course satisfaction
             </p>
           </CardContent>
         </Card>
@@ -169,5 +184,7 @@ function LanguageCms() {
     </div>
   );
 }
+
+export default LanguageCms;
 
 export default LanguageCms;

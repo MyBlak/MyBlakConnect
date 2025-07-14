@@ -9,6 +9,10 @@ import Users from "./Users";
 import Analytics from "./Analytics";
 import Settings from "./Settings";
 import Login from "./Login";
+import MarketplaceCms from "./MarketplaceCms";
+import ResearchCms from "./ResearchCms";
+import LanguageCms from "./LanguageCms";
+import CorrespondentsCms from "./CorrespondentsCms";
 
 interface AdminUser {
   id: string;
@@ -92,6 +96,10 @@ export default function AdminRouter() {
         <Route path="/admin" component={Dashboard} />
         <Route path="/admin/dashboard" component={Dashboard} />
         <Route path="/admin/tv-content" component={TvContentManager} />
+        <Route path="/admin/marketplace" component={MarketplaceCms} />
+        <Route path="/admin/research" component={ResearchCms} />
+        <Route path="/admin/languages" component={LanguageCms} />
+        <Route path="/admin/correspondents" component={CorrespondentsCms} />
         <Route path="/admin/users" component={Users} />
         <Route path="/admin/analytics" component={Analytics} />
         <Route path="/admin/settings" component={Settings} />
