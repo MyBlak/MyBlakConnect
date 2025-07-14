@@ -83,6 +83,7 @@ export default function App() {
             <Route path="/profile/*" component={UserProfile} />
             
             {/* Admin Portal Routes */}
+            <Route path="/admin" component={AdminRouter} />
             <Route path="/admin/*" component={AdminRouter} />
             
             {/* Seller Dashboard Routes */}
