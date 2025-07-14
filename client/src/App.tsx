@@ -5,13 +5,13 @@ import { Toaster } from "@/components/ui/toaster";
 import { cn } from "@/lib/utils";
 
 // Platform Pages
-const Home = lazy(() => import("./pages/Home"));
-const TV = lazy(() => import("./pages/TV"));
-const Marketplace = lazy(() => import("./pages/Marketplace"));
-const Research = lazy(() => import("./pages/Research"));
-const LanguageHub = lazy(() => import("./pages/LanguageHub"));
-const Correspondents = lazy(() => import("./pages/Correspondents"));
-const TrueIdentity = lazy(() => import("./pages/TrueIdentity"));
+const Home = lazy(() => import("./pages/home"));
+const TV = lazy(() => import("./pages/platforms/tv"));
+const Marketplace = lazy(() => import("./pages/platforms/marketplace"));
+const Research = lazy(() => import("./pages/platforms/research"));
+const LanguageHub = lazy(() => import("./pages/platforms/language-hub"));
+const Correspondents = lazy(() => import("./pages/platforms/correspondents"));
+const TrueIdentity = lazy(() => import("./pages/platforms/true-identity"));
 
 // User & Auth Pages
 const Auth = lazy(() => import("./pages/auth/Auth"));
@@ -22,6 +22,9 @@ const AdminRouter = lazy(() => import("./pages/admin/AdminRouter"));
 
 // Seller Dashboard
 const SellerDashboard = lazy(() => import("./pages/seller/Dashboard"));
+
+// Correspondent Portal
+const CorrespondentPortal = lazy(() => import("./pages/platforms/correspondent-portal"));
 
 // Error Pages
 const NotFound = lazy(() => import("./pages/NotFound"));
@@ -88,6 +91,9 @@ export default function App() {
             
             {/* Seller Dashboard Routes */}
             <Route path="/seller/*" component={SellerDashboard} />
+            
+            {/* Correspondent Portal Routes */}
+            <Route path="/correspondent-portal" component={CorrespondentPortal} />
             
             {/* 404 Route */}
             <Route component={NotFound} />

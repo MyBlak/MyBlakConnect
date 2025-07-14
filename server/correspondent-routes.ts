@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { authenticateToken, requireRole } from "./auth-enhanced";
+import { authenticateToken, requireRole } from "./auth";
 import { db } from "./db";
 import { correspondentSubmissions, users } from "@shared/schema";
 import { eq, desc, and } from "drizzle-orm";
@@ -10,7 +10,7 @@ const router = Router();
 // Get correspondent dashboard data
 router.get("/api/correspondent/dashboard", 
   authenticateToken, 
-  requireRole(["correspondent", "admin"]),
+  requireRole(["correspondent", "admin", "super_admin"]),
   async (req: any, res) => {
     try {
       const userId = req.user.userId;
@@ -50,8 +50,7 @@ router.get("/api/correspondent/dashboard",
 // Submit new content
 router.post("/api/correspondent/submit", 
   authenticateToken, 
-  requireRole(["correspondent", "admin"]),
-  requirePlatformFeature("correspondents", "submit_stories"),
+  requireRole(["correspondent", "admin", "super_admin"]),
   async (req: any, res) => {
     try {
       const userId = req.user.userId;

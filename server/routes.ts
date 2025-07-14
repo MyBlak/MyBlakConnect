@@ -32,6 +32,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
   
   // Register TV admin routes
   registerTvAdminRoutes(app);
+  registerTvAdminRoutesNew(app);
+  registerTvAdminRoutesEnhanced(app);
   
   // Register correspondent routes
   app.use(correspondentRoutes);
