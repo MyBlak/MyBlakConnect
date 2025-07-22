@@ -3,6 +3,17 @@ import bcrypt from 'bcryptjs';
 import { Request, Response, NextFunction } from 'express';
 import { storage } from './storage';
 import { User } from '@shared/schema';
+import { 
+  hasPermission, 
+  canAccessRoute, 
+  getAccessiblePlatforms,
+  ADMIN_ROLES,
+  PLATFORMS,
+  PERMISSIONS,
+  type AdminRole,
+  type Platform,
+  type Permission
+} from './adminPermissions';
 
 const JWT_SECRET = process.env.JWT_SECRET || 'myblak-super-secret-key-change-in-production';
 const JWT_EXPIRES_IN = '7d';
@@ -142,23 +153,20 @@ export const requireAdmin = (adminTypes?: string[]) => {
         return res.status(403).json({ message: "Admin access required" });
       }
 
+      // Get admin role details
+      const adminRole = await storage.getAdminRole(req.user.id);
+
       // Super admin has access to everything
-      if (req.user.role === 'super_admin') {
+      if (req.user.role === 'super_admin' || adminRole?.adminType === ADMIN_ROLES.SUPER_ADMIN) {
         console.log("Super admin access granted for user:", req.user.email);
         return next();
       }
 
       // For regular admins, check specific admin types if required
       if (adminTypes && adminTypes.length > 0) {
-        try {
-          const adminRole = await storage.getAdminRole(req.user.id);
-          if (!adminRole || !adminTypes.includes(adminRole.adminType)) {
-            console.log("User does not have required admin type. Required:", adminTypes, "User admin type:", adminRole?.adminType);
-            return res.status(403).json({ message: 'Insufficient admin permissions' });
-          }
-        } catch (error) {
-          console.error("Error checking admin role:", error);
-          return res.status(500).json({ message: 'Authorization error' });
+        if (!adminRole || !adminTypes.includes(adminRole.adminType)) {
+          console.log("User does not have required admin type. Required:", adminTypes, "User admin type:", adminRole?.adminType);
+          return res.status(403).json({ message: 'Insufficient admin permissions' });
         }
       }
 
@@ -166,6 +174,60 @@ export const requireAdmin = (adminTypes?: string[]) => {
       next();
     } catch (error) {
       console.error("Admin authorization error:", error);
+      return res.status(500).json({ message: "Authorization error" });
+    }
+  };
+};
+
+// Platform-specific admin middleware
+export const requirePlatformAccess = (platform: Platform, permission: Permission = PERMISSIONS.VIEW) => {
+  return async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
+    try {
+      if (!req.user) {
+        return res.status(401).json({ message: 'Authentication required' });
+      }
+
+      const adminRole = await storage.getAdminRole(req.user.id);
+      if (!adminRole) {
+        return res.status(403).json({ message: 'Admin access required' });
+      }
+
+      if (!hasPermission(adminRole.adminType as AdminRole, platform, permission)) {
+        return res.status(403).json({ 
+          message: `Insufficient permissions for ${platform} platform. Required: ${permission}` 
+        });
+      }
+
+      next();
+    } catch (error) {
+      console.error("Platform access check error:", error);
+      return res.status(500).json({ message: "Authorization error" });
+    }
+  };
+};
+
+// Route-based admin middleware
+export const requireRouteAccess = () => {
+  return async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
+    try {
+      if (!req.user) {
+        return res.status(401).json({ message: 'Authentication required' });
+      }
+
+      const adminRole = await storage.getAdminRole(req.user.id);
+      if (!adminRole) {
+        return res.status(403).json({ message: 'Admin access required' });
+      }
+
+      if (!canAccessRoute(adminRole.adminType as AdminRole, req.path)) {
+        return res.status(403).json({ 
+          message: `Access denied to ${req.path}` 
+        });
+      }
+
+      next();
+    } catch (error) {
+      console.error("Route access check error:", error);
       return res.status(500).json({ message: "Authorization error" });
     }
   };

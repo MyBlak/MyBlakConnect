@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Link, useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
@@ -36,7 +36,8 @@ import {
   Search,
   Bell,
   Moon,
-  Sun
+  Sun,
+  DollarSign
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { MyBlakLogo } from "@/components/Logo";
@@ -56,18 +57,54 @@ export default function AdminLayout({ children, user, onLogout }: AdminLayoutPro
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [darkMode, setDarkMode] = useState(false);
   const [location] = useLocation();
+  const [adminRole, setAdminRole] = useState<any>(null);
 
-  const navigation = [
-    { name: "Dashboard", href: "/admin", icon: Home, description: "Overview & statistics" },
-    { name: "TV Content", href: "/admin/tv-content", icon: Tv, description: "Manage video content" },
-    { name: "Marketplace", href: "/admin/marketplace", icon: Store, description: "Products & vendors" },
-    { name: "Research", href: "/admin/research", icon: BookOpen, description: "Academic content" },
-    { name: "Languages", href: "/admin/languages", icon: Globe, description: "Language courses" },
-    { name: "Correspondents", href: "/admin/correspondents", icon: MessageSquare, description: "Community content" },
-    { name: "Users", href: "/admin/users", icon: Users, description: "User management" },
-    { name: "Analytics", href: "/admin/analytics", icon: BarChart3, description: "Platform insights" },
-    { name: "Settings", href: "/admin/settings", icon: Settings, description: "System settings" },
+  // Fetch admin role details
+  useEffect(() => {
+    const fetchAdminRole = async () => {
+      try {
+        const response = await fetch('/api/admin/role', {
+          headers: {
+            'Authorization': `Bearer ${localStorage.getItem('authToken')}`,
+          },
+        });
+        if (response.ok) {
+          const data = await response.json();
+          setAdminRole(data);
+        }
+      } catch (error) {
+        console.error('Failed to fetch admin role:', error);
+      }
+    };
+    fetchAdminRole();
+  }, []);
+
+  // Define all possible navigation items
+  const allNavigation = [
+    { name: "Dashboard", href: "/admin", icon: Home, description: "Overview & statistics", platform: "dashboard" },
+    { name: "TV Content", href: "/admin/tv-content", icon: Tv, description: "Manage video content", platform: "tv" },
+    { name: "Marketplace", href: "/admin/marketplace", icon: Store, description: "Products & vendors", platform: "marketplace" },
+    { name: "Research", href: "/admin/research", icon: BookOpen, description: "Academic content", platform: "research" },
+    { name: "Languages", href: "/admin/languages", icon: Globe, description: "Language courses", platform: "language" },
+    { name: "Correspondents", href: "/admin/correspondents", icon: MessageSquare, description: "Community content", platform: "correspondents" },
+    { name: "True Identity", href: "/admin/true-identity", icon: Shield, description: "Heritage profiles", platform: "true_identity" },
+    { name: "Finance", href: "/admin/finance", icon: DollarSign, description: "Payments & payouts", platform: "finance" },
+    { name: "Users", href: "/admin/users", icon: Users, description: "User management", platform: "users" },
+    { name: "Analytics", href: "/admin/analytics", icon: BarChart3, description: "Platform insights", platform: "dashboard" },
+    { name: "Settings", href: "/admin/settings", icon: Settings, description: "System settings", platform: "settings" },
   ];
+
+  // Filter navigation based on admin role
+  const navigation = allNavigation.filter(item => {
+    // Dashboard is available to all admins
+    if (item.platform === "dashboard") return true;
+    
+    // Super admin sees everything
+    if (adminRole?.adminType === "super_admin") return true;
+    
+    // Check if admin has access to this platform
+    return adminRole?.platforms?.includes(item.platform);
+  });
 
   return (
     <TooltipProvider>
@@ -198,7 +235,7 @@ export default function AdminLayout({ children, user, onLogout }: AdminLayoutPro
                         {user.email}
                       </p>
                       <p className="text-xs text-gray-500 capitalize">
-                        {user.role.replace('_', ' ')}
+                        {adminRole?.adminType ? adminRole.adminType.replace(/_/g, ' ') : user.role.replace('_', ' ')}
                       </p>
                     </div>
                   </Button>

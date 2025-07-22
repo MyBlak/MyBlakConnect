@@ -9,6 +9,28 @@ import { registerTvAdminRoutesEnhanced } from "./tv-admin-routes-enhanced";
 export async function registerEnhancedRoutes(app: Express): Promise<Server> {
   // ===== AUTHENTICATION ROUTES =====
   
+  // Get admin role details
+  app.get("/api/admin/role", authenticateToken, async (req: AuthenticatedRequest, res) => {
+    try {
+      const adminRole = await enhancedStorage.getAdminRole(req.user!.id);
+      if (!adminRole) {
+        return res.status(404).json({ message: "Admin role not found" });
+      }
+      
+      // Get accessible platforms for this role
+      const { getAccessiblePlatforms } = await import("./adminPermissions");
+      const platforms = getAccessiblePlatforms(adminRole.adminType as any);
+      
+      res.json({
+        ...adminRole,
+        platforms
+      });
+    } catch (error) {
+      console.error("Error fetching admin role:", error);
+      res.status(500).json({ message: "Failed to fetch admin role" });
+    }
+  });
+  
   // Enhanced Login
   app.post("/api/auth/login", async (req, res) => {
     try {

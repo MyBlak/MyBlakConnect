@@ -1,0 +1,60 @@
+User System Architecture
+✅ Central Login System
+Single sign-on (SSO) with OAuth 2.0 and JWT
+
+Account roles: user, seller, correspondent, admin
+
+All platforms use the same authentication infrastructure
+
+🎫 User Tiers (For role = user)
+Tier	Access Highlights
+Free	Limited product view, 3 TV videos/week, basic language module, town-level identity
+Basic	Wishlist, standard TV access, full article view, intermediate language access
+Premium	Exclusive vendor drops, documentaries, downloads, advanced language tools, deep cultural journey
+Legacy+	VIP collections, 4K videos, oral archive, direct storyteller interactions, ancestry tree builder
+
+🛍️ Seller Role
+Has access to seller dashboard: store customization, product upload, order tracking, payout management
+
+Can only access Marketplace-related tools
+
+Cannot view buyer-level True Identity or TV content unless signed in separately as a user
+
+📸 Correspondent Role
+Has portal to upload cultural media and stories
+
+Must submit by tagging location, tribe, and category
+
+Receives payment for approved stories
+
+Sees analytics on accepted work
+
+🏛️ Admin Role Hierarchy
+Admin Role	Permissions
+Super Admin	Full access to all platforms, user management, and settings
+Marketplace Admin	Seller management, product approvals, disputes, earnings
+TV Admin	Upload/schedule videos, manage categories, moderate viewer feedback
+Research Admin	Approve/edit research articles, contributor access
+Language Admin	Upload/manage course modules, quizzes, certifications
+Correspondent Admin	Review media submissions, manage contributors, issue payments
+True Identity Admin	Manage town profiles, lineage trees, proverbs, custom recommendations
+Finance Admin	Manage payments, subscriptions, commissions
+Support/Admin Agent	Handle user reports, flag content, resolve basic support tickets
+
+🖥️ Seller Backend Dashboard
+Modules:
+
+Dashboard summary (sales, traffic, active orders)
+
+Product Manager: Add/edit/remove + cultural tags
+
+Orders Manager: Status, delivery, customer notes
+
+Store Customization: Logo, description, town/tribe origin
+
+Payment Center: Payout history, withdrawal method
+
+Messaging: Customer messages, alerts from MyBlak
+
+Insights: Top-performing items, demand by region
+

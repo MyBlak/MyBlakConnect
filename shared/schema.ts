@@ -48,13 +48,18 @@ export const users = pgTable("users", {
 // Admin roles for hierarchical management
 export const adminRoles = pgTable("admin_roles", {
   id: serial("id").primaryKey(),
-  userId: uuid("user_id").references(() => users.id).notNull(),
-  adminType: varchar("admin_type", { length: 50 }).notNull(), // super_admin, platform_admin, regional_admin, content_moderator
-  assignedRegions: jsonb("assigned_regions"), // array of regions/countries
-  permissions: jsonb("permissions"), // detailed permissions object
+  userId: uuid("user_id").references(() => users.id).notNull().unique(),
+  adminType: varchar("admin_type", { length: 50 }).notNull(), 
+  // Admin types: super_admin, marketplace_admin, tv_content_admin, research_admin, 
+  // language_admin, correspondent_admin, true_identity_admin, finance_admin, support_agent
+  platforms: jsonb("platforms"), // array of platforms this admin can access
+  permissions: jsonb("permissions"), // detailed permissions object per platform
+  restrictions: jsonb("restrictions"), // any specific restrictions
   isActive: boolean("is_active").default(true),
   assignedBy: uuid("assigned_by").references(() => users.id),
+  lastActiveAt: timestamp("last_active_at"),
   createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
 });
 
 // User sessions for authentication tracking

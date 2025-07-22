@@ -1,3 +1,4 @@
+import { useState, useEffect } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -26,6 +27,8 @@ import {
   Calendar,
   ArrowUpRight,
   ArrowDownRight,
+  Lock,
+  CheckCircle,
 } from "lucide-react";
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, BarChart, Bar, PieChart, Pie, Cell, AreaChart, Area } from "recharts";
 
@@ -63,10 +66,30 @@ const recentActivities = [
 ];
 
 export default function Dashboard() {
+  const [adminRole, setAdminRole] = useState<any>(null);
   const totalUsers = platformStats.reduce((sum, platform) => sum + platform.users, 0);
   const totalRevenue = 58000; // From last month data
   const activeUsers = Math.round(totalUsers * 0.75);
   const engagementRate = 90; // From last month data
+
+  useEffect(() => {
+    const fetchAdminRole = async () => {
+      try {
+        const response = await fetch('/api/admin/role', {
+          headers: {
+            'Authorization': `Bearer ${localStorage.getItem('authToken')}`,
+          },
+        });
+        if (response.ok) {
+          const data = await response.json();
+          setAdminRole(data);
+        }
+      } catch (error) {
+        console.error('Failed to fetch admin role:', error);
+      }
+    };
+    fetchAdminRole();
+  }, []);
 
   return (
     <div className="space-y-6">
@@ -96,6 +119,50 @@ export default function Dashboard() {
           </Button>
         </div>
       </div>
+
+      {/* Admin Role Information */}
+      {adminRole && (
+        <Card className="border-orange-200 bg-gradient-to-r from-orange-50 to-amber-50">
+          <CardHeader className="pb-3">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                <div className="h-10 w-10 rounded-full bg-orange-100 flex items-center justify-center">
+                  <Shield className="h-5 w-5 text-orange-600" />
+                </div>
+                <div>
+                  <CardTitle className="text-lg">Admin Role</CardTitle>
+                  <CardDescription>Your access level and permissions</CardDescription>
+                </div>
+              </div>
+              <Badge className="bg-orange-600 text-white">
+                {adminRole.adminType?.replace(/_/g, ' ').toUpperCase()}
+              </Badge>
+            </div>
+          </CardHeader>
+          <CardContent>
+            <div className="space-y-3">
+              <div>
+                <p className="text-sm font-medium text-gray-700 mb-1">Accessible Platforms:</p>
+                <div className="flex flex-wrap gap-2">
+                  {adminRole.platforms?.map((platform: string) => (
+                    <Badge key={platform} variant="secondary" className="text-xs">
+                      <CheckCircle className="h-3 w-3 mr-1" />
+                      {platform.replace(/_/g, ' ').toUpperCase()}
+                    </Badge>
+                  ))}
+                </div>
+              </div>
+              <div className="pt-2 border-t">
+                <p className="text-xs text-gray-600">
+                  {adminRole.adminType === 'super_admin' 
+                    ? 'Full control of the MyBlak ecosystem. You can manage all users, platforms, content, and settings.'
+                    : `You have specialized access to manage ${adminRole.platforms?.join(', ')} platforms.`}
+                </p>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+      )}
 
       {/* Key Metrics */}
       <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">

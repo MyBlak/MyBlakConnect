@@ -35,7 +35,7 @@ export default function InteractiveCulturalMap() {
     {
       id: "west-africa",
       name: "West Africa",
-      coordinates: { x: 35, y: 50 },
+      coordinates: { x: 30, y: 48 },
       countries: ["Nigeria", "Ghana", "Senegal", "Mali", "Burkina Faso", "Ivory Coast", "Guinea", "Sierra Leone", "Liberia", "Benin", "Togo", "Niger", "Mauritania", "Gambia", "Guinea-Bissau", "Cape Verde"],
       majorTribes: ["Yoruba", "Igbo", "Hausa-Fulani", "Akan", "Wolof", "Mandinka", "Dogon", "Mossi", "Fon", "Ewe", "Temne", "Mende", "Tuareg", "Bambara"],
       languages: ["Hausa", "Yoruba", "Igbo", "Fula/Fulfulde", "Akan/Twi", "Wolof", "Mandinka", "French", "English", "Portuguese", "Arabic", "Songhay", "Mossi"],
@@ -52,7 +52,7 @@ export default function InteractiveCulturalMap() {
     {
       id: "east-africa",
       name: "East Africa",
-      coordinates: { x: 82, y: 52 },
+      coordinates: { x: 78, y: 50 },
       countries: ["Ethiopia", "Kenya", "Tanzania", "Uganda", "Rwanda", "Burundi", "South Sudan", "Eritrea", "Djibouti", "Somalia", "Comoros", "Seychelles", "Mauritius", "Madagascar"],
       majorTribes: ["Oromo", "Amhara", "Tigray", "Kikuyu", "Luhya", "Luo", "Maasai", "Chagga", "Baganda", "Tutsi", "Hutu", "Twa", "Somali", "Afar", "Dinka", "Nuer"],
       languages: ["Swahili", "Amharic", "Oromo", "Tigrinya", "Kikuyu", "Luo", "Luganda", "Kinyarwanda", "Kirundi", "Somali", "Afar", "English", "French", "Arabic", "Dinka"],
@@ -69,7 +69,7 @@ export default function InteractiveCulturalMap() {
     {
       id: "southern-africa",
       name: "Southern Africa",
-      coordinates: { x: 58, y: 78 },
+      coordinates: { x: 55, y: 72 },
       countries: ["South Africa", "Zimbabwe", "Botswana", "Namibia", "Zambia", "Lesotho", "Eswatini", "Malawi", "Mozambique", "Angola"],
       majorTribes: ["Zulu", "Xhosa", "Sotho", "Tswana", "Shona", "Ndebele", "Ovambo", "Herero", "San/Khoikhoi", "Chewa", "Makua", "Ovimbundu", "Swazi", "Venda"],
       languages: ["Zulu", "Xhosa", "Afrikaans", "English", "Sotho", "Tswana", "Shona", "Ndebele", "Portuguese", "Chichewa", "Oshiwambo", "Umbundu", "SiSwati", "Tshivenda"],
@@ -86,7 +86,7 @@ export default function InteractiveCulturalMap() {
     {
       id: "central-africa",
       name: "Central Africa",
-      coordinates: { x: 55, y: 60 },
+      coordinates: { x: 52, y: 58 },
       countries: ["Democratic Republic of Congo", "Cameroon", "Central African Republic", "Chad", "Gabon", "Equatorial Guinea", "Republic of Congo", "São Tomé and Príncipe"],
       majorTribes: ["Bantu peoples", "Baka", "Twa", "Mbuti", "Efe", "Fang", "Beti", "Sara", "Mongo", "Luba", "Kongo", "Chokwe", "Bamileke", "Fulani"],
       languages: ["Lingala", "Kikongo", "Tshiluba", "Swahili", "Sango", "French", "Sara", "Fang", "Beti", "Portuguese", "Spanish", "Baka", "Twa"],
@@ -103,7 +103,7 @@ export default function InteractiveCulturalMap() {
     {
       id: "north-africa", 
       name: "North Africa",
-      coordinates: { x: 60, y: 25 },
+      coordinates: { x: 60, y: 22 },
       countries: ["Egypt", "Libya", "Tunisia", "Algeria", "Morocco", "Sudan", "Western Sahara"],
       majorTribes: ["Arabs", "Berbers/Amazigh", "Nubians", "Copts", "Tuareg", "Beja", "Fur", "Nuba", "Sahrawi", "Toubou"],
       languages: ["Arabic", "Berber/Tamazight", "French", "Nubian languages", "Coptic", "English", "Italian", "Spanish", "Fur", "Beja"],
@@ -151,26 +151,33 @@ export default function InteractiveCulturalMap() {
         </filter>
       </defs>
 
-      {/* Accurate Africa continent outline - Based on real geographical data */}
+      {/* More accurate Africa continent outline based on uploaded map reference */}
       <path
-        d="M 60 5
-           C 65 5 70 6 75 8
-           C 80 10 85 13 88 17
-           C 91 21 93 25 94 30
-           C 95 35 95 40 96 45
-           C 97 50 97 55 96 60
-           C 95 65 93 70 90 74
-           C 87 78 83 81 78 83
-           C 73 85 68 86 63 87
-           C 58 86 53 85 48 83
-           C 43 81 38 78 34 74
-           C 30 70 27 65 25 60
-           C 23 55 22 50 22 45
-           C 22 40 23 35 24 30
-           C 25 25 27 20 30 16
-           C 33 12 37 9 42 7
-           C 47 5 52 5 57 5
-           L 60 5 Z"
+        d="M 52 8
+           C 55 7 58 7 61 8
+           L 68 9
+           C 71 10 74 11 76 13
+           L 78 15
+           C 80 17 81 19 82 22
+           L 84 26
+           L 85 30
+           L 86 34
+           L 87 38
+           C 87 41 88 44 88 47
+           C 88 50 87 53 86 56
+           C 85 59 84 62 82 65
+           C 80 68 78 71 75 73
+           C 72 75 69 77 66 79
+           C 63 81 60 82 57 83
+           C 54 84 51 84 48 83
+           C 45 82 42 80 39 77
+           C 36 74 33 71 31 67
+           C 29 63 27 59 26 55
+           C 25 51 24 47 24 43
+           C 24 39 25 35 26 31
+           C 27 27 29 23 32 20
+           C 35 17 38 14 42 12
+           C 46 10 49 9 52 8 Z"
         fill="url(#africaGradient)"
         stroke="#d97706"
         strokeWidth="1"
@@ -178,62 +185,74 @@ export default function InteractiveCulturalMap() {
         className="transition-all duration-300"
       />
 
-      {/* Mediterranean coastline detail */}
+      {/* Mediterranean coastline - North Africa */}
       <path
-        d="M 42 15
-           C 50 13 58 14 66 15
-           C 74 16 82 17 88 19
-           C 86 21 80 22 74 21
-           C 68 20 62 19 56 18
-           C 50 17 44 16 42 15 Z"
+        d="M 42 12
+           C 48 10 54 10 60 11
+           C 66 10 72 11 78 13
+           C 82 14 85 16 87 18
+           C 84 17 80 16 76 15
+           C 72 14 68 13 64 12
+           C 60 11 56 11 52 11
+           C 48 11 44 11 42 12 Z"
         fill="url(#africaGradient)"
         stroke="#d97706"
         strokeWidth="0.5"
       />
 
-      {/* Horn of Africa - Somalia/Ethiopia/Djibouti */}
+      {/* Horn of Africa - more pronounced projection */}
       <path
-        d="M 88 42
-           C 92 41 96 43 98 46
-           C 100 49 99 52 97 54
-           C 95 56 92 55 90 53
-           C 88 51 87 48 87 45
-           C 87 43 87 42 88 42 Z"
+        d="M 87 38
+           C 90 37 93 38 95 40
+           C 97 42 98 45 99 48
+           C 100 51 99 54 97 56
+           C 95 58 92 58 89 56
+           C 86 54 84 51 83 48
+           C 82 45 82 42 83 40
+           C 84 38 85 37 87 38 Z"
         fill="url(#africaGradient)"
         stroke="#d97706"
         strokeWidth="0.7"
       />
 
-      {/* West African coastline curve */}
+      {/* West African bulge - Gulf of Guinea */}
       <path
-        d="M 25 45
-           C 20 47 18 50 20 53
-           C 22 56 26 58 30 57
-           C 28 55 26 52 25 49
-           C 24 47 24 46 25 45 Z"
+        d="M 24 43
+           C 20 45 18 48 18 51
+           C 18 54 20 57 24 59
+           C 28 61 32 61 35 59
+           C 38 57 40 54 40 51
+           C 38 52 35 53 32 53
+           C 29 53 26 52 24 50
+           C 22 48 22 46 24 43 Z"
         fill="url(#africaGradient)"
         stroke="#d97706"
         strokeWidth="0.5"
       />
 
-      {/* Southern tip detail - Cape of Good Hope */}
+      {/* Southern Africa tapering to Cape */}
       <path
-        d="M 58 83
-           C 60 85 62 87 64 88
-           C 66 89 68 88 70 87
-           C 68 86 66 85 64 84
-           C 62 83 60 82 58 83 Z"
+        d="M 48 79
+           C 50 81 52 82 54 83
+           C 56 84 58 84 60 83
+           C 62 82 64 80 65 78
+           C 64 79 62 80 60 81
+           C 58 80 56 79 54 78
+           C 52 77 50 78 48 79 Z"
         fill="url(#africaGradient)"
         stroke="#d97706"
         strokeWidth="0.5"
       />
 
-      {/* Madagascar */}
-      <ellipse
-        cx="98"
-        cy="72"
-        rx="3"
-        ry="8"
+      {/* Madagascar - more accurate shape and position */}
+      <path
+        d="M 90 68
+           C 91 66 93 65 94 66
+           C 95 67 96 69 96 72
+           C 96 75 95 78 94 80
+           C 93 82 91 82 90 80
+           C 89 78 88 75 88 72
+           C 88 69 89 67 90 68 Z"
         fill="url(#africaGradient)"
         stroke="#d97706"
         strokeWidth="0.6"
@@ -243,13 +262,13 @@ export default function InteractiveCulturalMap() {
       {/* Regional boundaries with geographical accuracy */}
       <g stroke="#d97706" strokeWidth="0.4" fill="none" opacity="0.4">
         {/* Sahara Desert southern boundary */}
-        <path d="M 28 35 Q 60 32 88 38" strokeDasharray="4,3" />
+        <path d="M 26 32 Q 55 30 85 34" strokeDasharray="4,3" />
         {/* Great Rift Valley - East Africa */}
-        <path d="M 75 35 Q 85 50 82 70" strokeDasharray="3,2" />
+        <path d="M 72 32 Q 80 48 78 68" strokeDasharray="3,2" />
         {/* Congo Basin outline */}
-        <ellipse cx="55" cy="60" rx="15" ry="8" strokeDasharray="3,2" />
+        <ellipse cx="52" cy="58" rx="12" ry="8" strokeDasharray="3,2" />
         {/* Kalahari Desert */}
-        <ellipse cx="58" cy="78" rx="12" ry="6" strokeDasharray="2,2" />
+        <ellipse cx="55" cy="74" rx="10" ry="6" strokeDasharray="2,2" />
       </g>
 
       {/* Enhanced regional markers with accurate positioning */}
@@ -307,50 +326,50 @@ export default function InteractiveCulturalMap() {
       {/* Comprehensive country labels with accurate positioning */}
       <g className="fill-gray-700 text-xs font-medium pointer-events-none" style={{ fontSize: '2.5px' }}>
         {/* North Africa */}
-        <text x="75" y="28" textAnchor="middle">EGYPT</text>
-        <text x="55" y="25" textAnchor="middle">LIBYA</text>
-        <text x="35" y="22" textAnchor="middle">MOROCCO</text>
-        <text x="45" y="25" textAnchor="middle">ALGERIA</text>
-        <text x="65" y="25" textAnchor="middle">TUNISIA</text>
-        <text x="85" y="30" textAnchor="middle">SUDAN</text>
+        <text x="75" y="25" textAnchor="middle">EGYPT</text>
+        <text x="55" y="22" textAnchor="middle">LIBYA</text>
+        <text x="35" y="18" textAnchor="middle">MOROCCO</text>
+        <text x="45" y="22" textAnchor="middle">ALGERIA</text>
+        <text x="65" y="22" textAnchor="middle">TUNISIA</text>
+        <text x="82" y="32" textAnchor="middle">SUDAN</text>
         
         {/* West Africa */}
-        <text x="38" y="52" textAnchor="middle">NIGERIA</text>
-        <text x="32" y="48" textAnchor="middle">GHANA</text>
-        <text x="26" y="52" textAnchor="middle">SENEGAL</text>
-        <text x="30" y="45" textAnchor="middle">MALI</text>
-        <text x="35" y="45" textAnchor="middle">BURKINA FASO</text>
+        <text x="35" y="50" textAnchor="middle">NIGERIA</text>
+        <text x="28" y="46" textAnchor="middle">GHANA</text>
+        <text x="22" y="48" textAnchor="middle">SENEGAL</text>
+        <text x="28" y="42" textAnchor="middle">MALI</text>
+        <text x="32" y="44" textAnchor="middle">BURKINA FASO</text>
         
         {/* East Africa */}
-        <text x="85" y="45" textAnchor="middle">ETHIOPIA</text>
-        <text x="82" y="55" textAnchor="middle">KENYA</text>
-        <text x="78" y="65" textAnchor="middle">TANZANIA</text>
-        <text x="88" y="50" textAnchor="middle">SOMALIA</text>
-        <text x="75" y="50" textAnchor="middle">UGANDA</text>
+        <text x="80" y="42" textAnchor="middle">ETHIOPIA</text>
+        <text x="78" y="52" textAnchor="middle">KENYA</text>
+        <text x="75" y="62" textAnchor="middle">TANZANIA</text>
+        <text x="88" y="48" textAnchor="middle">SOMALIA</text>
+        <text x="72" y="48" textAnchor="middle">UGANDA</text>
         
         {/* Central Africa */}
-        <text x="55" y="62" textAnchor="middle">D.R. CONGO</text>
-        <text x="65" y="55" textAnchor="middle">CAMEROON</text>
-        <text x="70" y="60" textAnchor="middle">C.A.R.</text>
-        <text x="60" y="50" textAnchor="middle">CHAD</text>
+        <text x="52" y="60" textAnchor="middle">D.R. CONGO</text>
+        <text x="62" y="53" textAnchor="middle">CAMEROON</text>
+        <text x="65" y="58" textAnchor="middle">C.A.R.</text>
+        <text x="58" y="48" textAnchor="middle">CHAD</text>
         
         {/* Southern Africa */}
-        <text x="58" y="82" textAnchor="middle">SOUTH AFRICA</text>
-        <text x="48" y="78" textAnchor="middle">NAMIBIA</text>
-        <text x="68" y="78" textAnchor="middle">BOTSWANA</text>
-        <text x="75" y="82" textAnchor="middle">LESOTHO</text>
-        <text x="85" y="75" textAnchor="middle">MOZAMBIQUE</text>
-        <text x="72" y="72" textAnchor="middle">ZIMBABWE</text>
+        <text x="55" y="78" textAnchor="middle">SOUTH AFRICA</text>
+        <text x="45" y="75" textAnchor="middle">NAMIBIA</text>
+        <text x="65" y="75" textAnchor="middle">BOTSWANA</text>
+        <text x="70" y="78" textAnchor="middle">LESOTHO</text>
+        <text x="78" y="72" textAnchor="middle">MOZAMBIQUE</text>
+        <text x="68" y="68" textAnchor="middle">ZIMBABWE</text>
       </g>
       
       {/* Major geographical features with enhanced positioning */}
       <g className="fill-amber-800 text-xs font-light pointer-events-none opacity-70" style={{ fontSize: '1.8px' }}>
-        <text x="60" y="30" textAnchor="middle">SAHARA DESERT</text>
-        <text x="55" y="78" textAnchor="middle">KALAHARI DESERT</text>
-        <text x="50" y="62" textAnchor="middle">CONGO BASIN</text>
-        <text x="90" y="42" textAnchor="middle">HORN OF AFRICA</text>
-        <text x="85" y="55" textAnchor="middle">GREAT RIFT VALLEY</text>
-        <text x="40" y="35" textAnchor="middle">ATLAS MOUNTAINS</text>
+        <text x="58" y="28" textAnchor="middle">SAHARA DESERT</text>
+        <text x="55" y="75" textAnchor="middle">KALAHARI DESERT</text>
+        <text x="48" y="60" textAnchor="middle">CONGO BASIN</text>
+        <text x="88" y="45" textAnchor="middle">HORN OF AFRICA</text>
+        <text x="80" y="55" textAnchor="middle">GREAT RIFT VALLEY</text>
+        <text x="38" y="32" textAnchor="middle">ATLAS MOUNTAINS</text>
       </g>
 
       {/* Water bodies */}
