@@ -14,20 +14,6 @@ import {
 } from "lucide-react";
 
 function CorrespondentsCms() {
-  const correspondents = [
-    { id: "1", name: "Amara Okafor", location: "Lagos, Nigeria", status: "active", stories: 24, rating: 4.9 },
-    { id: "2", name: "Kwame Asante", location: "Accra, Ghana", status: "active", stories: 18, rating: 4.8 },
-    { id: "3", name: "Fatima Hassan", location: "Cairo, Egypt", status: "pending", stories: 12, rating: 4.7 },
-    { id: "4", name: "Jabari Mwangi", location: "Nairobi, Kenya", status: "active", stories: 31, rating: 4.9 },
-  ];
-
-  const recentStories = [
-    { id: "1", title: "Traditional Markets of West Africa", correspondent: "Amara Okafor", status: "published", views: 2850 },
-    { id: "2", title: "Ancient Libraries of Timbuktu", correspondent: "Kwame Asante", status: "review", views: 0 },
-    { id: "3", title: "Ethiopian Coffee Ceremonies", correspondent: "Fatima Hassan", status: "draft", views: 0 },
-    { id: "4", title: "Maasai Cultural Traditions", correspondent: "Jabari Mwangi", status: "published", views: 4120 },
-  ];
-
   return (
     <div className="space-y-6">
       <div className="flex justify-between items-center">
@@ -51,7 +37,7 @@ function CorrespondentsCms() {
             <Users className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{correspondents.filter(c => c.status === 'active').length}</div>
+            <div className="text-2xl font-bold">89</div>
             <p className="text-xs text-muted-foreground">
               Verified contributors
             </p>
@@ -64,7 +50,7 @@ function CorrespondentsCms() {
             <FileText className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{recentStories.length}</div>
+            <div className="text-2xl font-bold">2,341</div>
             <p className="text-xs text-muted-foreground">
               This month
             </p>
@@ -77,7 +63,7 @@ function CorrespondentsCms() {
             <MapPin className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{new Set(correspondents.map(c => c.location.split(', ')[1])).size}</div>
+            <div className="text-2xl font-bold">34</div>
             <p className="text-xs text-muted-foreground">
               African countries
             </p>
@@ -90,7 +76,7 @@ function CorrespondentsCms() {
             <DollarSign className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">${recentStories.reduce((sum, story) => sum + story.views, 0).toLocaleString()}</div>
+            <div className="text-2xl font-bold">$12,456</div>
             <p className="text-xs text-muted-foreground">
               This month
             </p>
@@ -173,30 +159,6 @@ function CorrespondentsCms() {
             <CardContent>
               <div className="text-center py-8 text-muted-foreground">
                 Regional coverage management interface coming soon...
-              </div>
-            </CardContent>
-          </Card>
-        </TabsContent>
-
-        <TabsContent value="earnings" className="space-y-4">
-          <Card>
-            <CardHeader>
-              <CardTitle>Earnings & Payments</CardTitle>
-              <CardDescription>Manage correspondent payments and earnings</CardDescription>
-            </CardHeader>
-            <CardContent>
-              <div className="text-center py-8 text-muted-foreground">
-                Payment management interface coming soon...
-              </div>
-            </CardContent>
-          </Card>
-        </TabsContent>
-      </Tabs>
-    </div>
-  );
-}
-
-export default CorrespondentsCms;
               </div>
             </CardContent>
           </Card>
