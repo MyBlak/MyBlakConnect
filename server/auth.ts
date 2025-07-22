@@ -58,6 +58,7 @@ export function verifyToken(token: string): JWTPayload | null {
   try {
     return jwt.verify(token, JWT_SECRET) as JWTPayload;
   } catch (error) {
+    console.error("JWT verification error:", error);
     return null;
   }
 }
@@ -67,6 +68,9 @@ export const authenticateToken = async (req: AuthenticatedRequest, res: Response
   const authHeader = req.headers.authorization;
   const token = authHeader && authHeader.split(' ')[1]; // Bearer TOKEN
 
+  console.log("Auth header:", authHeader);
+  console.log("Extracted token:", token ? token.substring(0, 20) + "..." : "none");
+
   if (!token) {
     console.log("No token provided in request");
     return res.status(401).json({ message: 'Access token required' });
@@ -74,7 +78,7 @@ export const authenticateToken = async (req: AuthenticatedRequest, res: Response
 
   const payload = verifyToken(token);
   if (!payload) {
-    console.log("Token verification failed");
+    console.log("Token verification failed for token:", token.substring(0, 20) + "...");
     return res.status(403).json({ message: 'Invalid or expired token' });
   }
 
