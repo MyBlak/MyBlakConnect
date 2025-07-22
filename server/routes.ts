@@ -26,11 +26,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Auth routes
   app.use('/api/auth', authRoutes);
   
+  // Test admin auth endpoint
+  app.get('/api/admin/test-auth', authenticateToken, (req: AuthenticatedRequest, res) => {
+    res.json({ 
+      message: 'Authentication successful',
+      user: {
+        id: req.user?.id,
+        email: req.user?.email,
+        role: req.user?.role
+      }
+    });
+  });
+  
   // Register TV routes
   registerTvRoutes(app);
-  
-  // Register TV admin routes
-  registerTvAdminRoutes(app);
   // Newsletter subscription
   app.post("/api/newsletter/subscribe", async (req, res) => {
     try {

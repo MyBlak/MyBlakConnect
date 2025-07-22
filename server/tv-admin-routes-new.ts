@@ -16,12 +16,16 @@ export function registerTvAdminRoutesNew(app: Express) {
       
       // Direct database query using raw SQL to match actual table structure
       const result = await db.execute(sql`
-        SELECT id, title, description, category, "videoUrl", "thumbnailUrl", 
-               duration, views, likes, rating, "ratingCount", "isPublished", 
-               "isFeatured", "isPremium", "culturalOrigin", language, 
-               "educationalValue", "ageRating", "releaseYear", "createdAt", "updatedAt"
+        SELECT id, title, description, category, video_url as "videoUrl", 
+               thumbnail_url as "thumbnailUrl", duration, views, likes, rating, 
+               rating_count as "ratingCount", is_published as "isPublished", 
+               is_featured as "isFeatured", is_premium as "isPremium", 
+               cultural_origin as "culturalOrigin", language, 
+               educational_value as "educationalValue", age_rating as "ageRating", 
+               release_year as "releaseYear", created_at as "createdAt", 
+               updated_at as "updatedAt"
         FROM tv_content 
-        ORDER BY "createdAt" DESC 
+        ORDER BY created_at DESC 
         LIMIT ${limit} OFFSET ${offset}
       `);
       

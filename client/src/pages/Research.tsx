@@ -376,8 +376,8 @@ export default function Research() {
           <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
             <div>
               <div className="flex items-center space-x-2 mb-4">
-                <img src={myBlakLogo} alt="MyBlak" className="h-8 w-8" />
-                <span className="font-bold text-xl text-amber-600">MyBlak Research</span>
+                <MyBlakLogo size="md" backgroundTheme="light" />
+                <span className="font-bold text-xl text-amber-600">Research</span>
               </div>
               <p className="text-muted-foreground">
                 Advancing African studies through collaborative research and knowledge sharing.

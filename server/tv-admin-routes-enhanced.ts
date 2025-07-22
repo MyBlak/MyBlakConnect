@@ -21,7 +21,7 @@ export function registerTvAdminRoutesEnhanced(app: Express) {
       let queryParams: any[] = [];
       
       if (search) {
-        whereConditions.push(`(title ILIKE $${queryParams.length + 1} OR description ILIKE $${queryParams.length + 1} OR "culturalOrigin" ILIKE $${queryParams.length + 1})`);
+        whereConditions.push(`(title ILIKE $${queryParams.length + 1} OR description ILIKE $${queryParams.length + 1} OR cultural_origin ILIKE $${queryParams.length + 1})`);
         queryParams.push(`%${search}%`);
       }
       
@@ -33,16 +33,16 @@ export function registerTvAdminRoutesEnhanced(app: Express) {
       if (status && status !== 'all') {
         switch (status) {
           case 'published':
-            whereConditions.push(`"isPublished" = true`);
+            whereConditions.push(`is_published = true`);
             break;
           case 'draft':
-            whereConditions.push(`"isPublished" = false`);
+            whereConditions.push(`is_published = false`);
             break;
           case 'featured':
-            whereConditions.push(`"isFeatured" = true`);
+            whereConditions.push(`is_featured = true`);
             break;
           case 'premium':
-            whereConditions.push(`"isPremium" = true`);
+            whereConditions.push(`is_premium = true`);
             break;
         }
       }
@@ -53,13 +53,17 @@ export function registerTvAdminRoutesEnhanced(app: Express) {
       const limitOffset = `LIMIT $${queryParams.length - 1} OFFSET $${queryParams.length}`;
       
       const query = `
-        SELECT id, title, description, category, "videoUrl", "thumbnailUrl", 
-               duration, views, likes, rating, "ratingCount", "isPublished", 
-               "isFeatured", "isPremium", "culturalOrigin", language, 
-               "educationalValue", "ageRating", "releaseYear", "createdAt", "updatedAt"
+        SELECT id, title, description, category, video_url as "videoUrl", 
+               thumbnail_url as "thumbnailUrl", duration, views, likes, rating, 
+               rating_count as "ratingCount", is_published as "isPublished", 
+               is_featured as "isFeatured", is_premium as "isPremium", 
+               cultural_origin as "culturalOrigin", language, 
+               educational_value as "educationalValue", age_rating as "ageRating", 
+               release_year as "releaseYear", created_at as "createdAt", 
+               updated_at as "updatedAt"
         FROM tv_content 
         ${whereClause}
-        ORDER BY "createdAt" DESC 
+        ORDER BY created_at DESC 
         ${limitOffset}
       `;
       
@@ -114,10 +118,10 @@ export function registerTvAdminRoutesEnhanced(app: Express) {
       // Create content with enhanced data
       const result = await db.execute(sql`
         INSERT INTO tv_content (
-          title, slug, description, category, "culturalOrigin", language, 
-          "educationalValue", "ageRating", "releaseYear", "isFeatured", 
-          "isPremium", "isPublished", views, likes, rating, "ratingCount", 
-          "createdAt", "updatedAt"
+          title, slug, description, category, cultural_origin, language, 
+          educational_value, age_rating, release_year, is_featured, 
+          is_premium, is_published, views, likes, rating, rating_count, 
+          created_at, updated_at
         ) VALUES (
           ${title.trim()}, ${slug}, ${description?.trim() || ''}, ${category}, 
           ${culturalOrigin?.trim() || ''}, ${language || 'English'}, 

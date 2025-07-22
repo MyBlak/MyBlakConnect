@@ -68,6 +68,7 @@ export const authenticateToken = async (req: AuthenticatedRequest, res: Response
   }
 
   try {
+    console.log("Looking up user with ID:", payload.userId);
     const user = await storage.getUserById(payload.userId);
     if (!user) {
       console.log("User not found for ID:", payload.userId);
@@ -78,7 +79,8 @@ export const authenticateToken = async (req: AuthenticatedRequest, res: Response
     req.user = user;
     next();
   } catch (error) {
-    console.error("Authentication error:", error);
+    console.error("Authentication database error:", error);
+    console.error("Error details:", error instanceof Error ? error.message : error);
     return res.status(500).json({ message: 'Authentication error' });
   }
 };
