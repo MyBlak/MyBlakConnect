@@ -1,5 +1,5 @@
 import express, { type Request, Response, NextFunction } from "express";
-import { registerEnhancedRoutes } from "./routes-enhanced";
+import { registerCompleteRoutes } from "./routes-complete";
 import { registerTvAdminRoutes } from "./tv-admin-routes";
 import { setupVite, serveStatic, log } from "./vite";
 import { initializeSuperAdmin } from "./super-admin-setup";
@@ -42,7 +42,7 @@ app.use((req, res, next) => {
   // Initialize super admin on startup
   await initializeSuperAdmin();
   
-  const server = await registerEnhancedRoutes(app);
+  const server = await registerCompleteRoutes(app);
   registerTvAdminRoutes(app);
 
   app.use((err: any, _req: Request, res: Response, _next: NextFunction) => {

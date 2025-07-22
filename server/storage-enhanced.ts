@@ -1,6 +1,6 @@
 import { db } from "./db";
 import { eq, desc, and, or, like, count, sql, asc } from "drizzle-orm";
-import * as schema from "@shared/schema";
+import * as schema from "@shared/schema-enhanced";
 import type {
   User, InsertUser, UserProfile, InsertUserProfile,
   AdminRole, InsertAdminRole, AdminLog, InsertAdminLog,

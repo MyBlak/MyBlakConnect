@@ -878,4 +878,5 @@ export class DatabaseStorage implements IStorage {
   }
 }
 
-export const storage = new DatabaseStorage();
+// Use the complete storage implementation
+export { completeStorage as storage } from "./storage-complete";

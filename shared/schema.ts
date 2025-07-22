@@ -427,6 +427,140 @@ export const userFollows = pgTable("user_follows", {
   createdAt: timestamp("created_at").defaultNow()
 });
 
+// ===== RESEARCH PLATFORM TABLES =====
+export const researchArticles = pgTable("research_articles", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  title: varchar("title", { length: 300 }).notNull(),
+  abstract: text("abstract"),
+  content: text("content"),
+  authors: jsonb("authors").notNull(),
+  category: varchar("category", { length: 100 }).notNull(),
+  tags: jsonb("tags"),
+  culturalContext: jsonb("cultural_context"),
+  region: varchar("region", { length: 100 }),
+  language: varchar("language", { length: 50 }).default("English"),
+  citations: jsonb("citations"),
+  pdfUrl: varchar("pdf_url", { length: 500 }),
+  imageUrl: varchar("image_url", { length: 500 }),
+  isPublished: boolean("is_published").default(false),
+  isPeerReviewed: boolean("is_peer_reviewed").default(false),
+  viewCount: integer("view_count").default(0),
+  citationCount: integer("citation_count").default(0),
+  contributorId: uuid("contributor_id").references(() => users.id),
+  verifiedBy: uuid("verified_by").references(() => users.id),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// ===== LANGUAGE HUB PLATFORM TABLES =====
+export const languageCourses = pgTable("language_courses", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  name: varchar("name", { length: 200 }).notNull(),
+  language: varchar("language", { length: 100 }).notNull(),
+  dialectVariant: varchar("dialect_variant", { length: 100 }),
+  level: varchar("level", { length: 20 }).notNull(),
+  description: text("description"),
+  culturalContext: text("cultural_context"),
+  totalLessons: integer("total_lessons").default(0),
+  estimatedHours: integer("estimated_hours"),
+  imageUrl: varchar("image_url", { length: 500 }),
+  instructorId: uuid("instructor_id").references(() => users.id),
+  isActive: boolean("is_active").default(true),
+  isFeatured: boolean("is_featured").default(false),
+  enrollmentCount: integer("enrollment_count").default(0),
+  rating: decimal("rating", { precision: 3, scale: 2 }).default("0.00"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+export const languageLessons = pgTable("language_lessons", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  courseId: uuid("course_id").references(() => languageCourses.id).notNull(),
+  lessonNumber: integer("lesson_number").notNull(),
+  title: varchar("title", { length: 200 }).notNull(),
+  content: jsonb("content").notNull(),
+  vocabulary: jsonb("vocabulary"),
+  exercises: jsonb("exercises"),
+  audioUrl: varchar("audio_url", { length: 500 }),
+  videoUrl: varchar("video_url", { length: 500 }),
+  duration: integer("duration"),
+  culturalNotes: text("cultural_notes"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+export const languageProgress = pgTable("language_progress", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  userId: uuid("user_id").references(() => users.id).notNull(),
+  courseId: uuid("course_id").references(() => languageCourses.id).notNull(),
+  currentLesson: integer("current_lesson").default(1),
+  completedLessons: jsonb("completed_lessons").default([]),
+  points: integer("points").default(0),
+  streak: integer("streak").default(0),
+  lastActivityAt: timestamp("last_activity_at"),
+  completionPercentage: integer("completion_percentage").default(0),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// ===== CORRESPONDENTS PLATFORM TABLES =====
+export const correspondentStories = pgTable("correspondent_stories", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  authorId: uuid("author_id").references(() => users.id).notNull(),
+  title: varchar("title", { length: 300 }).notNull(),
+  subtitle: varchar("subtitle", { length: 300 }),
+  content: text("content").notNull(),
+  category: varchar("category", { length: 100 }).notNull(),
+  location: jsonb("location").notNull(),
+  tags: jsonb("tags"),
+  images: jsonb("images"),
+  videoUrl: varchar("video_url", { length: 500 }),
+  status: varchar("status", { length: 20 }).default("draft"),
+  isVerified: boolean("is_verified").default(false),
+  verifiedBy: uuid("verified_by").references(() => users.id),
+  earnings: decimal("earnings", { precision: 10, scale: 2 }).default("0.00"),
+  viewCount: integer("view_count").default(0),
+  shareCount: integer("share_count").default(0),
+  createdAt: timestamp("created_at").defaultNow(),
+  publishedAt: timestamp("published_at"),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// ===== TRUE IDENTITY PLATFORM TABLES =====
+export const culturalHeritageProfiles = pgTable("cultural_heritage_profiles", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  userId: uuid("user_id").references(() => users.id).notNull().unique(),
+  ancestralOrigins: jsonb("ancestral_origins"),
+  tribalAffiliations: jsonb("tribal_affiliations"),
+  languages: jsonb("languages"),
+  traditions: jsonb("traditions"),
+  familyHistory: text("family_history"),
+  culturalPractices: jsonb("cultural_practices"),
+  significantEvents: jsonb("significant_events"),
+  heritageDocuments: jsonb("heritage_documents"),
+  dnaResults: jsonb("dna_results"),
+  journeyProgress: integer("journey_progress").default(0),
+  privacySettings: jsonb("privacy_settings"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// User profiles for extended information
+export const userProfiles = pgTable("user_profiles", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  userId: uuid("user_id").references(() => users.id).notNull().unique(),
+  bio: text("bio"),
+  interests: jsonb("interests"),
+  languages: jsonb("languages"),
+  culturalBackground: jsonb("cultural_background"),
+  achievements: jsonb("achievements"),
+  preferences: jsonb("preferences"),
+  socialLinks: jsonb("social_links"),
+  location: jsonb("location"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
 // Type exports
 export type User = typeof users.$inferSelect;
 export type InsertUser = typeof users.$inferInsert;
@@ -463,6 +597,20 @@ export type InsertPostComment = typeof postComments.$inferInsert;
 export type PostLike = typeof postLikes.$inferSelect;
 export type CommentLike = typeof commentLikes.$inferSelect;
 export type UserFollow = typeof userFollows.$inferSelect;
+export type ResearchArticle = typeof researchArticles.$inferSelect;
+export type InsertResearchArticle = typeof researchArticles.$inferInsert;
+export type LanguageCourse = typeof languageCourses.$inferSelect;
+export type InsertLanguageCourse = typeof languageCourses.$inferInsert;
+export type LanguageLesson = typeof languageLessons.$inferSelect;
+export type InsertLanguageLesson = typeof languageLessons.$inferInsert;
+export type LanguageProgress = typeof languageProgress.$inferSelect;
+export type InsertLanguageProgress = typeof languageProgress.$inferInsert;
+export type CorrespondentStory = typeof correspondentStories.$inferSelect;
+export type InsertCorrespondentStory = typeof correspondentStories.$inferInsert;
+export type CulturalHeritageProfile = typeof culturalHeritageProfiles.$inferSelect;
+export type InsertCulturalHeritageProfile = typeof culturalHeritageProfiles.$inferInsert;
+export type UserProfile = typeof userProfiles.$inferSelect;
+export type InsertUserProfile = typeof userProfiles.$inferInsert;
 
 // Zod schemas
 export const insertUserSchema = createInsertSchema(users).omit({
@@ -534,6 +682,49 @@ export type InsertTvContentType = z.infer<typeof insertTvContentSchema>;
 export type InsertCulturalRegionType = z.infer<typeof insertCulturalRegionSchema>;
 export type InsertPostType = z.infer<typeof insertPostSchema>;
 export type InsertPostCommentType = z.infer<typeof insertPostCommentSchema>;
+
+// Insert schemas for new platform tables
+export const insertResearchArticleSchema = createInsertSchema(researchArticles).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const insertLanguageCourseSchema = createInsertSchema(languageCourses).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const insertLanguageLessonSchema = createInsertSchema(languageLessons).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const insertLanguageProgressSchema = createInsertSchema(languageProgress).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const insertCorrespondentStorySchema = createInsertSchema(correspondentStories).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const insertCulturalHeritageProfileSchema = createInsertSchema(culturalHeritageProfiles).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const insertUserProfileSchema = createInsertSchema(userProfiles).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
 
 // Authentication schemas for validation
 export const loginSchema = createInsertSchema(users).pick({
