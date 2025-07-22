@@ -23,6 +23,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { useAuth } from "@/hooks/useAuth";
+import { MyBlakLogo } from "@/components/Logo";
 
 interface Language {
   id: string;
@@ -218,9 +219,7 @@ export default function LanguageHub() {
                   Back to MyBlak
                 </Button>
               </Link>
-              <h1 className="font-display text-3xl font-bold text-dark-brown">
-                Language Hub
-              </h1>
+              <MyBlakLogo size="lg" backgroundTheme="light" />
             </div>
             <div className="flex items-center space-x-4">
               {!isAuthenticated ? (

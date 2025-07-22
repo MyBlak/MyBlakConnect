@@ -18,7 +18,7 @@ import {
   Grid3X3,
   List
 } from "lucide-react";
-import { MyBlakLogo } from '@/components/Logo';
+import { MyBlakLogo, MyBlakLogoDark } from '@/components/Logo';
 
 export default function Marketplace() {
   const [searchTerm, setSearchTerm] = useState("");
@@ -40,7 +40,7 @@ export default function Marketplace() {
       <nav className="border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
         <div className="container mx-auto px-4 h-16 flex items-center justify-between">
           <Link href="/">
-            <MyBlakLogo size="lg" />
+            <MyBlakLogo size="lg" backgroundTheme="light" />
           </Link>
 
           <div className="flex-1 max-w-2xl mx-8">
@@ -305,7 +305,7 @@ export default function Marketplace() {
         <div className="container mx-auto px-4">
           <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
             <div>
-              <MyBlakLogo size="lg" className="mb-4" />
+              <MyBlakLogoDark size="lg" className="mb-4" />
               <p className="text-muted-foreground">
                 Connecting Africa to the world through authentic cultural marketplace.
               </p>

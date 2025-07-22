@@ -21,6 +21,7 @@ import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useAuth } from "@/hooks/useAuth";
+import { MyBlakLogoDark } from "@/components/Logo";
 
 interface Video {
   id: string;
@@ -151,9 +152,7 @@ export default function MyBlakTV() {
                   Back to MyBlak
                 </Button>
               </Link>
-              <h1 className="font-display text-3xl font-bold">
-                MyBlak <span className="text-golden-yellow">TV</span>
-              </h1>
+              <MyBlakLogoDark size="lg" className="mb-0" />
             </div>
             <div className="flex items-center space-x-2">
               {!isAuthenticated ? (

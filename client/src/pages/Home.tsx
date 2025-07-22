@@ -219,7 +219,7 @@ export default function Home() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center h-16">
             <Link href="/" className="flex items-center">
-              <MyBlakLogo size="lg" />
+              <MyBlakLogo size="lg" backgroundTheme="light" />
             </Link>
             <div className="hidden md:flex items-center space-x-6">
               <Link href="/tv" className="text-gray-600 hover:text-orange-600 transition-colors">TV</Link>

@@ -41,6 +41,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
+import { MyBlakLogo } from "@/components/Logo";
 
 const platforms = [
   { id: "marketplace", name: "Marketplace", icon: ShoppingBag, color: "bg-green-500", stats: { users: 1247, revenue: "$24,890", growth: "+12%" } },
@@ -458,7 +459,7 @@ export default function AdminPortal() {
         <div className="px-6 py-4">
           <div className="flex justify-between items-center">
             <div className="flex items-center gap-4">
-              <h2 className="text-xl font-bold text-burnt-orange">MyBlak Admin</h2>
+              <MyBlakLogo size="md" backgroundTheme="light" />
               <Badge variant="secondary" className="bg-burnt-orange/10 text-burnt-orange">
                 Super Admin
               </Badge>

@@ -27,6 +27,7 @@ import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Progress } from "@/components/ui/progress";
 import { useAuth } from "@/hooks/useAuth";
+import { MyBlakLogo } from "@/components/Logo";
 
 interface CulturalJourney {
   id: string;
@@ -190,9 +191,7 @@ export default function TrueIdentity() {
                   Back to MyBlak
                 </Button>
               </Link>
-              <h1 className="font-display text-3xl font-bold text-dark-brown">
-                True Identity
-              </h1>
+              <MyBlakLogo size="lg" backgroundTheme="light" />
             </div>
             <div className="flex items-center space-x-2">
               {!isAuthenticated ? (
