@@ -18,7 +18,7 @@ import {
   Grid3X3,
   List
 } from "lucide-react";
-import myBlakLogo from "@assets/Blak logo _1750303556251.png";
+import { MyBlakLogo } from '@/components/Logo';
 
 export default function Marketplace() {
   const [searchTerm, setSearchTerm] = useState("");
@@ -40,10 +40,7 @@ export default function Marketplace() {
       <nav className="border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
         <div className="container mx-auto px-4 h-16 flex items-center justify-between">
           <Link href="/">
-            <div className="flex items-center space-x-2">
-              <img src={myBlakLogo} alt="MyBlak" className="h-8 w-8" />
-              <span className="font-bold text-xl text-amber-600">MyBlak</span>
-            </div>
+            <MyBlakLogo size="lg" />
           </Link>
 
           <div className="flex-1 max-w-2xl mx-8">

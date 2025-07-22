@@ -18,7 +18,7 @@ import {
   Clock,
   Zap
 } from "lucide-react";
-import myBlakLogo from "@assets/Blak logo _1750303556251.png";
+import { MyBlakLogo } from '@/components/Logo';
 
 export default function LanguageHub() {
   const [selectedLanguage, setSelectedLanguage] = useState("yoruba");
@@ -108,11 +108,8 @@ export default function LanguageHub() {
       {/* Navigation */}
       <nav className="border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
         <div className="container mx-auto px-4 h-16 flex items-center justify-between">
-          <Link href="/">
-            <div className="flex items-center space-x-2">
-              <img src={myBlakLogo} alt="MyBlak" className="h-8 w-8" />
-              <span className="font-bold text-xl text-amber-600">MyBlak Languages</span>
-            </div>
+          <Link href="/" className="flex items-center">
+            <MyBlakLogo size="lg" />
           </Link>
 
           <div className="flex items-center space-x-6">
@@ -459,10 +456,7 @@ export default function LanguageHub() {
         <div className="container mx-auto px-4">
           <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
             <div>
-              <div className="flex items-center space-x-2 mb-4">
-                <img src={myBlakLogo} alt="MyBlak" className="h-8 w-8" />
-                <span className="font-bold text-xl text-amber-600">MyBlak Languages</span>
-              </div>
+              <MyBlakLogo size="lg" className="mb-4" />
               <p className="text-muted-foreground">
                 Learn African languages with cultural context and community support.
               </p>

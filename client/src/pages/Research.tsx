@@ -18,7 +18,7 @@ import {
   Eye,
   Clock
 } from "lucide-react";
-import myBlakLogo from "@assets/Blak logo _1750303556251.png";
+import { MyBlakLogo } from '@/components/Logo';
 
 export default function Research() {
   const [searchTerm, setSearchTerm] = useState("");
@@ -81,11 +81,8 @@ export default function Research() {
       {/* Navigation */}
       <nav className="border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
         <div className="container mx-auto px-4 h-16 flex items-center justify-between">
-          <Link href="/">
-            <div className="flex items-center space-x-2">
-              <img src={myBlakLogo} alt="MyBlak" className="h-8 w-8" />
-              <span className="font-bold text-xl text-amber-600">MyBlak Research</span>
-            </div>
+          <Link href="/" className="flex items-center">
+            <MyBlakLogo size="lg" />
           </Link>
 
           <div className="flex-1 max-w-2xl mx-8">

@@ -14,6 +14,7 @@ import {
   TrendingUp, Users, Crown, ArrowLeft
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { MyBlakLogo } from '@/components/Logo';
 
 interface TvContent {
   id: string;
@@ -231,12 +232,7 @@ export default function TV() {
                 <Home className="h-5 w-5" />
                 <span className="text-sm">Back to MyBlak</span>
               </Link>
-              <div className="flex items-center gap-3">
-                <div className="h-10 w-10 bg-gradient-to-br from-red-600 to-orange-600 rounded-lg flex items-center justify-center">
-                  <Tv className="h-6 w-6 text-white" />
-                </div>
-                <h1 className="text-2xl font-bold">MyBlak TV</h1>
-              </div>
+              <MyBlakLogo size="lg" />
             </div>
 
             {/* Search */}
