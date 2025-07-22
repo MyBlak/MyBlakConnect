@@ -65,7 +65,7 @@ export default function AdminLayout({ children, user, onLogout }: AdminLayoutPro
       try {
         const response = await fetch('/api/admin/role', {
           headers: {
-            'Authorization': `Bearer ${localStorage.getItem('authToken')}`,
+            'Authorization': `Bearer ${localStorage.getItem('admin_token')}`,
           },
         });
         if (response.ok) {
