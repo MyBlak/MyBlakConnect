@@ -31,6 +31,11 @@ export async function registerCompleteRoutes(app: Express): Promise<Server> {
   // Newsletter subscription
   app.post("/api/newsletter/subscribe", async (req, res) => {
     try {
+      // Ensure request body exists
+      if (!req.body || !req.body.email) {
+        return res.status(400).json({ message: "Email is required" });
+      }
+
       const validatedData = insertNewsletterSchema.parse(req.body);
       
       const existing = await completeStorage.getNewsletterByEmail(validatedData.email);
@@ -44,6 +49,7 @@ export async function registerCompleteRoutes(app: Express): Promise<Server> {
       if (error instanceof z.ZodError) {
         return res.status(400).json({ message: "Invalid email format" });
       }
+      console.error('Newsletter subscription error:', error);
       res.status(500).json({ message: "Internal server error" });
     }
   });
@@ -71,8 +77,7 @@ export async function registerCompleteRoutes(app: Express): Promise<Server> {
   // Get platform statistics
   app.get("/api/platform-stats", async (_req, res) => {
     try {
-      const [users, tvContent, vendors, products, research, courses, stories] = await Promise.all([
-        completeStorage.getUser('count'), // This would need a count method
+      const [tvContent, vendors, products, research, courses, stories] = await Promise.all([
         completeStorage.getTvContent(1000),
         completeStorage.getVendors(1000),
         completeStorage.getProducts(1000),
@@ -82,7 +87,7 @@ export async function registerCompleteRoutes(app: Express): Promise<Server> {
       ]);
 
       res.json({
-        users: 2, // Placeholder as we don't have a count method yet
+        users: 2, // Default value as we don't have a count method yet
         tvContent: tvContent.length,
         vendors: vendors.length,
         products: products.length,
@@ -91,6 +96,7 @@ export async function registerCompleteRoutes(app: Express): Promise<Server> {
         stories: stories.length
       });
     } catch (error) {
+      console.error('Platform stats error:', error);
       res.status(500).json({ message: "Failed to fetch platform statistics" });
     }
   });
@@ -113,6 +119,7 @@ export async function registerCompleteRoutes(app: Express): Promise<Server> {
       
       res.json(content);
     } catch (error) {
+      console.error('TV content fetch error:', error);
       res.status(500).json({ message: "Failed to fetch TV content" });
     }
   });

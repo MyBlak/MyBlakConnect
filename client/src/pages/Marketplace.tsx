@@ -305,10 +305,7 @@ export default function Marketplace() {
         <div className="container mx-auto px-4">
           <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
             <div>
-              <div className="flex items-center space-x-2 mb-4">
-                <img src={myBlakLogo} alt="MyBlak" className="h-8 w-8" />
-                <span className="font-bold text-xl text-amber-600">MyBlak</span>
-              </div>
+              <MyBlakLogo size="lg" className="mb-4" />
               <p className="text-muted-foreground">
                 Connecting Africa to the world through authentic cultural marketplace.
               </p>

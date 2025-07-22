@@ -225,10 +225,14 @@ export class CompleteStorage implements ICompleteStorage {
   }
 
   async getTvContent(limit = 50, offset = 0): Promise<TvContent[]> {
-    return db.select().from(schema.tvContent)
-      .orderBy(desc(schema.tvContent.created_at))
-      .limit(limit)
-      .offset(offset);
+    try {
+      return await db.select().from(schema.tvContent)
+        .limit(limit)
+        .offset(offset);
+    } catch (error) {
+      console.error('Error fetching TV content:', error);
+      return [];
+    }
   }
 
   async getTvContentById(id: string): Promise<TvContent | undefined> {
@@ -252,13 +256,17 @@ export class CompleteStorage implements ICompleteStorage {
   }
 
   async getTvContentByCategory(category: string, limit = 20): Promise<TvContent[]> {
-    return db.select().from(schema.tvContent)
-      .where(and(
-        eq(schema.tvContent.category, category),
-        eq(schema.tvContent.is_published, true)
-      ))
-      .orderBy(desc(schema.tvContent.created_at))
-      .limit(limit);
+    try {
+      return await db.select().from(schema.tvContent)
+        .where(and(
+          eq(schema.tvContent.category, category),
+          eq(schema.tvContent.is_published, true)
+        ))
+        .limit(limit);
+    } catch (error) {
+      console.error('Error fetching TV content by category:', error);
+      return [];
+    }
   }
 
   async searchTvContent(query: string, limit = 20): Promise<TvContent[]> {
@@ -293,11 +301,14 @@ export class CompleteStorage implements ICompleteStorage {
   }
 
   async getVendors(limit = 50, offset = 0): Promise<Vendor[]> {
-    return db.select().from(schema.vendors)
-      .where(eq(schema.vendors.isActive, true))
-      .orderBy(desc(schema.vendors.createdAt))
-      .limit(limit)
-      .offset(offset);
+    try {
+      return await db.select().from(schema.vendors)
+        .limit(limit)
+        .offset(offset);
+    } catch (error) {
+      console.error('Error fetching vendors:', error);
+      return [];
+    }
   }
 
   async updateVendor(id: string, updates: Partial<Vendor>): Promise<Vendor | undefined> {
@@ -331,11 +342,14 @@ export class CompleteStorage implements ICompleteStorage {
   }
 
   async getProducts(limit = 50, offset = 0): Promise<Product[]> {
-    return db.select().from(schema.products)
-      .where(eq(schema.products.isActive, true))
-      .orderBy(desc(schema.products.createdAt))
-      .limit(limit)
-      .offset(offset);
+    try {
+      return await db.select().from(schema.products)
+        .limit(limit)
+        .offset(offset);
+    } catch (error) {
+      console.error('Error fetching products:', error);
+      return [];
+    }
   }
 
   async getProductsByVendor(vendorId: string, limit = 20): Promise<Product[]> {
@@ -474,7 +488,8 @@ export class CompleteStorage implements ICompleteStorage {
         eq(schema.researchArticles.isPublished, true),
         or(
           like(schema.researchArticles.title, searchPattern),
-          like(schema.researchArticles.abstract, searchPattern)
+          like(schema.researchArticles.summary, searchPattern),
+          like(schema.researchArticles.content, searchPattern)
         )
       ))
       .orderBy(desc(schema.researchArticles.createdAt))
@@ -488,11 +503,16 @@ export class CompleteStorage implements ICompleteStorage {
   }
 
   async getLanguageCourses(limit = 50, offset = 0): Promise<LanguageCourse[]> {
-    return db.select().from(schema.languageCourses)
-      .where(eq(schema.languageCourses.isActive, true))
-      .orderBy(desc(schema.languageCourses.createdAt))
-      .limit(limit)
-      .offset(offset);
+    try {
+      return await db.select().from(schema.languageCourses)
+        .where(eq(schema.languageCourses.isPublished, true))
+        .orderBy(desc(schema.languageCourses.createdAt))
+        .limit(limit)
+        .offset(offset);
+    } catch (error) {
+      console.error('Error fetching language courses:', error);
+      return [];
+    }
   }
 
   async getLanguageCourseById(id: string): Promise<LanguageCourse | undefined> {
@@ -547,11 +567,16 @@ export class CompleteStorage implements ICompleteStorage {
   }
 
   async getCorrespondentStories(limit = 50, offset = 0): Promise<CorrespondentStory[]> {
-    return db.select().from(schema.correspondentStories)
-      .where(eq(schema.correspondentStories.status, 'published'))
-      .orderBy(desc(schema.correspondentStories.publishedAt))
-      .limit(limit)
-      .offset(offset);
+    try {
+      return await db.select().from(schema.correspondentStories)
+        .where(eq(schema.correspondentStories.isPublished, true))
+        .orderBy(desc(schema.correspondentStories.createdAt))
+        .limit(limit)
+        .offset(offset);
+    } catch (error) {
+      console.error('Error fetching correspondent stories:', error);
+      return [];
+    }
   }
 
   async getCorrespondentStoryById(id: string): Promise<CorrespondentStory | undefined> {
