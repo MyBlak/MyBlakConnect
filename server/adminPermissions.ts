@@ -270,10 +270,18 @@ export function getAccessiblePlatforms(adminRole: AdminRole | null): Platform[] 
   const roleConfig = ROLE_PERMISSIONS[adminRole];
   if (!roleConfig) return [];
   
+  // Super admin gets all platforms plus dashboard and settings
+  if (adminRole === ADMIN_ROLES.SUPER_ADMIN) {
+    return ['dashboard', ...Object.values(PLATFORMS), 'settings'] as Platform[];
+  }
+  
   // Return platforms where the admin has at least VIEW permission
-  return Object.entries(roleConfig.permissions)
+  const platforms = Object.entries(roleConfig.permissions)
     .filter(([_, permissions]) => permissions.length > 0)
     .map(([platform]) => platform as Platform);
+    
+  // Always include dashboard for all admins
+  return ['dashboard', ...platforms] as Platform[];
 }
 
 // Helper function to check if admin can access a specific route

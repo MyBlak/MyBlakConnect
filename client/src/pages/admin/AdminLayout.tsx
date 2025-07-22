@@ -70,6 +70,7 @@ export default function AdminLayout({ children, user, onLogout }: AdminLayoutPro
         });
         if (response.ok) {
           const data = await response.json();
+          console.log('Admin role data:', data);
           setAdminRole(data);
         }
       } catch (error) {
@@ -101,6 +102,12 @@ export default function AdminLayout({ children, user, onLogout }: AdminLayoutPro
     
     // Super admin sees everything
     if (adminRole?.adminType === "super_admin") return true;
+    
+    // Analytics is part of dashboard access
+    if (item.platform === "dashboard" && adminRole?.platforms?.includes("dashboard")) return true;
+    
+    // Settings might be included in the platforms list
+    if (item.platform === "settings" && adminRole?.platforms?.includes("settings")) return true;
     
     // Check if admin has access to this platform
     return adminRole?.platforms?.includes(item.platform);

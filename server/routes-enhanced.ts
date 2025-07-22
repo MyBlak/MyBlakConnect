@@ -12,14 +12,20 @@ export async function registerEnhancedRoutes(app: Express): Promise<Server> {
   // Get admin role details
   app.get("/api/admin/role", authenticateToken, async (req: AuthenticatedRequest, res) => {
     try {
+      console.log("Fetching admin role for user:", req.user!.id);
       const adminRole = await enhancedStorage.getAdminRole(req.user!.id);
       if (!adminRole) {
+        console.log("No admin role found for user:", req.user!.id);
         return res.status(404).json({ message: "Admin role not found" });
       }
+      
+      console.log("Admin role found:", adminRole);
       
       // Get accessible platforms for this role
       const { getAccessiblePlatforms } = await import("./adminPermissions");
       const platforms = getAccessiblePlatforms(adminRole.adminType as any);
+      
+      console.log("Accessible platforms:", platforms);
       
       res.json({
         ...adminRole,

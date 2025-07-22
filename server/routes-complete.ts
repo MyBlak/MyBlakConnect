@@ -25,6 +25,34 @@ export async function registerCompleteRoutes(app: Express): Promise<Server> {
   
   // Auth routes
   app.use('/api/auth', authRoutes);
+  
+  // Admin role endpoint
+  app.get("/api/admin/role", authenticateToken, async (req: any, res) => {
+    try {
+      console.log("Fetching admin role for user:", req.user?.id);
+      const adminRole = await completeStorage.getAdminRole(req.user.id);
+      if (!adminRole) {
+        console.log("No admin role found for user:", req.user.id);
+        return res.status(404).json({ message: "Admin role not found" });
+      }
+      
+      console.log("Admin role found:", adminRole);
+      
+      // Get accessible platforms for this role
+      const { getAccessiblePlatforms } = await import("./adminPermissions");
+      const platforms = getAccessiblePlatforms(adminRole.adminType as any);
+      
+      console.log("Accessible platforms:", platforms);
+      
+      res.json({
+        ...adminRole,
+        platforms
+      });
+    } catch (error) {
+      console.error("Error fetching admin role:", error);
+      res.status(500).json({ message: "Failed to fetch admin role" });
+    }
+  });
 
   // ===== GENERAL PLATFORM ROUTES =====
   
