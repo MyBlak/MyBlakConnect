@@ -9,6 +9,10 @@ import Users from "./Users";
 import Analytics from "./Analytics";
 import Settings from "./Settings";
 import Login from "./Login";
+import ResearchCms from "./ResearchCms";
+import LanguageCms from "./LanguageCms";
+import CorrespondentsCms from "./CorrespondentsCms";
+import MarketplaceCms from "./MarketplaceCms";
 
 interface AdminUser {
   id: string;
@@ -32,8 +36,8 @@ export default function AdminRouter() {
           return;
         }
 
-        const response = await apiRequest("GET", "/api/auth/user", {}, {
-          headers: { Authorization: `Bearer ${token}` }
+        const response = await apiRequest("GET", "/api/auth/user", undefined, {
+          Authorization: `Bearer ${token}`
         });
 
         if (response && (response.role === "admin" || response.role === "super_admin")) {
@@ -92,6 +96,10 @@ export default function AdminRouter() {
         <Route path="/admin" component={Dashboard} />
         <Route path="/admin/dashboard" component={Dashboard} />
         <Route path="/admin/tv-content" component={TvContentManager} />
+        <Route path="/admin/research" component={ResearchCms} />
+        <Route path="/admin/languages" component={LanguageCms} />
+        <Route path="/admin/correspondents" component={CorrespondentsCms} />
+        <Route path="/admin/marketplace" component={MarketplaceCms} />
         <Route path="/admin/users" component={Users} />
         <Route path="/admin/analytics" component={Analytics} />
         <Route path="/admin/settings" component={Settings} />
