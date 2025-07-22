@@ -51,6 +51,11 @@ export default function AdminLoginForm({ onLoginSuccess }: LoginFormProps) {
         throw new Error(data.message || "Login failed");
       }
 
+      // Clear any old tokens first
+      localStorage.removeItem("admin_token");
+      localStorage.removeItem("authToken");
+      localStorage.removeItem("auth_token");
+      
       // Store auth token
       if (data.token) {
         localStorage.setItem("admin_token", data.token);
