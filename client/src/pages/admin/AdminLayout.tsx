@@ -63,15 +63,26 @@ export default function AdminLayout({ children, user, onLogout }: AdminLayoutPro
   useEffect(() => {
     const fetchAdminRole = async () => {
       try {
+        const token = localStorage.getItem('admin_token');
+        console.log('AdminLayout - Fetching admin role with token:', token ? token.substring(0, 20) + '...' : 'NO TOKEN');
+        
+        if (!token) {
+          console.error('No admin_token found in localStorage');
+          return;
+        }
+        
         const response = await fetch('/api/admin/role', {
           headers: {
-            'Authorization': `Bearer ${localStorage.getItem('admin_token')}`,
+            'Authorization': `Bearer ${token}`,
           },
         });
+        
         if (response.ok) {
           const data = await response.json();
           console.log('Admin role data:', data);
           setAdminRole(data);
+        } else {
+          console.error('Failed to fetch admin role:', response.status, await response.text());
         }
       } catch (error) {
         console.error('Failed to fetch admin role:', error);
@@ -181,28 +192,28 @@ export default function AdminLayout({ children, user, onLogout }: AdminLayoutPro
                     <li key={item.name}>
                       <Tooltip>
                         <TooltipTrigger asChild>
-                          <Link href={item.href}>
-                            <a className={cn(
+                          <Link 
+                            href={item.href}
+                            className={cn(
                               "flex items-center gap-3 px-3 py-2 text-sm font-medium rounded-lg transition-all",
                               isActive
                                 ? "bg-orange-50 text-orange-700 shadow-sm"
                                 : "text-gray-700 hover:bg-gray-100",
                               sidebarCollapsed && "lg:justify-center"
                             )}>
-                              <item.icon className={cn(
-                                "h-5 w-5 flex-shrink-0",
-                                isActive ? "text-orange-600" : "text-gray-500"
-                              )} />
-                              <span className={cn(
-                                "flex-1",
-                                sidebarCollapsed && "lg:hidden"
-                              )}>
-                                {item.name}
-                              </span>
-                              {isActive && !sidebarCollapsed && (
-                                <div className="w-1 h-5 bg-orange-600 rounded-full lg:block hidden" />
-                              )}
-                            </a>
+                            <item.icon className={cn(
+                              "h-5 w-5 flex-shrink-0",
+                              isActive ? "text-orange-600" : "text-gray-500"
+                            )} />
+                            <span className={cn(
+                              "flex-1",
+                              sidebarCollapsed && "lg:hidden"
+                            )}>
+                              {item.name}
+                            </span>
+                            {isActive && !sidebarCollapsed && (
+                              <div className="w-1 h-5 bg-orange-600 rounded-full lg:block hidden" />
+                            )}
                           </Link>
                         </TooltipTrigger>
                         {sidebarCollapsed && (

@@ -28,14 +28,35 @@ export default function Login({ onLogin }: LoginProps) {
         password
       });
 
-      if (response.token && (response.user.role === "admin" || response.user.role === "super_admin")) {
-        onLogin(response.user, response.token);
-        toast({
-          title: "Welcome to MyBlak Admin",
-          description: "You have successfully logged in to the admin portal."
+      if (response.token) {
+        // Store token immediately
+        localStorage.setItem("admin_token", response.token);
+        console.log("Login - Token stored:", response.token.substring(0, 20) + "...");
+        
+        // Verify admin role
+        const roleResponse = await fetch("/api/admin/role", {
+          headers: {
+            'Authorization': `Bearer ${response.token}`
+          }
         });
+        
+        if (roleResponse.ok) {
+          const adminData = await roleResponse.json();
+          console.log("Login - Admin data retrieved:", adminData);
+          onLogin({
+            id: adminData.adminId,
+            email: adminData.email,
+            role: adminData.adminType
+          }, response.token);
+          toast({
+            title: "Welcome to MyBlak Admin",
+            description: "You have successfully logged in to the admin portal."
+          });
+        } else {
+          throw new Error("Access denied. Admin privileges required.");
+        }
       } else {
-        throw new Error("Access denied. Admin privileges required.");
+        throw new Error("Login failed - no token received.");
       }
     } catch (error: any) {
       toast({

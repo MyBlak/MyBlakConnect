@@ -30,27 +30,37 @@ export default function AdminRouter() {
   useEffect(() => {
     const checkAdminAuth = async () => {
       try {
-        const token = localStorage.getItem("adminToken");
+        const token = localStorage.getItem("admin_token");
+        console.log("AdminRouter - checking auth with token:", token ? token.substring(0, 20) + "..." : "NO TOKEN");
+        
         if (!token) {
           setIsLoading(false);
           return;
         }
 
-        const response = await apiRequest("GET", "/api/auth/user", undefined, {
-          Authorization: `Bearer ${token}`
+        // Try to verify the token by fetching admin role
+        const response = await fetch("/api/admin/role", {
+          headers: {
+            'Authorization': `Bearer ${token}`
+          }
         });
 
-        if (response && (response.role === "admin" || response.role === "super_admin")) {
+        if (response.ok) {
+          const data = await response.json();
+          console.log("AdminRouter - Admin verified:", data);
           setAdminUser({
-            id: response.id,
-            email: response.email,
-            role: response.role,
+            id: data.adminId,
+            email: data.email,
+            role: data.adminType,
             isAuthenticated: true
           });
+        } else {
+          console.error("AdminRouter - Token verification failed");
+          localStorage.removeItem("admin_token");
         }
       } catch (error) {
         console.error("Admin auth check failed:", error);
-        localStorage.removeItem("adminToken");
+        localStorage.removeItem("admin_token");
       } finally {
         setIsLoading(false);
       }
@@ -60,7 +70,7 @@ export default function AdminRouter() {
   }, []);
 
   const handleAdminLogin = (userData: any, token: string) => {
-    localStorage.setItem("adminToken", token);
+    localStorage.setItem("admin_token", token);
     setAdminUser({
       id: userData.id,
       email: userData.email,
@@ -70,7 +80,7 @@ export default function AdminRouter() {
   };
 
   const handleAdminLogout = () => {
-    localStorage.removeItem("adminToken");
+    localStorage.removeItem("admin_token");
     setAdminUser(null);
   };
 
