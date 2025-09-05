@@ -270,9 +270,11 @@ export function getAccessiblePlatforms(adminRole: AdminRole | null): Platform[] 
   const roleConfig = ROLE_PERMISSIONS[adminRole];
   if (!roleConfig) return [];
   
-  // Super admin gets all platforms plus dashboard and settings
+  // Super admin gets all platforms plus dashboard
   if (adminRole === ADMIN_ROLES.SUPER_ADMIN) {
-    return ['dashboard', ...Object.values(PLATFORMS), 'settings'] as Platform[];
+    // Use Set to ensure unique values
+    const allPlatforms = new Set(['dashboard', ...Object.values(PLATFORMS)]);
+    return Array.from(allPlatforms) as Platform[];
   }
   
   // Return platforms where the admin has at least VIEW permission

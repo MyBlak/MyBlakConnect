@@ -111,7 +111,7 @@ export default function Marketplace() {
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="all">All Categories</SelectItem>
-                  {!categoriesLoading && categories?.map((category: any) => (
+                  {!categoriesLoading && Array.isArray(categories) && categories.map((category: any) => (
                     <SelectItem key={category.id} value={category.slug}>
                       {category.name}
                     </SelectItem>
@@ -176,7 +176,7 @@ export default function Marketplace() {
             </div>
           ) : (
             <div className={viewMode === "grid" ? "grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-6" : "space-y-4"}>
-              {products?.map((product: any, index: number) => (
+              {Array.isArray(products) && products.map((product: any, index: number) => (
                 <motion.div
                   key={product.id}
                   initial={{ opacity: 0, y: 20 }}
@@ -273,7 +273,7 @@ export default function Marketplace() {
           </div>
 
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-6">
-            {!categoriesLoading && categories?.map((category: any, index: number) => (
+            {!categoriesLoading && Array.isArray(categories) && categories.map((category: any, index: number) => (
               <motion.div
                 key={category.id}
                 initial={{ opacity: 0, scale: 0.9 }}
