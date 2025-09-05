@@ -14,7 +14,7 @@ const Correspondents = lazy(() => import("./pages/Correspondents"));
 const TrueIdentity = lazy(() => import("./pages/TrueIdentity"));
 
 // User & Auth Pages
-const Auth = lazy(() => import("./pages/auth"));
+const Auth = lazy(() => import("./pages/auth/Auth"));
 const UserProfile = lazy(() => import("./pages/user-profile"));
 
 // Admin Portal
