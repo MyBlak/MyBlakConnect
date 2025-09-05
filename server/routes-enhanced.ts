@@ -1,7 +1,7 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { enhancedStorage } from "./storage-enhanced";
-import { authenticateToken, requireRole, requireTier, requireAdmin, generateToken, validateEmail } from "./auth-enhanced";
+import { authenticateToken, requireRole, requireTier, requireAdmin, generateToken, validateEmail, verifyPassword, hashPassword } from "./auth-enhanced";
 import type { AuthenticatedRequest } from "./auth-enhanced";
 import * as schema from "@shared/schema";
 import { registerTvAdminRoutesEnhanced } from "./tv-admin-routes-enhanced";
@@ -48,12 +48,13 @@ export async function registerEnhancedRoutes(app: Express): Promise<Server> {
       
       const user = await enhancedStorage.getUserByEmail(email);
       if (!user) {
-        return res.status(401).json({ message: "Invalid credentials" });
+        return res.status(401).json({ message: "Invalid email or password" });
       }
       
-      // For now, we'll use a simple password check (should implement proper hashing)
-      if (password !== "BlakAdmin@8080#" && user.role !== "super_admin") {
-        return res.status(401).json({ message: "Invalid credentials" });
+      // Verify password using bcrypt
+      const isPasswordValid = await verifyPassword(password, user.password);
+      if (!isPasswordValid) {
+        return res.status(401).json({ message: "Invalid email or password" });
       }
       
       const token = generateToken(user.id);
@@ -94,9 +95,13 @@ export async function registerEnhancedRoutes(app: Express): Promise<Server> {
         return res.status(409).json({ message: "User already exists" });
       }
       
+      // Hash the password before storing
+      const hashedPassword = await hashPassword(password);
+      
       // Create user
       const user = await enhancedStorage.createUser({
         email,
+        password: hashedPassword,
         firstName,
         lastName,
         role: "buyer",
