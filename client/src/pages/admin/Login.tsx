@@ -43,9 +43,14 @@ export default function Login({ onLogin }: LoginProps) {
         if (roleResponse.ok) {
           const adminData = await roleResponse.json();
           console.log("Login - Admin data retrieved:", adminData);
+          // Use email from login response, not from admin data
+          const adminEmail = response.user?.email || email;
+          // Store email for future page refreshes
+          localStorage.setItem("admin_email", adminEmail);
+          
           onLogin({
-            id: adminData.adminId,
-            email: adminData.email,
+            id: adminData.userId || adminData.id,
+            email: adminEmail,
             role: adminData.adminType
           }, response.token);
           toast({

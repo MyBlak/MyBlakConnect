@@ -48,15 +48,18 @@ export default function AdminRouter() {
         if (response.ok) {
           const data = await response.json();
           console.log("AdminRouter - Admin verified:", data);
+          // Get stored email from localStorage (set during login)
+          const storedEmail = localStorage.getItem("admin_email") || "admin@myblak.com";
           setAdminUser({
-            id: data.adminId,
-            email: data.email,
+            id: data.userId || data.id,
+            email: storedEmail,
             role: data.adminType,
             isAuthenticated: true
           });
         } else {
           console.error("AdminRouter - Token verification failed");
           localStorage.removeItem("admin_token");
+          localStorage.removeItem("admin_email");
         }
       } catch (error) {
         console.error("Admin auth check failed:", error);
@@ -81,6 +84,7 @@ export default function AdminRouter() {
 
   const handleAdminLogout = () => {
     localStorage.removeItem("admin_token");
+    localStorage.removeItem("admin_email");
     setAdminUser(null);
   };
 
