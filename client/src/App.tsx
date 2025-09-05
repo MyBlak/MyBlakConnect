@@ -74,7 +74,7 @@ export default function App() {
             <Route path="/true-identity" component={TrueIdentity} />
             
             {/* Authentication Routes */}
-            <Route path="/auth/*" component={Auth} />
+            <Route path="/auth" component={Auth} />
             <Route path="/login" component={Auth} />
             <Route path="/register" component={Auth} />
             
