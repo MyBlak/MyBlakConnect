@@ -7,12 +7,11 @@ import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
-import { useAuth } from "@/hooks/useAuth";
 import { Globe, User, Mail, Lock, UserPlus } from "lucide-react";
+import { apiRequest } from "@/lib/queryClient";
 
 export default function Auth() {
   const [, navigate] = useLocation();
-  const { login, register } = useAuth();
   const { toast } = useToast();
   
   // Login form state
@@ -37,7 +36,10 @@ export default function Auth() {
     setIsLoading(true);
     
     try {
-      await login(loginData.email, loginData.password);
+      const response = await apiRequest('POST', '/api/auth/login', loginData);
+      if (response.token) {
+        localStorage.setItem('token', response.token);
+      }
       toast({
         title: "Welcome back!",
         description: "You have successfully logged in.",
@@ -59,7 +61,10 @@ export default function Auth() {
     setIsLoading(true);
     
     try {
-      await register(registerData);
+      const response = await apiRequest('POST', '/api/auth/register', registerData);
+      if (response.token) {
+        localStorage.setItem('token', response.token);
+      }
       toast({
         title: "Account created!",
         description: "Welcome to MyBlak. Your account has been created successfully.",
